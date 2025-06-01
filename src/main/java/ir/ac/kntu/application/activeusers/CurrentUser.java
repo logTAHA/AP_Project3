@@ -15,23 +15,32 @@ public class CurrentUser extends User {
         return instance;
     }
 
-    public void installCurrUser(String username, String email, String number, String name, int userId, double balance,
-                                String role, Timestamp createTime, Timestamp lastLoginTime, Timestamp accountLockUntil,
-                                int failedLoginCount, boolean isBlock, boolean isVerified) {
+    public void installCurrUser(String username, String email, String number, String name) {
         setUsername(username);
         setEmail(email);
         setNumber(number);
         setName(name);
+    }
+
+
+    public void installAccountInfo(int userId, double balance, String role, boolean isVerified) {
         setUserId(userId);
         setBalance(balance);
         setRole(role);
+        setVerified(isVerified);
+    }
+
+    public void installTimestamps(Timestamp createTime, Timestamp lastLoginTime, Timestamp accountLockUntil) {
         setCreateTime(createTime);
         setLastLoginTime(lastLoginTime);
         setAccountLockUntil(accountLockUntil);
+    }
+
+    public void installSecurityStatus(int failedLoginCount, boolean isBlock) {
         setFailedLoginAttemptCountTemp(failedLoginCount);
         setUserBlocked(isBlock);
-        setVerified(isVerified);
     }
+
 
     @Override
     public String toString() {

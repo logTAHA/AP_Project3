@@ -3,14 +3,14 @@ package ir.ac.kntu.domain.model;
 import java.sql.Timestamp;
 
 public class Transaction {
-    int transactionId;
-    String type;
-    double amount;
-    int senderWalletId;
-    int receiverWalletId;
-    String cartNumber;
-    String note;
-    Timestamp createdAt;
+    private int transactionId;
+    private String type;
+    private double amount;
+    private int senderWalletId;
+    private int receiverWalletId;
+    private String cartNumber;
+    private String note;
+    private Timestamp createdAt;
 
     public int getId() {
         return transactionId;

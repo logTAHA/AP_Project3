@@ -105,9 +105,7 @@ public class CartPage {
     }
 
     private void printProduct(int insteadId, ProductDtoUser product) {
-        Print.printProductCard(insteadId, product.getName(), product.getShopName(), product.getDescription(),
-                product.getCategory().getName(), product.getPrice(), product.getStock()
-        );
+        Print.printProductCard(insteadId, product);
     }
 
     private void printOptions() {

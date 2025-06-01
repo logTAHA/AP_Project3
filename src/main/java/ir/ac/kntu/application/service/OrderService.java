@@ -1,12 +1,10 @@
 package ir.ac.kntu.application.service;
 
 import ir.ac.kntu.domain.model.Order;
-import ir.ac.kntu.domain.model.Product;
 import ir.ac.kntu.domain.repository.OrderRepository;
 import ir.ac.kntu.infrastructure.database.DbOrderRepository;
 
 import java.util.List;
-import java.util.Map;
 
 public class OrderService {
     private static final OrderService instance = new OrderService();
@@ -20,8 +18,8 @@ public class OrderService {
 
     private final OrderRepository ordRep = DbOrderRepository.getInstance();
 
-    public void submitOrder(int userId, Long totalPrice, Long sendPrice, int addressId, Map<Product, Integer> products) throws Exception {
-        ordRep.submitOrder(userId, totalPrice, sendPrice, addressId, products);
+    public void submitOrder(Order order) throws Exception {
+        ordRep.submitOrder(order);
     }
 
     public List<Order> getOrders(int userId) throws Exception {

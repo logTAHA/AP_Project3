@@ -16,9 +16,9 @@ public class Product {
     private int totalPurchased;
     private Category category;
     private Timestamp createDate;
-    Integer userRate;
-    Float averageRate;
-    int rateCount;
+    private Integer userRate;
+    private Float averageRate;
+    private int rateCount;
 
     public int getId() {
         return productId;

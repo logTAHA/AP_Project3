@@ -9,14 +9,13 @@ import java.util.List;
 public class WalletService {
     private static final WalletService instance = new WalletService();
 
-    private WalletService() {
-    }
+    private WalletService() {}
 
     public static WalletService getInstance() {
         return instance;
     }
 
-    WalletRepository walRep = DbWalletRepository.getInstance();
+    private WalletRepository walRep = DbWalletRepository.getInstance();
 
     public int getUserWalletId(int userId) throws Exception {
         return walRep.getUserWalletId(userId);

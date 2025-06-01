@@ -16,7 +16,9 @@ public class Cli {
 
     private boolean loginPage() {
         while (true) {
-            try {Print.clear();} catch (Exception ignored) {}
+            try {
+                Print.clear();
+            } catch (Exception ignored) {}
             Print.printNoEnter("Login(1) , Sign Up(2) , Register Shop(3) or quit(q): ", Print.WHITE);
             String input = scanner.nextLine().trim().toLowerCase();
 
@@ -27,17 +29,23 @@ public class Cli {
             switch (input) {
                 case "1":
                     boolean result = false;
-                    try {result = signIn();} catch (Exception ignored) {}
+                    try {
+                        result = signIn();
+                    } catch (Exception ignored) {}
                     if (result) {
                         return true;
                     }
                     continue;
                 case "q":
-                    try {Print.waitForKey();} catch (Exception ignore) {}
+                    try {
+                        Print.waitForKey();
+                    } catch (Exception ignored) {}
                     return false;
                 default:
                     Print.print("Just enter 1 or 2 or 3 or q!", Print.RED);
-                    try {Print.waitForKey();} catch (Exception ignore) {}
+                    try {
+                        Print.waitForKey();
+                    } catch (Exception ignored) {}
             }
         }
     }
@@ -54,23 +62,31 @@ public class Cli {
     }
 
     private boolean signIn() {
-        try {Print.clear();} catch (Exception ignore) {}
+        try {
+            Print.clear();
+        } catch (Exception ignore) {}
         Print.print("Sign In\n", Print.GRAY);
 
         Print.printNoEnter("Username(email,number): ", Print.lightSKY);
         String username = scanner.nextLine().trim();
         Print.printNoEnter("password: ", Print.lightSKY);
         String password = scanner.nextLine().trim();
-        try {user = userController.login(username, password);} catch (Exception e) {
+        try {
+            user = userController.login(username, password);
+        } catch (Exception e) {
             Print.print("Error: " + e.getMessage(), Print.RED);
-            try {Print.waitForKey();} catch (Exception ignored) {}
+            try {
+                Print.waitForKey();
+            } catch (Exception ignored) {}
             return false;
         }
         return user != null;
     }
 
     private void signup() {
-        try {Print.clear();} catch (Exception ignore) {}
+        try {
+            Print.clear();
+        } catch (Exception ignore) {}
         Print.print("Sign Up\n", Print.GRAY);
 
         String name = prompt("Full Name");
@@ -87,12 +103,18 @@ public class Cli {
             } catch (IOException | InterruptedException e) {/**/}
             return;
         }
-
-        sendSignUpRequest(username, password, email, number, name);
+        UserDtoUser newUser = new UserDtoUser();
+        newUser.setName(name);
+        newUser.setUsername(username);
+        newUser.setEmail(email);
+        newUser.setNumber(number);
+        sendSignUpRequest(newUser, password);
     }
 
     private void registerShop() {
-        try {Print.clear();} catch (Exception ignore) {}
+        try {
+            Print.clear();
+        } catch (Exception ignore) {}
         Print.print("Register Shop\n", Print.GRAY);
         String name = prompt("Full Name");
         String username = prompt("Username");
@@ -102,38 +124,66 @@ public class Cli {
         String confirmPass = prompt("confirm password");
         if (!password.equals(confirmPass)) {
             Print.print("Password and confirmation do not match.", Print.YELLOW);
-            try {Print.waitForKey();} catch (Exception ignore) {}
+            try {
+                Print.waitForKey();
+            } catch (Exception ignored) {}
             return;
         }
         Print.print("Shop Details\n", Print.GRAY);
         String shopName = prompt("Shop Name");
         String nationalCode = prompt("National Code");
-        sendRegisterRequest(username, password, email, number, name, shopName, nationalCode);
+        UserDtoUser newUser = new UserDtoUser();
+        setUserDetailOne(name,username,email,newUser);
+        setUserDetailTwo(number, nationalCode, newUser);
+        sendRegisterRequest(newUser, password, shopName);
     }
 
-    private void sendRegisterRequest(String username, String password, String email, String number, String name, String shopName, String nationalCode) {
+    private void setUserDetailOne(String name, String username, String email, UserDtoUser user) {
+        user.setName(name);
+        user.setUsername(username);
+        user.setEmail(email);
+    }
+
+    private void setUserDetailTwo(String number, String nationalCode, UserDtoUser user) {
+        user.setNationalCode(nationalCode);
+        user.setNumber(number);
+    }
+
+    private void sendRegisterRequest(UserDtoUser user, String password, String shopName) {
         boolean success;
-        try {success = userController.registerShop(username, password, email, number, name, shopName, nationalCode);} catch (Exception e) {
+        try {
+            success = userController.registerShop(user, password, shopName);
+        } catch (Exception e) {
             Print.print("Error: " + e.getMessage(), Print.YELLOW);
-            try {Print.waitForKey();} catch (Exception ignored) {}
+            try {
+                Print.waitForKey();
+            } catch (Exception ignored) {}
             return;
         }
         if (success) {
-            Print.print("signed up successfully " + username + " now you can login", Print.GREEN);
-            try {Print.waitForKey();} catch (Exception ignored) {}
+            Print.print("signed up successfully " + user.getUsername() + " now you can login", Print.GREEN);
+            try {
+                Print.waitForKey();
+            } catch (Exception ignored) {}
         }
     }
 
-    private void sendSignUpRequest(String username, String password, String email, String number, String name) {
+    private void sendSignUpRequest(UserDtoUser user, String password) {
         boolean success;
-        try {success = userController.signup(username, password, email, number, name);} catch (Exception e) {
+        try {
+            success = userController.signup(user, password);
+        } catch (Exception e) {
             Print.print("Error: " + e.getMessage(), Print.YELLOW);
-            try {Print.waitForKey();} catch (Exception ignored) {}
+            try {
+                Print.waitForKey();
+            } catch (Exception ignored) {}
             return;
         }
         if (success) {
-            Print.print("signed up successfully " + username + " now you can login", Print.GREEN);
-            try {Print.waitForKey();} catch (Exception ignored) {}
+            Print.print("signed up successfully " + user.getUsername() + " now you can login", Print.GREEN);
+            try {
+                Print.waitForKey();
+            } catch (Exception ignored) {}
         }
     }
 

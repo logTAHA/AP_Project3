@@ -7,7 +7,6 @@ import ir.ac.kntu.domain.model.OrderHistory;
 import ir.ac.kntu.domain.model.Product;
 import ir.ac.kntu.infrastructure.presentation.cli.Print;
 
-import java.io.IOException;
 import java.text.DecimalFormat;
 import java.util.Comparator;
 import java.util.List;
@@ -27,26 +26,26 @@ public class OrderPage {
         while (true) {
             try {Print.clear();} catch (Exception ignored) {}
 
-            if (!updateOrders()) break;
+            if (!updateOrders()) {
+                break;
+            }
             sortOrders();
             if (orders.isEmpty()) {
                 Print.print("No orders found", Print.YELLOW);
                 break;
             }
-            printOrders();
-            Print.print("\n-------------------------------------------\n", Print.GRAY);
-            Print.print("select an order to see detail or complete and pay", Print.WHITE);
-            Print.print("q. to go back\n", Print.RED);
-            Print.printNoEnter("Select an option: ", Print.GRAY);
+            printOrdersAndOptions();
+
             String input = scanner.nextLine().trim().toLowerCase();
-            if (input.equals("q")) {
+            if ("q".equals(input)) {
                 return;
             }
-            int choice;
-            try {choice = Integer.parseInt(input);} catch (NumberFormatException e) {
-                Print.print("Just enter an integer", Print.RED);
+            Integer choice = parsInt(input);
+
+            if (choice == null) {
                 continue;
             }
+
             if (!isOrderExistById(choice)) {
                 Print.print("Id not exist", Print.RED);
                 continue;
@@ -75,11 +74,11 @@ public class OrderPage {
         orders.sort(comp);
     }
 
-    private void printOrders() {
+    private void printOrdersAndOptions() {
         for (Order order : orders) {
             Print.print("-----order id: " + order.getId() + "----------------", Print.GRAY);
-            DecimalFormat df = new DecimalFormat("#,###");
-            String formatted = df.format(order.getTotalPrice() + order.getSendPrice());
+            DecimalFormat formatter = new DecimalFormat("#,###");
+            String formatted = formatter.format(order.getTotalPrice() + order.getSendPrice());
             Print.print("price: " + formatted, Print.WHITE);
             Print.print("time: " + order.getCreatedAt(), Print.lightSKY);
             String status = order.getStatus();
@@ -94,64 +93,94 @@ public class OrderPage {
 
             System.out.print("\n");
         }
+        Print.print("\n-------------------------------------------\n", Print.GRAY);
+        Print.print("select an order to see detail or complete and pay", Print.WHITE);
+        Print.print("q. to go back\n", Print.RED);
+        Print.printNoEnter("Select an option: ", Print.GRAY);
     }
 
-    private boolean isOrderExistById(int id) {
-        return orders.stream().anyMatch(o -> o.getId() == id);
+    private boolean isOrderExistById(int orderId) {
+        return orders.stream().anyMatch(o -> o.getId() == orderId);
     }
 
     public void showOrderDetail(int orderId) {
-        Order order = orders.stream().filter(o -> o.getId() == orderId).findFirst().orElse(null);
+        Order order = findOrderById(orderId);
         if (order == null) {
             Print.print("Order not found", Print.RED);
-            try {
-                Print.waitForKey();
-            } catch (IOException | InterruptedException e) {/**/}
+            try {Print.waitForKey();} catch (Exception ignored) {}
             return;
         }
+
         while (true) {
-            try {
-                Print.clear();
-            } catch (IOException | InterruptedException e) {/**/}
-            Print.print("Order ID: " + order.getId(), Print.WHITE);
-            DecimalFormat df = new DecimalFormat("#,###");
-            String formattedTotalPrice = df.format(order.getTotalPrice());
-            String formattedSendPrice = df.format(order.getSendPrice());
-            Print.print("Factor\n", Print.WHITE);
-            Print.print("    products:", Print.GRAY);
-            printProductsInOrder(order.getProducts());
-            Print.print("    history:", Print.GRAY);
-            printOrderHistory(order.getHistories());
-            Print.print("---------------------------------------------------------------", Print.GRAY);
-            Print.print("\tTotal Price: " + formattedTotalPrice, Print.CYAN);
-            Print.print("\tSend Price: " + formattedSendPrice, Print.CYAN);
-            Print.print("Final Price: " + df.format(order.getTotalPrice() + order.getSendPrice()) + "\n\n", Print.GREEN);
-            String status = order.getStatus();
-            String statusColor = switch (status) {
-                case "pending" -> Print.YELLOW;
-                case "paid" -> Print.lightSKY;
-                case "shipped" -> Print.BLUE;
-                case "delivered" -> Print.GREEN;
-                default -> Print.RED;
-            };
-            Print.print("Address:", Print.BLUE);
-            printAddress(order.getAddress());
-            Print.print("Status: " + order.getStatus(), statusColor);
-            Print.print("Submitted at: " + order.getCreatedAt() + "\n", Print.lightSKY);
-            printOption(status);
-            Print.printNoEnter("Select an option: ", Print.GRAY);
+            try {Print.clear();} catch (Exception ignored) {}
+            printOrderEverything(order);
+
             String input = scanner.nextLine().trim().toLowerCase();
-            if (input.equals("q")) return;
-            boolean optionOperated = optionOperator(input, order);
-            if (!optionOperated) {
+
+            if ("q".equals(input)) {
+                return;
+            }
+
+            if (!optionOperator(input, order)) {
                 Print.print("Invalid option", Print.RED);
                 try {Print.waitForKey();} catch (Exception ignored) {}
                 continue;
             }
+
             try {Print.waitForKey();} catch (Exception ignored) {}
             return;
         }
     }
+
+    private Order findOrderById(int orderId) {
+        return orders.stream()
+                .filter(o -> o.getId() == orderId)
+                .findFirst()
+                .orElse(null);
+    }
+
+    private void printOrderEverything(Order order) {
+        Print.print("Order ID: " + order.getId(), Print.WHITE);
+        Print.print("Factor\n", Print.WHITE);
+        Print.print("    products:", Print.GRAY);
+        printProductsInOrder(order.getProducts());
+        Print.print("    history:", Print.GRAY);
+        printOrderHistory(order.getHistories());
+
+        // print other data
+        printOrderFinancials(order);
+        printOrderMeta(order);
+        printOption(order.getStatus());
+    }
+
+    private void printOrderFinancials(Order order) {
+        DecimalFormat formatter = new DecimalFormat("#,###");
+        String formatTotalPrice = formatter.format(order.getTotalPrice());
+        String formatSendPrice = formatter.format(order.getSendPrice());
+        String formatFinalPrice = formatter.format(order.getTotalPrice() + order.getSendPrice());
+
+        Print.print("---------------------------------------------------------------", Print.GRAY);
+        Print.print("\tTotal Price: " + formatTotalPrice, Print.CYAN);
+        Print.print("\tSend Price: " + formatSendPrice, Print.CYAN);
+        Print.print("Final Price: " + formatFinalPrice + "\n\n", Print.GREEN);
+    }
+
+    private void printOrderMeta(Order order) {
+        String status = order.getStatus();
+        String statusColor = switch (status) {
+            case "pending" -> Print.YELLOW;
+            case "paid" -> Print.lightSKY;
+            case "shipped" -> Print.BLUE;
+            case "delivered" -> Print.GREEN;
+            default -> Print.RED;
+        };
+
+        Print.print("Address:", Print.BLUE);
+        printAddress(order.getAddress());
+        Print.print("Status: " + status, statusColor);
+        Print.print("Submitted at: " + order.getCreatedAt() + "\n", Print.lightSKY);
+    }
+
 
     private void printProductsInOrder(Map<Product, Integer> products) {
         DecimalFormat formatter = new DecimalFormat("#,###");
@@ -165,6 +194,11 @@ public class OrderPage {
             maxLenPriceCount = Math.max(maxLenPriceCount, formattedPrice.length());
             maxLenFinal = Math.max(maxLenFinal, formatFinalPrice.length());
         }
+        helperPrintProduct(products, maxLenName, maxLenPriceCount, maxLenFinal);
+    }
+
+    private void helperPrintProduct(Map<Product, Integer> products,int maxLenName, int maxLenPriceCount, int maxLenFinal) {
+        DecimalFormat formatter = new DecimalFormat("#,###");
         int temp = 0;
         for (Map.Entry<Product, Integer> entry : products.entrySet()) {
             Product product = entry.getKey();
@@ -174,28 +208,32 @@ public class OrderPage {
             String color = temp % 2 == 0 ? Print.lightPURPLE : Print.lightSKY;
             System.out.print("        ");
             Print.printNoEnter(product.getName(), color);
-            for (int i = 0; i < maxLenName - product.getName().length(); i++) {
-                System.out.print(" ");
-            }
+            helperPrintSpace(maxLenName - product.getName().length());
             Print.printNoEnter(" | ", color);
             Print.printNoEnter(formatPrice, color);
-            for (int i = 0; i < maxLenPriceCount - formatPrice.length(); i++) {
-                System.out.print(" ");
-            }
+            helperPrintSpace(maxLenPriceCount - formatPrice.length());
             Print.printNoEnter(": ", color);
             Print.printNoEnter(formatFinalPrice, color);
-            for (int i = 0; i < maxLenFinal - formatFinalPrice.length(); i++) {
-                System.out.print(" ");
-            }
+            helperPrintSpace(maxLenFinal - formatFinalPrice.length());
 
-            if (product.getUserRate() == null || product.getUserRate() == 0) {
-                Print.printNoEnter(" | Not Rated", Print.YELLOW);
-            } else {
-                Print.printNoEnter(" | You Rate " + product.getUserRate() + " / 5", color);
-            }
+            printRateStatus(product,color);
 
             System.out.print("\n");
             temp++;
+        }
+    }
+
+    private void printRateStatus(Product product, String color) {
+        if (product.getUserRate() == null || product.getUserRate() == 0) {
+            Print.printNoEnter(" | Not Rated", Print.YELLOW);
+        } else {
+            Print.printNoEnter(" | You Rate " + product.getUserRate() + " / 5", color);
+        }
+    }
+
+    private void helperPrintSpace(int spaceCount) {
+        for (int i = 0; i < spaceCount; i++) {
+            System.out.print(" ");
         }
     }
 
@@ -234,6 +272,7 @@ public class OrderPage {
             default -> Print.print("No options available for this order status", Print.YELLOW);
         }
         Print.print("q. Back", Print.RED);
+        Print.printNoEnter("Select an option: ", Print.GRAY);
     }
 
     private boolean optionOperator(String input, Order order) {

@@ -17,8 +17,8 @@ public class AddressController {
         return instance;
     }
 
-    AddressService addressCon = AddressService.getInstance();
-    CurrentUser currUser = CurrentUser.getInstance();
+    private AddressService addressCon = AddressService.getInstance();
+    private CurrentUser currUser = CurrentUser.getInstance();
 
     public List<Address> getAllUserAddresses() throws Exception {
         List<Address> addresses;

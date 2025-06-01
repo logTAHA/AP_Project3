@@ -11,15 +11,14 @@ import java.util.List;
 public class ProductController {
     private static final ProductController instance = new ProductController();
 
-    private ProductController() {
-    }
+    private ProductController() {}
 
     public static ProductController getInstance() {
         return instance;
     }
 
-    ProductService productCon = ProductService.getInstance();
-    CurrentUser currUser = CurrentUser.getInstance();
+    private ProductService productCon = ProductService.getInstance();
+    private CurrentUser currUser = CurrentUser.getInstance();
 
     // user
     public List<ProductDtoUser> getAllProductsUser() throws Exception {
@@ -47,8 +46,11 @@ public class ProductController {
                 throw new Exception("Error happened, try again later");
             }
 
-            dtoProduct.setProduct(p.getId(), p.getShopName(), p.getSellerUsername(), p.getName(), p.getDescription(), p.getPrice(),
-                    Math.min(25, p.getStock()), p.getTotalPurchased(), p.getWeightFactor(), p.getCreateDate(), p.getCategory(), countInUserCart, p.getUserRate(), p.getAverageRate(), p.getRateCount());
+            dtoProduct.setProductPartOne(p.getId(), p.getShopName(), p.getSellerUsername(), p.getName());
+            dtoProduct.setProductPartTwo(p.getPrice(), Math.min(25, p.getStock()), p.getWeightFactor(), p.getCreateDate());
+            dtoProduct.setProductPartThree(p.getTotalPurchased(), p.getCategory(), countInUserCart, p.getDescription());
+            dtoProduct.setProductPartFour(p.getUserRate(), p.getAverageRate(), p.getRateCount());
+
             dtoProducts.add(dtoProduct);
         }
         return dtoProducts;
@@ -62,18 +64,22 @@ public class ProductController {
         }
     }
 
-    public List<ProductDtoUser> getProductsInUserCart() throws Exception {
+    private List<Product> helperGetProductsInUserCart() throws Exception {
         if (!"user".equals(currUser.getRole())) {
             throw new Exception("You are not a user");
         }
 
         List<Product> products;
-
         try {
             products = productCon.getProductsInUserCart(currUser.getUserId());
         } catch (Exception e) {
-            throw new Exception(e);
+            throw new Exception("Unable to connect");
         }
+        return products;
+    }
+
+    public List<ProductDtoUser> getProductsInUserCart() throws Exception {
+        List<Product> products = helperGetProductsInUserCart();
 
         List<ProductDtoUser> dtoProducts = new ArrayList<>();
         for (Product p : products) {
@@ -94,8 +100,11 @@ public class ProductController {
                 continue; // continue and delete from server
             }
 
-            dtoProduct.setProduct(p.getId(), p.getShopName(), p.getSellerUsername(), p.getName(), p.getDescription(), p.getPrice(),
-                    Math.min(25, p.getStock()), p.getTotalPurchased(), p.getWeightFactor(), p.getCreateDate(), p.getCategory(), countInUserCart, p.getUserRate(), p.getAverageRate(), p.getRateCount());
+            dtoProduct.setProductPartOne(p.getId(), p.getShopName(), p.getSellerUsername(), p.getName());
+            dtoProduct.setProductPartTwo(p.getPrice(), Math.min(25, p.getStock()), p.getWeightFactor(), p.getCreateDate());
+            dtoProduct.setProductPartThree(p.getTotalPurchased(), p.getCategory(), countInUserCart, p.getDescription());
+            dtoProduct.setProductPartFour(p.getUserRate(), p.getAverageRate(), p.getRateCount());
+
             dtoProducts.add(dtoProduct);
         }
         return dtoProducts;

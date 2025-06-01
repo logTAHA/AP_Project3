@@ -9,6 +9,7 @@ public class UserDtoUser {
     private double balance;
     private boolean isBlock;
     private boolean isVerified;
+    private String nationalCode;
 
     public String getUsername() {
         return username;
@@ -72,6 +73,14 @@ public class UserDtoUser {
 
     public void setVerified(boolean verified) {
         isVerified = verified;
+    }
+
+    public String getNationalCode() {
+        return nationalCode;
+    }
+
+    public void setNationalCode(String nationalCode) {
+        this.nationalCode = nationalCode;
     }
 
     @Override

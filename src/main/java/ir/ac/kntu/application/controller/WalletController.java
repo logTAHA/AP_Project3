@@ -16,8 +16,8 @@ public class WalletController {
         return instance;
     }
 
-    WalletService walletCon = WalletService.getInstance();
-    CurrentUser currUser = CurrentUser.getInstance();
+    private WalletService walletCon = WalletService.getInstance();
+    private CurrentUser currUser = CurrentUser.getInstance();
 
     public List<Transaction> getWalletTransactions() throws Exception {
         int walletId;

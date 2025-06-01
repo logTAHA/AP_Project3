@@ -20,9 +20,73 @@ public class ProductDtoUser {
     private LocalDate createDate = null;
     private boolean isOutOfStock = false;
     private int countInUserCart = 0;
-    Integer userRate = null;
-    Float averageRate = null;
-    int rateCount = 0;
+    private Integer userRate = null;
+    private Float averageRate = null;
+    private int rateCount = 0;
+
+    public void setSellerUsername(String sellerUsername) {
+        this.sellerUsername = sellerUsername;
+    }
+
+    public void setShopName(String shopName) {
+        this.shopName = shopName;
+    }
+
+    public void setProductId(Integer productId) {
+        this.productId = productId;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
+    public void setPrice(int price) {
+        this.price = price;
+    }
+
+    public void setStock(int stock) {
+        this.stock = stock;
+    }
+
+    public void setCategory(Category category) {
+        this.category = category;
+    }
+
+    public void setTotalPurchased(int totalPurchased) {
+        this.totalPurchased = totalPurchased;
+    }
+
+    public void setWeightFactor(double weightFactor) {
+        this.weightFactor = weightFactor;
+    }
+
+    public void setCreateDate(LocalDate createDate) {
+        this.createDate = createDate;
+    }
+
+    public void setOutOfStock(boolean outOfStock) {
+        isOutOfStock = outOfStock;
+    }
+
+    public void setCountInUserCart(int countInUserCart) {
+        this.countInUserCart = countInUserCart;
+    }
+
+    public void setUserRate(Integer userRate) {
+        this.userRate = userRate;
+    }
+
+    public void setAverageRate(Float averageRate) {
+        this.averageRate = averageRate;
+    }
+
+    public void setRateCount(int rateCount) {
+        this.rateCount = rateCount;
+    }
 
     public String getShopName() {
         return shopName;
@@ -92,13 +156,18 @@ public class ProductDtoUser {
         return rateCount;
     }
 
-    public void setProduct(int productId, String shopName, String sellerUsername, String name, String description, int price, int stock, int totalPurchased
-            , double weightFactor, Timestamp createDate, Category category, int countInUserCart, Integer userRate, Float averageRate, int rateCount) {
+    public Integer getUserRate() {
+        return userRate;
+    }
+
+    public void setProductPartOne(int productId, String shopName, String sellerUsername, String name) {
         this.productId = productId;
         this.shopName = shopName;
         this.sellerUsername = sellerUsername;
         this.name = name;
-        this.description = description;
+    }
+
+    public void setProductPartTwo(int price, int stock, double weightFactor, Timestamp createDate) {
         this.price = price;
         this.stock = stock;
         this.weightFactor = weightFactor;
@@ -106,9 +175,16 @@ public class ProductDtoUser {
         if (stock == 0) {
             isOutOfStock = true;
         }
+    }
+
+    public void setProductPartThree(int totalPurchased, Category category, int countInUserCart, String description) {
         this.totalPurchased = totalPurchased;
         this.category = category;
         this.countInUserCart = countInUserCart;
+        this.description = description;
+    }
+
+    public void setProductPartFour(Integer userRate, Float averageRate, int rateCount) {
         this.userRate = userRate;
         this.averageRate = averageRate;
         this.rateCount = rateCount;

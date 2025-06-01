@@ -23,7 +23,7 @@ public class DbOrderRepository implements OrderRepository {
     private final int PLATFORM_WALLET = 1;
 
     @Override
-    public void submitOrder(int userId, Long totalPrice, Long sendPrice, int addressId, Map<Product, Integer> products) throws Exception {
+    public void submitOrder(Order order) throws Exception {
         String submitOrderQuery = "INSERT INTO orders (user_id, total_price, send_price, address_id) VALUES (?, ?, ?, ?)";
         String addHistoryQuery = "INSERT INTO order_history (order_id, status, note) VALUES (?, ?, ?)";
         String clearCartQuery = "DELETE FROM cart WHERE user_id = ?";
@@ -36,16 +36,16 @@ public class DbOrderRepository implements OrderRepository {
             ) {
                 conn.setAutoCommit(false);
 
-                int orderId = insertOrderAndGetId(submitOrder, userId, totalPrice, sendPrice, addressId);
+                int orderId = insertOrderAndGetId(submitOrder, order);
 
-                addProductsToOrder(conn, orderId, products);
+                addProductsToOrder(conn, orderId, order.getProducts());
 
                 addHistory.setLong(1, orderId);
                 addHistory.setString(2, "pending");
                 addHistory.setString(3, "Order submitted");
                 addHistory.executeUpdate();
 
-                clearCart.setInt(1, userId);
+                clearCart.setInt(1, order.getUserId());
                 clearCart.executeUpdate();
 
                 conn.commit();
@@ -55,11 +55,11 @@ public class DbOrderRepository implements OrderRepository {
         }
     }
 
-    private int insertOrderAndGetId(PreparedStatement submitOrder, int userId, Long totalPrice, Long sendPrice, int addressId) throws Exception {
-        submitOrder.setInt(1, userId);
-        submitOrder.setLong(2, totalPrice);
-        submitOrder.setLong(3, sendPrice);
-        submitOrder.setInt(4, addressId);
+    private int insertOrderAndGetId(PreparedStatement submitOrder, Order order) throws Exception {
+        submitOrder.setInt(1, order.getUserId());
+        submitOrder.setLong(2, order.getTotalPrice());
+        submitOrder.setLong(3, order.getSendPrice());
+        submitOrder.setInt(4, order.getAddress().getId());
         submitOrder.executeUpdate();
         try (ResultSet resultSet = submitOrder.getGeneratedKeys()) {
             if (resultSet.next()) {

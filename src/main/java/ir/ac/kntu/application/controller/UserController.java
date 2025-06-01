@@ -78,13 +78,13 @@ public class UserController {
         return matcher.matches();
     }
 
-    public boolean signup(String username, String password, String email, String number, String name) throws Exception {
-        name = name.trim().toLowerCase();
-        checkDataForSignUp(username, password, email, number, name);
+    public boolean signup(UserDtoUser user, String password) throws Exception {
+        user.setName(user.getName().trim().toLowerCase());
+        checkDataForSignUp(user, password);
 
         UserService userService = UserService.getInstance();
         try {
-            return userService.signup(username, password, email, number, name);
+            return userService.signup(user, password);
         } catch (Exception e) {
             if (isMessageSecret(e.getMessage())) {
                 throw new Exception("Server has problem");
@@ -94,22 +94,22 @@ public class UserController {
         }
     }
 
-    public boolean registerShop(String username, String password, String email, String number, String name, String shopName, String nationalCode) throws Exception {
-        name = name.trim().toLowerCase();
+    public boolean registerShop(UserDtoUser user, String password, String shopName) throws Exception {
+        user.setName(user.getName().trim().toLowerCase());
 
-        checkDataForSignUp(username, password, email, number, name);
+        checkDataForSignUp(user, password);
 
         if (shopName == null || shopName.length() < 3 || shopName.length() > 30) {
             throw new Exception("Shop Name must be between 3 to 30 char");
         }
 
-        if (nationalCode == null || nationalCode.length() < 6 || nationalCode.length() > 12 || !nationalCode.matches("[0-9]+")) {
+        if (user.getNationalCode() == null || user.getNationalCode().length() < 6 || user.getNationalCode().length() > 12 || !user.getNationalCode().matches("[0-9]+")) {
             throw new Exception("National Code must be between 6 to 12 digits");
         }
 
         UserService userService = UserService.getInstance();
         try {
-            return userService.registerShop(username, password, email, number, name, shopName, nationalCode);
+            return userService.registerShop(user, password, shopName);
         } catch (Exception e) {
             if (isMessageSecret(e.getMessage())) {
                 throw new Exception("Server has problem");
@@ -119,25 +119,25 @@ public class UserController {
         }
     }
 
-    private void checkDataForSignUp(String username, String password, String email, String number, String name) throws Exception {
-        if (name.length() > 25) {
+    private void checkDataForSignUp(UserDtoUser user, String password) throws Exception {
+        if (user.getName().length() > 25) {
             throw new Exception("Full-Name length is more than 25, try shorter");
-        } else if (name.length() < 3) {
+        } else if (user.getName().length() < 3) {
             throw new Exception("Full-Name length is less than 3, enter first and last name");
         }
 
-        if (username == null || username.length() > 20 || username.length() < 4 || !username.matches("[a-zA-Z0-9_]+")) {
+        if (user.getUsername() == null || user.getUsername().length() > 20 || user.getUsername().length() < 4 || !user.getUsername().matches("[a-zA-Z0-9_]+")) {
             throw new Exception("Username must be between 4 to 20 (a-z, A-Z, 0-9, _) characters");
         }
 
-        if (!name.matches("[a-z]+(?:\\s[a-z]+)+")) {
+        if (!user.getName().matches("[a-z]+(?:\\s[a-z]+)+")) {
             throw new Exception("Full-Name must contain first and last name, letters and spaces allowed");
         }
         // check email and number exists
-        if (!isValidEmail(email)) {
+        if (!isValidEmail(user.getEmail())) {
             throw new Exception("Email is not valid");
         }
-        if (!isValidNumber(number)) {
+        if (!isValidNumber(user.getNumber())) {
             throw new Exception("Phone-Number is not valid");
         }
         // checking password

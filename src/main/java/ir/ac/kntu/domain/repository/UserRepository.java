@@ -1,5 +1,7 @@
 package ir.ac.kntu.domain.repository;
 
+import ir.ac.kntu.domain.model.dto.user.UserDtoUser;
+
 import java.sql.Timestamp;
 
 public interface UserRepository {
@@ -35,9 +37,9 @@ public interface UserRepository {
 
     void lockAccountUntil(String username, Timestamp lockUntilTime) throws Exception;
 
-    void signup(String username, String password, String email, String number, String name) throws Exception;
+    void signup(UserDtoUser user, String password) throws Exception;
 
-    void registerShop(String username, String password, String email, String number, String name, String shopName, String nationalCode) throws Exception;
+    void registerShop(UserDtoUser user, String password, String shopName) throws Exception;
 
 
     // Getters

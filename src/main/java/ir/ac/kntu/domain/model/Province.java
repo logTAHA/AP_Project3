@@ -3,11 +3,11 @@ package ir.ac.kntu.domain.model;
 import java.sql.Timestamp;
 
 public class Province {
-    int provinceId;
-    String name;
-    double latitude;
-    double longitude;
-    Timestamp createdAt;
+    private int provinceId;
+    private String name;
+    private double latitude;
+    private double longitude;
+    private Timestamp createdAt;
 
     public int getId() {
         return provinceId;

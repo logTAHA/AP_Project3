@@ -1,5 +1,6 @@
 package ir.ac.kntu.infrastructure.database;
 
+import ir.ac.kntu.domain.model.dto.user.UserDtoUser;
 import ir.ac.kntu.domain.repository.UserRepository;
 import org.mindrot.jbcrypt.BCrypt;
 
@@ -8,9 +9,9 @@ import java.sql.*;
 public class DbUserRepository implements UserRepository {
     // Singleton Logic
     private static final DbUserRepository instance = new DbUserRepository();
+    private UserRepositoryHelper helper = UserRepositoryHelper.getInstance();
 
-    private DbUserRepository() {
-    }
+    private DbUserRepository() {}
 
     public static DbUserRepository getInstance() {
         return instance;
@@ -18,101 +19,33 @@ public class DbUserRepository implements UserRepository {
 
     @Override
     public boolean isUsernameExist(String username) throws Exception {
-        String query = "SELECT 1 FROM users WHERE username = ?";
-        try (
-                Connection conn = DbConnect.getConnection();
-                PreparedStatement sql = conn.prepareStatement(query)
-        ) {
-            sql.setString(1, username);
-            try (ResultSet resultSet = sql.executeQuery()) {
-                return resultSet.next();
-            }
-        } catch (Exception e) {
-            throw new Exception(e.getMessage());
-        }
+        return helper.isUsernameExist(username);
     }
 
     @Override
     public boolean doesUserExistByAny(String identifier) throws Exception {
-        String query = "SELECT 1 FROM users WHERE username = ? OR email = ? OR number = ?";
-        try (
-                Connection conn = DbConnect.getConnection();
-                PreparedStatement sql = conn.prepareStatement(query)
-        ) {
-            sql.setString(1, identifier);
-            sql.setString(2, identifier);
-            sql.setString(3, identifier);
-            try (ResultSet resultSet = sql.executeQuery()) {
-                return resultSet.next();
-            }
-        } catch (Exception e) {
-            throw new Exception(e.getMessage());
-        }
+        return helper.doesUserExistByAny(identifier);
     }
 
     @Override
     public boolean isEmailExists(String email) throws Exception {
-        String query = "SELECT 1 FROM users WHERE email = ?";
-        try (
-                Connection conn = DbConnect.getConnection();
-                PreparedStatement sql = conn.prepareStatement(query)
-        ) {
-            sql.setString(1, email);
-            try (ResultSet resultSet = sql.executeQuery()) {
-                return resultSet.next();
-            }
-        } catch (Exception e) {
-            throw new Exception(e.getMessage());
-        }
+        return helper.isEmailExists(email);
     }
 
     @Override
     public boolean isPhoneNumberExists(String number) throws Exception {
-        String query = "SELECT 1 FROM users WHERE number = ?";
-        try (
-                Connection conn = DbConnect.getConnection();
-                PreparedStatement sql = conn.prepareStatement(query)
-        ) {
-            sql.setString(1, number);
-            try (ResultSet resultSet = sql.executeQuery()) {
-                return resultSet.next();
-            }
-        } catch (Exception e) {
-            throw new Exception(e.getMessage());
-        }
+        return helper.isPhoneNumberExists(number);
     }
 
     @Override
     public boolean isShopNameExists(String shopName) throws Exception {
-        String query = "SELECT 1 FROM users WHERE shop_name = ?";
-        try (
-                Connection conn = DbConnect.getConnection();
-                PreparedStatement sql = conn.prepareStatement(query)
-        ) {
-            sql.setString(1, shopName);
-            try (ResultSet resultSet = sql.executeQuery()) {
-                return resultSet.next();
-            }
-        } catch (Exception e) {
-            throw new Exception(e.getMessage());
-        }
+        return helper.isShopNameExists(shopName);
     }
 
 
     @Override
     public boolean isNationalCodeExists(String nationalCode) throws Exception {
-        String query = "SELECT 1 FROM users WHERE national_code = ?";
-        try (
-                Connection conn = DbConnect.getConnection();
-                PreparedStatement sql = conn.prepareStatement(query)
-        ) {
-            sql.setString(1, nationalCode);
-            try (ResultSet resultSet = sql.executeQuery()) {
-                return resultSet.next();
-            }
-        } catch (Exception e) {
-            throw new Exception(e.getMessage());
-        }
+        return helper.isNationalCodeExists(nationalCode);
     }
 
 
@@ -339,7 +272,7 @@ public class DbUserRepository implements UserRepository {
     }
 
     @Override
-    public void signup(String username, String password, String email, String number, String name) throws Exception {
+    public void signup(UserDtoUser user, String password) throws Exception {
         String addUserQuery = "INSERT INTO users (username, password, email, number, name) VALUES (?, ?, ?, ?, ?)";
         String addWalletQuery = "INSERT INTO wallets (user_id, type) VALUES (?, 'user')";
 
@@ -351,11 +284,11 @@ public class DbUserRepository implements UserRepository {
         ) {
             conn.setAutoCommit(false);
 
-            addUser.setString(1, username);
+            addUser.setString(1, user.getUsername());
             addUser.setString(2, hashedPassword);
-            addUser.setString(3, email);
-            addUser.setString(4, number);
-            addUser.setString(5, name);
+            addUser.setString(3, user.getEmail());
+            addUser.setString(4, user.getNumber());
+            addUser.setString(5, user.getName());
             addUser.executeUpdate();
 
             int userId;
@@ -380,15 +313,15 @@ public class DbUserRepository implements UserRepository {
         return BCrypt.hashpw(password, BCrypt.gensalt(5));
     }
 
-    private int insertUser(Connection conn, String username, String hashedPassword, String email, String number, String name, String nationalCode, String shopName) throws Exception {
+    private int insertUser(Connection conn, UserDtoUser user, String hashedPassword, String shopName) throws Exception {
         String query = "INSERT INTO users (username, password, email, number, name, national_code, shop_name, role) VALUES (?, ?, ?, ?, ?, ?, ?, 'seller')";
         try (PreparedStatement stmt = conn.prepareStatement(query, Statement.RETURN_GENERATED_KEYS)) {
-            stmt.setString(1, username);
+            stmt.setString(1, user.getUsername());
             stmt.setString(2, hashedPassword);
-            stmt.setString(3, email);
-            stmt.setString(4, number);
-            stmt.setString(5, name);
-            stmt.setString(6, nationalCode);
+            stmt.setString(3, user.getEmail());
+            stmt.setString(4, user.getNumber());
+            stmt.setString(5, user.getName());
+            stmt.setString(6, user.getNationalCode());
             stmt.setString(7, shopName);
             stmt.executeUpdate();
 
@@ -420,13 +353,13 @@ public class DbUserRepository implements UserRepository {
     }
 
     @Override
-    public void registerShop(String username, String password, String email, String number, String name, String shopName, String nationalCode) throws Exception {
+    public void registerShop(UserDtoUser user, String password, String shopName) throws Exception {
         try (Connection conn = DbConnect.getConnection()) {
             try {
                 conn.setAutoCommit(false);
 
                 String hashedPassword = hashPassword(password);
-                int userId = insertUser(conn, username, hashedPassword, email, number, name, nationalCode, shopName);
+                int userId = insertUser(conn, user, hashedPassword, shopName);
                 insertWallet(conn, userId);
                 insertVerifyRequest(conn, userId, shopName);
 
@@ -439,323 +372,78 @@ public class DbUserRepository implements UserRepository {
         }
     }
 
-
-
-    // Getters
     @Override
     public String getUsernameByIdentifier(String identifier) throws Exception {
-        String query = "SELECT username FROM users WHERE username = ? OR email = ? OR number = ?";
-        String username;
-
-        try (
-                Connection conn = DbConnect.getConnection();
-                PreparedStatement sql = conn.prepareStatement(query)
-        ) {
-            sql.setString(1, identifier);
-            sql.setString(2, identifier);
-            sql.setString(3, identifier);
-
-            try (ResultSet resultSet = sql.executeQuery()) {
-                if (resultSet.next()) {
-                    username = resultSet.getString("username");
-                } else {
-                    throw new Exception("User not found");
-                }
-            }
-        } catch (Exception e) {
-            throw new Exception(e.getMessage(), e);
-        }
-
-        return username;
+        return helper.getUsernameByIdentifier(identifier);
     }
 
     @Override
     public String getEmail(String username) throws Exception {
-        String query = "SELECT email FROM users WHERE username = ?";
-        String result;
-
-        try (
-                Connection conn = DbConnect.getConnection();
-                PreparedStatement sql = conn.prepareStatement(query)
-        ) {
-            sql.setString(1, username);
-
-            try (ResultSet resultSet = sql.executeQuery()) {
-                if (resultSet.next()) {
-                    result = resultSet.getString("email");
-                } else {
-                    throw new Exception("User not found");
-                }
-            }
-        } catch (Exception e) {
-            throw new Exception(e.getMessage(), e);
-        }
-
-        return result;
+        return helper.getEmail(username);
     }
 
     @Override
     public String getNumber(String username) throws Exception {
-        String query = "SELECT number FROM users WHERE username = ?";
-        String result;
-
-        try (
-                Connection conn = DbConnect.getConnection();
-                PreparedStatement sql = conn.prepareStatement(query)
-        ) {
-            sql.setString(1, username);
-
-            try (ResultSet resultSet = sql.executeQuery()) {
-                if (resultSet.next()) {
-                    result = resultSet.getString("number");
-                } else {
-                    throw new Exception("User not found");
-                }
-            }
-        } catch (Exception e) {
-            throw new Exception(e.getMessage(), e);
-        }
-
-        return result;
+        return helper.getNumber(username);
     }
 
     @Override
     public String getName(String username) throws Exception {
-        String query = "SELECT name FROM users WHERE username = ?";
-        String result;
-
-        try (
-                Connection conn = DbConnect.getConnection();
-                PreparedStatement sql = conn.prepareStatement(query)
-        ) {
-            sql.setString(1, username);
-
-            try (ResultSet resultSet = sql.executeQuery()) {
-                if (resultSet.next()) {
-                    result = resultSet.getString("name");
-                } else {
-                    throw new Exception("User not found");
-                }
-            }
-        } catch (Exception e) {
-            throw new Exception(e.getMessage(), e);
-        }
-
-        return result;
+        return helper.getName(username);
     }
-
 
     @Override
     public int getUserId(String username) throws Exception {
-        String query = "SELECT userId FROM users WHERE username = ?";
-        int userId;
-
-        try (
-                Connection conn = DbConnect.getConnection();
-                PreparedStatement sql = conn.prepareStatement(query)
-        ) {
-            sql.setString(1, username);
-
-            try (ResultSet resultSet = sql.executeQuery()) {
-                if (resultSet.next()) {
-                    userId = resultSet.getInt("userId");
-                } else {
-                    throw new Exception("User not found");
-                }
-            }
-        } catch (Exception e) {
-            throw new Exception(e.getMessage(), e);
-        }
-
-        return userId;
+        return helper.getUserId(username);
     }
 
     @Override
     public double getUserBalance(int userId) throws Exception {
-        String query = "SELECT balance FROM wallets WHERE user_id = ?";
-        double balance = 0.0;
-
-        try (
-                Connection conn = DbConnect.getConnection();
-                PreparedStatement sql = conn.prepareStatement(query)
-        ) {
-            sql.setInt(1, userId);
-
-            try (ResultSet resultSet = sql.executeQuery()) {
-                if (resultSet.next()) {
-                    balance = resultSet.getDouble("balance");
-                }
-            }
-
-        } catch (Exception e) {
-            throw new Exception(e.getMessage(), e);
-        }
-
-        return balance;
+        return helper.getUserBalance(userId);
     }
 
     @Override
     public String getUserRole(String username) throws Exception {
-        String query = "SELECT role FROM users WHERE username = ?";
-        String role = null;
-
-        try (Connection conn = DbConnect.getConnection();
-             PreparedStatement sql = conn.prepareStatement(query)) {
-
-            sql.setString(1, username);
-
-            try (ResultSet resultSet = sql.executeQuery()) {
-                if (resultSet.next()) {
-                    role = resultSet.getString("role");
-                }
-            }
-
-        } catch (Exception e) {
-            throw new Exception(e.getMessage(), e);
-        }
-
-        return role;
+        return helper.getUserRole(username);
     }
 
     @Override
     public Timestamp getCreateTime(String username) throws Exception {
-        String query = "SELECT createTime FROM users WHERE username = ?";
-        Timestamp createTime = null;
-
-        try (
-                Connection conn = DbConnect.getConnection();
-                PreparedStatement sql = conn.prepareStatement(query)
-        ) {
-
-            sql.setString(1, username);
-
-            try (ResultSet resultSet = sql.executeQuery()) {
-                if (resultSet.next()) {
-                    createTime = resultSet.getTimestamp("createTime");
-                }
-            }
-
-        } catch (Exception e) {
-            throw new Exception(e.getMessage(), e);
-        }
-
-        return createTime;
+        return helper.getCreateTime(username);
     }
 
     @Override
     public Timestamp getLastLoginTime(String username) throws Exception {
-        String query = "SELECT lastLoginTime FROM users WHERE username = ?";
-        Timestamp lastLoginTime = null;
-
-        try (
-                Connection conn = DbConnect.getConnection();
-                PreparedStatement sql = conn.prepareStatement(query)
-        ) {
-
-            sql.setString(1, username);
-
-            try (ResultSet resultSet = sql.executeQuery()) {
-                if (resultSet.next()) {
-                    lastLoginTime = resultSet.getTimestamp("lastLoginTime");
-                }
-            }
-
-        } catch (Exception e) {
-            throw new Exception("Error retrieving lastLoginTime: " + e.getMessage(), e);
-        }
-
-        return lastLoginTime;
+        return helper.getLastLoginTime(username);
     }
-
 
     @Override
     public Timestamp getAccountLockUntil(String username) throws Exception {
-        String query = "SELECT accountLockUntil FROM users WHERE username = ?";
-        Timestamp accountLockUntil = null;
-
-        try (
-                Connection conn = DbConnect.getConnection();
-                PreparedStatement sql = conn.prepareStatement(query)
-        ) {
-
-            sql.setString(1, username);
-
-            try (ResultSet resultSet = sql.executeQuery()) {
-                if (resultSet.next()) {
-                    accountLockUntil = resultSet.getTimestamp("accountLockUntil");
-                }
-            }
-
-        } catch (Exception e) {
-            throw new Exception("Error retrieving accountLockUntil: " + e.getMessage(), e);
-        }
-
-        return accountLockUntil;
+        return helper.getAccountLockUntil(username);
     }
 
     @Override
     public int getFailedLoginAttemptCountTemp(String username) throws Exception {
-        String query = "SELECT failedLoginAttemptCountTemp FROM users WHERE username = ?";
-        int failedLoginCount = 0;
-
-        try (
-                Connection conn = DbConnect.getConnection();
-                PreparedStatement sql = conn.prepareStatement(query)
-        ) {
-
-            sql.setString(1, username);
-
-            try (ResultSet resultSet = sql.executeQuery()) {
-                if (resultSet.next()) {
-                    failedLoginCount = resultSet.getInt("failedLoginAttemptCountTemp");
-                } else {
-                    throw new Exception("User not found with username: " + username);
-                }
-            }
-
-        } catch (Exception e) {
-            throw new Exception("Error fetching failed login attempt count: " + e.getMessage(), e);
-        }
-
-        return failedLoginCount;
+        return helper.getFailedLoginAttemptCountTemp(username);
     }
-
-    // isUserBlocked defined before and don't need to be defined again for get
-
-    // add log
-    private void addUserActivityLog(String username, String action) throws Exception {
-        String query = "INSERT INTO user_activity_log (username, action) VALUES (?, ?)";
-
-        try (
-                Connection conn = DbConnect.getConnection();
-                PreparedStatement sql = conn.prepareStatement(query)
-        ) {
-            sql.setString(1, username);
-            sql.setString(2, action);
-            sql.executeUpdate();
-        } catch (Exception e) {
-            throw new Exception("Error while adding user activity log: " + e.getMessage(), e);
-        }
-    }
-
 
     @Override
     public void addLogSuccessLogin(String username) throws Exception {
-        addUserActivityLog(username, "LOGIN_SUCCESS");
+        helper.addLog(username, "LOGIN_SUCCESS");
     }
 
     @Override
     public void addLogFailedLogin(String username) throws Exception {
-        addUserActivityLog(username, "LOGIN_FAILED");
+        helper.addLog(username, "LOGIN_FAILED");
     }
 
     @Override
     public void addLogSignup(String username) throws Exception {
-        addUserActivityLog(username, "SIGN_UP");
+        helper.addLog(username, "SIGN_UP");
     }
 
     @Override
     public void addLogRegisterShop(String username) throws Exception {
-        addUserActivityLog(username, "REGISTER_SHOP_REQUEST");
+        helper.addLog(username, "REGISTER_SHOP_REQUEST");
     }
 }

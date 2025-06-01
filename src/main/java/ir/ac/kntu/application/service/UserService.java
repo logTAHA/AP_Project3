@@ -1,6 +1,7 @@
 package ir.ac.kntu.application.service;
 
 import ir.ac.kntu.application.activeusers.CurrentUser;
+import ir.ac.kntu.domain.model.dto.user.UserDtoUser;
 import ir.ac.kntu.domain.repository.UserRepository;
 import ir.ac.kntu.infrastructure.database.DbUserRepository;
 import ir.ac.kntu.util.Calendar;
@@ -99,17 +100,27 @@ public class UserService {
                 username,
                 userRep.getEmail(username),
                 userRep.getNumber(username),
-                userRep.getName(username),
+                userRep.getName(username)
+        );
+
+        currentUser.installAccountInfo(
                 userId,
                 userRep.getUserBalance(userId),
                 userRep.getUserRole(username),
-                userRep.getCreateTime(username),
-                userRep.getLastLoginTime(username),
-                null,
-                0,
-                false,
                 userRep.isUserVerified(username)
         );
+
+        currentUser.installTimestamps(
+                userRep.getCreateTime(username),
+                userRep.getLastLoginTime(username),
+                null
+        );
+
+        currentUser.installSecurityStatus(
+                0,
+                false
+        );
+
     }
 
     private void updateLoginState(String username) throws Exception {
@@ -121,20 +132,22 @@ public class UserService {
 
 
     // User signup
-    public boolean signup(String username, String password, String email, String number, String name) throws Exception {
-        isUniqueFieldValid(username,email,number);
+    public boolean signup(UserDtoUser user, String password) throws Exception {
+        isUniqueFieldValid(user.getUsername(), user.getEmail(), user.getNumber());
 
-        userRep.signup(username, password, email, number, name);
-        userRep.addLogSignup(username);
+        userRep.signup(user, password);
+        userRep.addLogSignup(user.getUsername());
 
         return true;
     }
 
-    public boolean registerShop(String username, String password, String email, String number, String name, String shopName, String nationalCode) throws Exception {
-        isUniqueFieldValid(username,email,number);
+    public boolean registerShop(UserDtoUser user, String password, String shopName) throws Exception {
+        isUniqueFieldValid(user.getUsername(), user.getEmail(), user.getNumber());
 
         boolean shopNameExists;
-        try {shopNameExists = userRep.isPhoneNumberExists(shopName);} catch (Exception e) {
+        try {
+            shopNameExists = userRep.isPhoneNumberExists(shopName);
+        } catch (Exception e) {
             throw new Exception(e.getMessage());
         }
         if (shopNameExists) {
@@ -143,15 +156,16 @@ public class UserService {
 
         boolean natCodeExists;
         try {
-            natCodeExists = userRep.isPhoneNumberExists(nationalCode);} catch (Exception e) {
+            natCodeExists = userRep.isNationalCodeExists(user.getNationalCode());
+        } catch (Exception e) {
             throw new Exception(e.getMessage());
         }
         if (natCodeExists) {
             throw new Exception("National Code is already exists");
         }
 
-        userRep.registerShop(username, password, email, number, name, shopName, nationalCode);
-        userRep.addLogRegisterShop(username);
+        userRep.registerShop(user, password, shopName);
+        userRep.addLogRegisterShop(user.getUsername());
 
         return true;
     }
@@ -159,7 +173,9 @@ public class UserService {
     private void isUniqueFieldValid(String username, String email, String number) throws Exception {
         // Check if the username exists
         boolean isUsernameExists;
-        try {isUsernameExists = userRep.isUsernameExist(username);} catch (Exception e) {
+        try {
+            isUsernameExists = userRep.isUsernameExist(username);
+        } catch (Exception e) {
             throw new Exception(e.getMessage());
         }
         if (isUsernameExists) {
@@ -167,7 +183,9 @@ public class UserService {
         }
         // Check if the email exists
         boolean isEmailExists;
-        try {isEmailExists = userRep.isEmailExists(email);} catch (Exception e) {
+        try {
+            isEmailExists = userRep.isEmailExists(email);
+        } catch (Exception e) {
             throw new Exception(e.getMessage());
         }
         if (isEmailExists) {
@@ -175,7 +193,9 @@ public class UserService {
         }
         // Check if the phone-number exists
         boolean phoneNumberExists;
-        try {phoneNumberExists = userRep.isPhoneNumberExists(number);} catch (Exception e) {
+        try {
+            phoneNumberExists = userRep.isPhoneNumberExists(number);
+        } catch (Exception e) {
             throw new Exception(e.getMessage());
         }
         if (phoneNumberExists) {

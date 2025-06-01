@@ -1,6 +1,7 @@
 package ir.ac.kntu.infrastructure.presentation.cli;
 
 import ir.ac.kntu.domain.model.Request;
+import ir.ac.kntu.domain.model.dto.user.ProductDtoUser;
 
 import java.io.IOException;
 import java.text.DecimalFormat;
@@ -56,21 +57,27 @@ public class Print {
         Print.printNoEnter("--\n", Print.BLUE);
     }
 
-    public static void printProductCard(int prodId, String name, String shop, String description, String category, int price, int stock) {
-        if (name == null) name = "Name not entered";
-        if (description == null) description = "Description not entered";
-        if (category == null) category = "Category not entered";
+    public static void printProductCard(int prodId, ProductDtoUser prd) {
+        if (prd.getName() == null) {
+            prd.setName("Name not entered");
+        }
+        if (prd.getDescription() == null) {
+            prd.setDescription("Description not entered");
+        }
+        if (prd.getCategory() == null) {
+            prd.getCategory().setName("Category not entered");
+        }
 
-        description = description.replaceAll("\\s", " ");
-        DecimalFormat df = new DecimalFormat("#,###");
-        String formatedPrice = df.format(price);
+        prd.setDescription(prd.getDescription().replaceAll("\\s", " "));
+        DecimalFormat formatter = new DecimalFormat("#,###");
+        String formatedPrice = formatter.format(prd.getPrice());
 
-        printHeader(prodId, shop);
-        printNameLine(name);
+        printHeader(prodId, prd.getShopName());
+        printNameLine(prd.getName());
         printEmptyLine();
-        printDescriptionLine(description);
-        printCategoryPriceLine(category, formatedPrice);
-        printFooter(stock);
+        printDescriptionLine(prd.getDescription());
+        printCategoryPriceLine(prd.getCategory().getName(), formatedPrice);
+        printFooter(prd.getStock());
     }
 
     private static void printHeader(int prodId, String shop) {
@@ -153,7 +160,6 @@ public class Print {
             Print.print("  +-------------------------------------------------------------+", Print.WHITE);
         }
     }
-
 
     public static void printRequests(List<Request> requests) {
         for (Request request : requests) {
