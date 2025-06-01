@@ -1,0 +1,75 @@
+package ir.ac.kntu.domain.repository;
+
+import java.sql.Timestamp;
+
+public interface UserRepository {
+    boolean isUsernameExist(String username) throws Exception;
+
+    boolean doesUserExistByAny(String identifier) throws Exception;
+
+    boolean isEmailExists(String email) throws Exception;
+
+    boolean isPhoneNumberExists(String username) throws Exception;
+
+    boolean isShopNameExists(String username) throws Exception;
+
+    boolean isNationalCodeExists(String username) throws Exception;
+
+    boolean isPasswordCorrect(String username, String password) throws Exception;
+
+    boolean isUserBlocked(String username) throws Exception;
+
+    boolean isUserVerified(String username) throws Exception;
+
+    boolean isUserFailedLoginAttemptsValid(String username) throws Exception;
+
+    Timestamp getUserLockUntilTime(String username) throws Exception;
+
+    void resetUserFailedLoginAttempts(String username) throws Exception;
+
+    void resetAccountLockUntil(String username) throws Exception;
+
+    void updateLastLoginTime(String username) throws Exception;
+
+    void addFailedLoginAttempt(String username) throws Exception;
+
+    void lockAccountUntil(String username, Timestamp lockUntilTime) throws Exception;
+
+    void signup(String username, String password, String email, String number, String name) throws Exception;
+
+    void registerShop(String username, String password, String email, String number, String name, String shopName, String nationalCode) throws Exception;
+
+
+    // Getters
+    String getUsernameByIdentifier(String identifier) throws Exception;
+
+    String getEmail(String username) throws Exception;
+
+    String getNumber(String username) throws Exception;
+
+    String getName(String username) throws Exception;
+
+    int getUserId(String username) throws Exception;
+
+    double getUserBalance(int userId) throws Exception;
+
+    String getUserRole(String username) throws Exception;
+
+    Timestamp getCreateTime(String username) throws Exception;
+
+    Timestamp getLastLoginTime(String username) throws Exception;
+
+    Timestamp getAccountLockUntil(String username) throws Exception;
+
+    int getFailedLoginAttemptCountTemp(String username) throws Exception;
+    // isUserBlocked defined before and don't need to be defined again for get
+
+    // add log
+    void addLogSuccessLogin(String username) throws Exception;
+
+    void addLogFailedLogin(String username) throws Exception;
+
+    void addLogSignup(String username) throws Exception;
+
+    void addLogRegisterShop(String username) throws Exception;
+}

@@ -1,0 +1,153 @@
+package ir.ac.kntu.domain.model;
+
+import java.sql.Timestamp;
+
+public class Product {
+    private int productId;
+    private String sellerUsername;
+    private String shopName;
+    private String name;
+    private String description;
+    private int price;
+    private boolean available;
+    private boolean isOutOfStock = true;
+    private int stock;
+    private double weightFactor;
+    private int totalPurchased;
+    private Category category;
+    private Timestamp createDate;
+    Integer userRate;
+    Float averageRate;
+    int rateCount;
+
+    public int getId() {
+        return productId;
+    }
+
+    public void setId(int productId) {
+        this.productId = productId;
+    }
+
+    public String getSellerUsername() {
+        return sellerUsername;
+    }
+
+    public void setSellerUsername(String sellerUsername) {
+        this.sellerUsername = sellerUsername;
+    }
+
+    public String getShopName() {
+        return shopName;
+    }
+
+    public void setShopName(String shopName) {
+        this.shopName = shopName;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
+    public int getPrice() {
+        return price;
+    }
+
+    public void setPrice(int price) {
+        this.price = price;
+    }
+
+    public boolean isAvailable() {
+        return available;
+    }
+
+    public void setAvailable(boolean available) {
+        this.available = available;
+    }
+
+    public int getStock() {
+        return stock;
+    }
+
+    public void setStock(int stock) {
+        if (stock == 0) {
+            isOutOfStock = true;
+        } else if (stock > 0) {
+            isOutOfStock = false;
+        } else {
+            return;
+        }
+        this.stock = stock;
+    }
+
+    public double getWeightFactor() {
+        return weightFactor;
+    }
+
+    public void setWeightFactor(double weightFactor) {
+        this.weightFactor = weightFactor;
+    }
+
+    public int getTotalPurchased() {
+        return totalPurchased;
+    }
+
+    public void setTotalPurchased(int totalPurchased) {
+        this.totalPurchased = totalPurchased;
+    }
+
+    public Category getCategory() {
+        return category;
+    }
+
+    public void setCategory(Category category) {
+        this.category = category;
+    }
+
+    public Timestamp getCreateDate() {
+        return createDate;
+    }
+
+    public void setCreateDate(Timestamp createDate) {
+        this.createDate = createDate;
+    }
+
+    public boolean isOutOfStock() {
+        return isOutOfStock;
+    }
+
+    public Integer getUserRate() {
+        return userRate;
+    }
+
+    public void setUserRate(Integer userRate) {
+        this.userRate = userRate;
+    }
+
+    public Float getAverageRate() {
+        return averageRate;
+    }
+
+    public void setAverageRate(Float averageRate) {
+        this.averageRate = averageRate;
+    }
+
+    public int getRateCount() {
+        return rateCount;
+    }
+
+    public void setRateCount(int rateCount) {
+        this.rateCount = rateCount;
+    }
+}

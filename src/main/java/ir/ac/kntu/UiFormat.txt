@@ -1,0 +1,12 @@
+-----------------------------Taha Shop-----------------------------
+--user: taha----------------------------------balance: 20,000,000--
+
+  +-select: "1"-------------------------------------------------+
+  |               MacBook air m2 8/256 lla bl...                |
+  |                                                             |
+  |  it's fantastic, it's fast, it's light, it's better tha...  |
+  |  Category: laptop                         Price: 1,000,000  |
+  +--Only 2 remaining-------------------------------------------+
+
+  max length name = 30 if > 30: show first 27 ch and ...
+  max length description = 57 if > 57: show first 54 ch and ...

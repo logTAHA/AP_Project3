@@ -1,0 +1,123 @@
+package ir.ac.kntu.domain.model;
+
+import java.sql.Timestamp;
+
+public class User {
+    private String username;
+    private int userId;
+    private double balance = 0;
+    private String email;
+    private String number;
+    private String name;
+    private String role;
+    private Timestamp createTime;
+    private Timestamp lastLoginTime;
+    private Timestamp accountLockUntil = null;
+    private int failedLoginCount = 0;
+    private boolean isUserBlocked = false;
+    private boolean isVerified = false;
+
+    public String getUsername() {
+        return username;
+    }
+
+    public void setUsername(String username) {
+        this.username = username;
+    }
+
+    public int getUserId() {
+        return userId;
+    }
+
+    public void setUserId(int userId) {
+        this.userId = userId;
+    }
+
+    public double getBalance() {
+        return balance;
+    }
+
+    public void setBalance(double balance) {
+        this.balance = balance;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
+    }
+
+    public String getNumber() {
+        return number;
+    }
+
+    public void setNumber(String number) {
+        this.number = number;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public String getRole() {
+        return role;
+    }
+
+    public void setRole(String role) {
+        this.role = role;
+    }
+
+    public Timestamp getCreateTime() {
+        return createTime;
+    }
+
+    public void setCreateTime(Timestamp createTime) {
+        this.createTime = createTime;
+    }
+
+    public Timestamp getLastLoginTime() {
+        return lastLoginTime;
+    }
+
+    public void setLastLoginTime(Timestamp lastLoginTime) {
+        this.lastLoginTime = lastLoginTime;
+    }
+
+    public boolean isUserBlocked() {
+        return isUserBlocked;
+    }
+
+    public void setUserBlocked(boolean userBlocked) {
+        isUserBlocked = userBlocked;
+    }
+
+    public Timestamp getAccountLockUntil() {
+        return accountLockUntil;
+    }
+
+    public void setAccountLockUntil(Timestamp accountLockUntil) {
+        this.accountLockUntil = accountLockUntil;
+    }
+
+    public int getFailedLoginAttemptCountTemp() {
+        return failedLoginCount;
+    }
+
+    public void setFailedLoginAttemptCountTemp(int failedLoginCount) {
+        this.failedLoginCount = failedLoginCount;
+    }
+
+    public boolean isVerified() {
+        return isVerified;
+    }
+
+    public void setVerified(boolean verified) {
+        isVerified = verified;
+    }
+}

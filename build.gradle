@@ -1,0 +1,39 @@
+plugins {
+    id 'application'
+}
+
+application {
+    mainClass = 'ir.ac.kntu.Main'
+}
+
+
+group = 'ir.ac.kntu'
+version = '1.0-SNAPSHOT'
+
+java {
+    sourceCompatibility = '17'
+}
+
+repositories {
+    mavenCentral()
+    flatDir {
+        dirs 'assets/library'
+    }
+}
+
+dependencies {
+    implementation name: 'json-20231013'
+    implementation name: 'guava-31.1-jre'
+    implementation name: 'jbcrypt-0.4'
+    implementation name: 'mysql-connector-j-9.3.0'
+    implementation name: 'simmetrics-core-4.1.1'
+
+    testImplementation platform('org.junit:junit-bom:5.9.1')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testImplementation 'net.sourceforge.pmd:pmd-java:6.55.0'
+    testImplementation 'com.puppycrawl.tools:checkstyle:10.12.1'
+}
+
+test {
+    useJUnitPlatform()
+}
