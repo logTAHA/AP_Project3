@@ -24,7 +24,9 @@ public class OrderPage {
 
     public void run() {
         while (true) {
-            try {Print.clear();} catch (Exception ignored) {}
+            try {
+                Print.clear();
+            } catch (Exception ignored) {}
 
             if (!updateOrders()) {
                 break;
@@ -52,7 +54,9 @@ public class OrderPage {
             }
             showOrderDetail(choice);
         }
-        try {Print.waitForKey();} catch (Exception ignored) {}
+        try {
+            Print.waitForKey();
+        } catch (Exception ignored) {}
     }
 
     private boolean updateOrders() {
@@ -107,12 +111,16 @@ public class OrderPage {
         Order order = findOrderById(orderId);
         if (order == null) {
             Print.print("Order not found", Print.RED);
-            try {Print.waitForKey();} catch (Exception ignored) {}
+            try {
+                Print.waitForKey();
+            } catch (Exception ignored) {}
             return;
         }
 
         while (true) {
-            try {Print.clear();} catch (Exception ignored) {}
+            try {
+                Print.clear();
+            } catch (Exception ignored) {}
             printOrderEverything(order);
 
             String input = scanner.nextLine().trim().toLowerCase();
@@ -123,11 +131,15 @@ public class OrderPage {
 
             if (!optionOperator(input, order)) {
                 Print.print("Invalid option", Print.RED);
-                try {Print.waitForKey();} catch (Exception ignored) {}
+                try {
+                    Print.waitForKey();
+                } catch (Exception ignored) {}
                 continue;
             }
 
-            try {Print.waitForKey();} catch (Exception ignored) {}
+            try {
+                Print.waitForKey();
+            } catch (Exception ignored) {}
             return;
         }
     }
@@ -315,7 +327,9 @@ public class OrderPage {
     }
 
     private void rateProducts(Map<Product, Integer> products, int orderId) {
-        try {Print.clear();} catch (Exception ignored) {}
+        try {
+            Print.clear();
+        } catch (Exception ignored) {}
         if (products == null || products.isEmpty()) {
             Print.print("No products found", Print.YELLOW);
             return;
@@ -352,7 +366,9 @@ public class OrderPage {
     }
 
     private Integer parsInt(String input) {
-        try {return Integer.parseInt(input);} catch (Exception e) {
+        try {
+            return Integer.parseInt(input);
+        } catch (Exception e) {
             Print.print("Invalid input, just enter a number", Print.RED);
             return null;
         }

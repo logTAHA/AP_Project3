@@ -124,11 +124,15 @@ public class AddressPage {
 
 
     public int runSelectAddress() {
-        try {Print.clear();} catch (Exception ignored) {}
+        try {
+            Print.clear();
+        } catch (Exception ignored) {}
         updateAddresses();
         if (addresses == null) {
             Print.print("error to connecting to server", Print.YELLOW);
-            try {Print.waitForKey();} catch (Exception ignored) {}
+            try {
+                Print.waitForKey();
+            } catch (Exception ignored) {}
             return -1;
         }
         printAddresses();
@@ -146,7 +150,9 @@ public class AddressPage {
         }
 
         int select = -1;
-        try {select = Integer.parseInt(input);} catch (Exception ignored) {}
+        try {
+            select = Integer.parseInt(input);
+        } catch (Exception ignored) {}
         if (select < 1 || select > addresses.size()) {
             printInvalidInput();
             return -1;
@@ -157,13 +163,17 @@ public class AddressPage {
 
     private void printInvalidInput() {
         Print.print("Invalid input", Print.RED);
-        try {Print.waitForKey();} catch (Exception ignored) {}
+        try {
+            Print.waitForKey();
+        } catch (Exception ignored) {}
     }
 
     private void printAddresses() {
         if (addresses == null || addresses.isEmpty()) {
             Print.print("No address found", Print.YELLOW);
-            try {Print.waitForKey();} catch (Exception ignored) {}
+            try {
+                Print.waitForKey();
+            } catch (Exception ignored) {}
             return;
         }
         for (int i = 0; i < addresses.size(); i++) {
@@ -197,7 +207,9 @@ public class AddressPage {
     }
 
     private void addNewAddress() {
-        try {Print.clear();} catch (Exception ignored) {}
+        try {
+            Print.clear();
+        } catch (Exception ignored) {}
 
         String addressName = prompt("Enter address name: ", Print.WHITE);
         Province province = selectProvince();
@@ -219,16 +231,18 @@ public class AddressPage {
         if (extraInfo == null) {
             return;
         }
-
-        sendAddressToServer(getAddressObject(addressName,province,exactAddress,postalCode,extraInfo));
+        Address address = new Address();
+        address.setAddressName(addressName);
+        address.setProvince(province);
+        sendAddressToServer(getAddressObject(address,exactAddress,postalCode,extraInfo));
 
         Print.print("\nAddress added successfully", Print.GREEN);
     }
 
-    private Address getAddressObject(String addressName, Province province, String exactAddress, String postalCode, String extraInfo) {
+    private Address getAddressObject(Address adr, String exactAddress, String postalCode, String extraInfo) {
         Address address = new Address();
-        address.setAddressName(addressName);
-        address.setProvince(province);
+        address.setAddressName(adr.getAddressName());
+        address.setProvince(adr.getProvince());
         address.setExactAddress(exactAddress);
         address.setPostalCode(postalCode);
         address.setExtraInfo(extraInfo);
@@ -236,7 +250,9 @@ public class AddressPage {
     }
 
     private void sendAddressToServer(Address address) {
-        try {adrCon.addAddress(address);} catch (Exception e) {
+        try {
+            adrCon.addAddress(address);
+        } catch (Exception e) {
             Print.print("Error: " + e.getMessage(), Print.RED);
         }
     }

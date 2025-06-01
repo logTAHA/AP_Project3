@@ -31,7 +31,9 @@ public class CartPage {
         ProductPage productPage = new ProductPage(scanner);
 
         while (true) {
-            try {Print.clearUserHeader(user.getName(), user.getBalance(), user.getRole());} catch (Exception ignored) {}
+            try {
+                Print.clearUserHeader(user.getName(), user.getBalance(), user.getRole());
+            } catch (Exception ignored) {}
 
             if (!updateProducts()) {
                 return;
@@ -45,7 +47,9 @@ public class CartPage {
             // select Products
             int select = -1;
 
-            try {select = Integer.parseInt(input);} catch (NumberFormatException e) {/**/}
+            try {
+                select = Integer.parseInt(input);
+            } catch (NumberFormatException e) {/**/}
 
             if (select >= 1 && select <= prodInCurrPage) {
                 productPage.run(user, products.get(currentPage * productPerPage + select - 1));
@@ -170,7 +174,9 @@ public class CartPage {
     private void submitOrder() {
         if (products.isEmpty()) {
             Print.print("No product found", Print.YELLOW);
-            try {Print.waitForKey();} catch (Exception ignored) {}
+            try {
+                Print.waitForKey();
+            } catch (Exception ignored) {}
             return;
         }
 
@@ -178,17 +184,23 @@ public class CartPage {
         int addressId = addressPage.runSelectAddress();
         if (addressId == -1) {
             Print.print("Select address failed", Print.YELLOW);
-            try {Print.waitForKey();} catch (Exception ignored) {}
+            try {
+                Print.waitForKey();
+            } catch (Exception ignored) {}
             return;
         }
         try {
             orderCon.submitOrder(addressId);
         } catch (Exception e) {
             Print.print("Error: " + e.getMessage(), Print.RED);
-            try {Print.waitForKey();} catch (Exception ignored) {}
+            try {
+                Print.waitForKey();
+            } catch (Exception ignored) {}
         }
         Print.print("\nOrder submitted", Print.GREEN);
         Print.print("To complete your order, navigate to the orders section", Print.GRAY);
-        try {Print.waitForKey();} catch (Exception ignored) {}
+        try {
+            Print.waitForKey();
+        } catch (Exception ignored) {}
     }
 }

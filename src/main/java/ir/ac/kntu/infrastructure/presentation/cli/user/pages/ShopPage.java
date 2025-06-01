@@ -41,7 +41,9 @@ public class ShopPage {
         reset();
 
         while (true) {
-            try {Print.clearUserHeader(user.getName(), user.getBalance(), user.getRole());} catch (Exception ignored) {}
+            try {
+                Print.clearUserHeader(user.getName(), user.getBalance(), user.getRole());
+            } catch (Exception ignored) {}
 
             updateProducts();
             effectSortFilterSearch();
@@ -93,9 +95,7 @@ public class ShopPage {
     }
 
     private void printProduct(int insteadId, ProductDtoUser product) {
-        Print.printProductCard(insteadId, product.getName(), product.getShopName(), product.getDescription(),
-                product.getCategory().getName(), product.getPrice(), product.getStock()
-        );
+        Print.printProductCard(insteadId, product);
     }
 
     private void printOptions() {
@@ -111,15 +111,13 @@ public class ShopPage {
         }
         if (productFilter == null) {
             Print.print("b. Filter Products", Print.lightSKY);
-        }
-        else {
+        } else {
             Print.printNoEnter("b. Filter Products", Print.lightSKY);
             Print.print(" (filtered applied)", Print.GRAY);
         }
         if (searchString == null) {
             Print.print("c. Search", Print.lightSKY);
-        }
-        else {
+        } else {
             Print.printNoEnter("c. Search", Print.lightSKY);
             Print.print(" (" + searchString + ")", Print.GRAY);
         }
@@ -211,7 +209,9 @@ public class ShopPage {
                 return;
             default:
                 Print.print("Invalid input", Print.RED);
-                try {Print.waitForKey();} catch (Exception ignored) {}
+                try {
+                    Print.waitForKey();
+                } catch (Exception ignored) {}
         }
     }
 
@@ -261,7 +261,9 @@ public class ShopPage {
     }
 
     private void sortPage() {
-        try {Print.clear();} catch (Exception ignored) {}
+        try {
+            Print.clear();
+        } catch (Exception ignored) {}
         printSortOptionOne();
         printSortOptionTwo();
         Print.printNoEnter("Select an option: ", Print.GRAY);
@@ -283,7 +285,9 @@ public class ShopPage {
     }
 
     private void search() {
-        try {Print.clear();} catch (Exception ignored) {}
+        try {
+            Print.clear();
+        } catch (Exception ignored) {}
         updateProducts();
         Print.printNoEnter("\nSearch: ", Print.lightSKY);
         String search = scanner.nextLine().trim();
@@ -296,7 +300,9 @@ public class ShopPage {
     }
 
     private void filterPage() {
-        try {Print.clear();} catch (Exception ignored) {}
+        try {
+            Print.clear();
+        } catch (Exception ignored) {}
         Print.print("\nFilter(in any steps type value or enter to continue)\n", Print.lightSKY);
         ProductFilter filter = new ProductFilter();
 

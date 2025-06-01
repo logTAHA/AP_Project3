@@ -45,7 +45,7 @@ public class ProductPage {
             return;
         }
 
-        operator(input, count > 0, count, product.getId(), product.isOutOfStock());
+        operator(input, count > 0, count, product);
         waitForKeyPress();
     }
 
@@ -88,7 +88,9 @@ public class ProductPage {
     }
 
     private void waitForKeyPress() {
-        try {Print.waitForKey();} catch (Exception ignored) {}
+        try {
+            Print.waitForKey();
+        } catch (Exception ignored) {}
     }
 
     private void printProductDetailTable(JSONObject detail) {
@@ -200,28 +202,28 @@ public class ProductPage {
         }
     }
 
-    private void operator(String input, boolean existsInCart, int count, int productId, boolean outOfStock) {
+    private void operator(String input, boolean existsInCart, int count, ProductDtoUser product) {
         ProductController prodCon = ProductController.getInstance();
 
-        if (outOfStock) {
+        if (product.isOutOfStock()) {
             Print.print("Invalid input", Print.RED);
             return;
         }
 
         if (!existsInCart) {
-            handleNotInCart(input, productId, prodCon);
+            handleNotInCart(input, product.getId(), prodCon);
             return;
         }
 
         if ("d".equals(input)) {
-            handleDelete(productId, prodCon);
+            handleDelete(product.getId(), prodCon);
             return;
         }
 
         if (input.matches("\\+[0-9]+")) {
-            handleIncrement(input, count, productId, prodCon);
+            handleIncrement(input, count, product.getId(), prodCon);
         } else if (input.matches("-[0-9]+")) {
-            handleDecrement(input, count, productId, prodCon);
+            handleDecrement(input, count, product.getId(), prodCon);
         } else {
             Print.print("Invalid input", Print.RED);
         }

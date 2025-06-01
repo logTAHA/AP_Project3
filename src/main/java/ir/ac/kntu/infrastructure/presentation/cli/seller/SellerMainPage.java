@@ -27,12 +27,16 @@ public class SellerMainPage {
     }
 
     private void runNotVerified() {
-        try {Print.clear();} catch (Exception ignored) {}
+        try {
+            Print.clear();
+        } catch (Exception ignored) {}
         Print.print("your shop registered", Print.GREEN);
         Print.print("your request: ", Print.WHITE);
         List<Request> requests;
         RequestController reqCon = RequestController.getInstance();
-        try {requests = reqCon.getRequests();} catch (Exception e) {
+        try {
+            requests = reqCon.getRequests();
+        } catch (Exception e) {
             Print.print("Error: " + e, Print.RED);
             return;
         }
@@ -41,6 +45,8 @@ public class SellerMainPage {
             return;
         }
         Print.printRequests(requests);
-        try {Print.waitForKey();} catch (Exception ignored) {}
+        try {
+            Print.waitForKey();
+        } catch (Exception ignored) {}
     }
 }

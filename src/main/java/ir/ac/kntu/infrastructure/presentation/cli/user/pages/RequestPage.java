@@ -18,19 +18,27 @@ public class RequestPage {
 
     public void run() {
         while (true) {
-            try {Print.clear();} catch (Exception ignored) {}
+            try {
+                Print.clear();
+            } catch (Exception ignored) {}
             if (!updateRequests()) {
-                try {Print.waitForKey();} catch (Exception ignored) {}
+                try {
+                    Print.waitForKey();
+                } catch (Exception ignored) {}
                 return;
             }
             printRequests();
             printOptions();
             String input = scanner.nextLine().trim().toLowerCase();
             switch (input) {
-                case "q" -> {return;}
+                case "q" -> {
+                    return;
+                }
                 case "a" -> {
                     addRequest();
-                    try {Print.waitForKey();} catch (Exception ignored) {}
+                    try {
+                        Print.waitForKey();
+                    } catch (Exception ignored) {}
                     continue;
                 }
                 default -> {}
@@ -51,18 +59,26 @@ public class RequestPage {
 
     private void openRequestDetail(String input) {
         int requestId;
-        try {requestId = Integer.parseInt(input);} catch (Exception e) {
+        try {
+            requestId = Integer.parseInt(input);
+        } catch (Exception e) {
             Print.print("Invalid input", Print.RED);
-            try {Print.waitForKey();} catch (Exception ignored) {}
+            try {
+                Print.waitForKey();
+            } catch (Exception ignored) {}
             return;
         }
         if (!isRequestIdExists(requestId)) {
             Print.print("Request ID does not exist", Print.RED);
-            try {Print.waitForKey();} catch (Exception ignored) {}
+            try {
+                Print.waitForKey();
+            } catch (Exception ignored) {}
             return;
         }
         requestDetail(requestId);
-        try {Print.waitForKey();} catch (Exception ignored) {}
+        try {
+            Print.waitForKey();
+        } catch (Exception ignored) {}
     }
 
     private void printRequests() {
@@ -90,7 +106,9 @@ public class RequestPage {
     }
 
     private void requestDetail(int requestId) {
-        try {Print.clear();} catch (Exception ignored) {}
+        try {
+            Print.clear();
+        } catch (Exception ignored) {}
         Request request = requests.stream().filter(r -> r.getId() == requestId).findFirst().orElse(null);
         if (request == null) {
             Print.print("Request not found", Print.RED);
@@ -116,7 +134,9 @@ public class RequestPage {
     }
 
     private void addRequest() {
-        try {Print.clear();} catch (Exception ignored) {}
+        try {
+            Print.clear();
+        } catch (Exception ignored) {}
         Print.printNoEnter("Enter your request message: ", Print.WHITE);
         String message = scanner.nextLine().trim();
 

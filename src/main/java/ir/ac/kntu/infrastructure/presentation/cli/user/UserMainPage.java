@@ -28,7 +28,9 @@ public class UserMainPage {
     public void run(UserDtoUser user) {
         while (true) {
             // clear
-            try {Print.clearUserHeader(user.getName(), user.getBalance(), user.getRole());} catch (Exception ignored) {}
+            try {
+                Print.clearUserHeader(user.getName(), user.getBalance(), user.getRole());
+            } catch (Exception ignored) {}
             printOptions();
             String input = scanner.nextLine().trim().toLowerCase();
             if ("q".equals(input)) {
@@ -44,7 +46,9 @@ public class UserMainPage {
                 case "r" -> request.run();
                 default -> {
                     Print.print("Invalid Input", Print.RED);
-                    try {Print.waitForKey();} catch (Exception ignored) {}
+                    try {
+                        Print.waitForKey();
+                    } catch (Exception ignored) {}
                 }
             }
         }
