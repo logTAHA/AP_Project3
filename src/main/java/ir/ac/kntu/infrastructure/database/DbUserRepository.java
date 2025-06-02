@@ -48,7 +48,6 @@ public class DbUserRepository implements UserRepository {
         return helper.isNationalCodeExists(nationalCode);
     }
 
-
     @Override
     public boolean isPasswordCorrect(String username, String password) throws Exception {
         String query = "SELECT password FROM users WHERE username = ?";
@@ -366,6 +365,38 @@ public class DbUserRepository implements UserRepository {
                 conn.rollback();
                 throw new Exception(e.getMessage());
             }
+        }
+    }
+
+    @Override
+    public void changeField(String field, String value, int userId) throws Exception {
+        if (!"name".equals(field) && !"number".equals(field) && !"email".equals(field)) {
+            throw new Exception(field + " is not allow to change");
+        }
+
+        String query = "UPDATE users SET " + field + " = ? WHERE userId = ?";
+        try (Connection conn = DbConnect.getConnection();
+             PreparedStatement sql = conn.prepareStatement(query)) {
+            sql.setString(1, value);
+            sql.setInt(2, userId);
+            sql.executeUpdate();
+        } catch (Exception e) {
+            throw new Exception(e.getMessage());
+        }
+    }
+
+    @Override
+    public void changePassword(String password, int userId) throws Exception {
+        String hashedPassword = hashPassword(password);
+
+        String query = "UPDATE users SET password = ? WHERE userId = ?";
+        try (Connection conn = DbConnect.getConnection();
+             PreparedStatement sql = conn.prepareStatement(query)) {
+            sql.setString(1, hashedPassword);
+            sql.setInt(2, userId);
+            sql.executeUpdate();
+        } catch (Exception e) {
+            throw new Exception(e.getMessage());
         }
     }
 

@@ -13,8 +13,7 @@ public class UserService {
     // Singleton logics
     private static final UserService instance = new UserService();
 
-    private UserService() {
-    }
+    private UserService() {}
 
     public static UserService getInstance() {
         return instance;
@@ -23,18 +22,9 @@ public class UserService {
     // generals
     private final UserRepository userRep = DbUserRepository.getInstance();
 
-    public boolean isUsernameExists(String username) throws Exception {
-        try {
-            return userRep.doesUserExistByAny(username);
-        } catch (Exception e) {
-            throw new Exception(e.getMessage());
-        }
-    }
-
     // User login
     public boolean login(String identifier, String password) throws Exception {
         String username = getUsernameIfExists(identifier);
-        System.out.println(username);
         handleFailedLoginValidation(username);
         validatePassword(username, password);
         checkUserBlocked(username);
@@ -218,5 +208,41 @@ public class UserService {
             serial.append(characters.charAt(random.nextInt(0, characters.length())));
         }
         return serial.toString();
+    }
+
+    public void changeName(String name, int userId) throws Exception {
+        userRep.changeField("name", name, userId);
+    }
+
+    public void changePassword(String password, int userId) throws Exception {
+        userRep.changePassword(password, userId);
+    }
+
+    public void changeNumber(String number, int userId) throws Exception {
+        boolean phoneNumberExists;
+        try {
+            phoneNumberExists = userRep.isPhoneNumberExists(number);
+        } catch (Exception e) {
+            throw new Exception(e.getMessage());
+        }
+        if (phoneNumberExists) {
+            throw new Exception("Phone-Number is already exists");
+        }
+
+        userRep.changeField("number", number, userId);
+    }
+
+    public void changeEmail(String email, int userId) throws Exception {
+        boolean isEmailExists;
+        try {
+            isEmailExists = userRep.isEmailExists(email);
+        } catch (Exception e) {
+            throw new Exception(e.getMessage());
+        }
+        if (isEmailExists) {
+            throw new Exception("Email is already exists");
+        }
+
+        userRep.changeField("email", email, userId);
     }
 }

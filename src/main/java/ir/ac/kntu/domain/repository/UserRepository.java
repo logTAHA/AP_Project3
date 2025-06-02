@@ -39,6 +39,10 @@ public interface UserRepository {
 
     void registerShop(UserDtoUser user, String password, String shopName) throws Exception;
 
+    void changeField(String field, String value, int userId) throws Exception;
+
+    void changePassword(String password, int userId) throws Exception;
+
 
     // Getters
     String getUsernameByIdentifier(String identifier) throws Exception;

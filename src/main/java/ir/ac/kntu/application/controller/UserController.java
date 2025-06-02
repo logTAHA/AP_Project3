@@ -10,12 +10,14 @@ import java.util.regex.Pattern;
 public class UserController {
     private static final UserController instance = new UserController();
 
-    private UserController() {
-    }
+    private UserController() {}
 
     public static UserController getInstance() {
         return instance;
     }
+
+    private UserService userService = UserService.getInstance();
+    private CurrentUser currUser = CurrentUser.getInstance();
 
     private boolean isMessageSecret(String message) {
         Pattern pattern = Pattern.compile("^This account is locked until \\d+m \\d+s later$");
@@ -81,7 +83,6 @@ public class UserController {
         user.setName(user.getName().trim().toLowerCase());
         checkDataForSignUp(user, password);
 
-        UserService userService = UserService.getInstance();
         try {
             return userService.signup(user, password);
         } catch (Exception e) {
@@ -119,19 +120,12 @@ public class UserController {
     }
 
     private void checkDataForSignUp(UserDtoUser user, String password) throws Exception {
-        if (user.getName().length() > 25) {
-            throw new Exception("Full-Name length is more than 25, try shorter");
-        } else if (user.getName().length() < 3) {
-            throw new Exception("Full-Name length is less than 3, enter first and last name");
-        }
+        checkName(user.getName());
 
         if (user.getUsername() == null || user.getUsername().length() > 20 || user.getUsername().length() < 4 || !user.getUsername().matches("[a-zA-Z0-9_]+")) {
             throw new Exception("Username must be between 4 to 20 (a-z, A-Z, 0-9, _) characters");
         }
 
-        if (!user.getName().matches("[a-z]+(?:\\s[a-z]+)+")) {
-            throw new Exception("Full-Name must contain first and last name, letters and spaces allowed");
-        }
         // check email and number exists
         if (!isValidEmail(user.getEmail())) {
             throw new Exception("Email is not valid");
@@ -140,6 +134,22 @@ public class UserController {
             throw new Exception("Phone-Number is not valid");
         }
         // checking password
+        checkPassword(password);
+    }
+
+    private void checkName(String name) throws Exception {
+        if (name == null) {
+            throw new Exception("Name is null");
+        } else if (name.length() > 25) {
+            throw new Exception("Full-Name length is more than 25, try shorter");
+        } else if (name.length() < 3) {
+            throw new Exception("Full-Name length is less than 3, enter first and last name");
+        } else if (!name.matches("[a-zA-Z]+(?:\\s[a-zA-Z]+)+")) {
+            throw new Exception("Full-Name must contain first and last name, letters and spaces allowed");
+        }
+    }
+
+    private void checkPassword(String password) throws Exception {
         if (password.length() < 8) {
             throw new Exception("Password length must be more than 8");
         }
@@ -154,6 +164,66 @@ public class UserController {
         }
         if (!password.matches(".*[!@#$%^&*()_+=\\[\\]{};:<>|./?,-].*")) {
             throw new Exception("Password must contain at least one specific character");
+        }
+    }
+
+    public void changeName(String name) throws Exception {
+        checkName(name);
+
+        try {
+            userService.changeName(name, currUser.getUserId());
+        } catch (Exception e) {
+            if (isMessageSecret(e.getMessage())) {
+                throw new Exception(e);
+            } else {
+                throw new Exception(e.getMessage());
+            }
+        }
+    }
+
+    public void changePassword(String password) throws Exception {
+        checkPassword(password);
+
+        try {
+            userService.changePassword(password, currUser.getUserId());
+        } catch (Exception e) {
+            if (isMessageSecret(e.getMessage())) {
+                throw new Exception("Server has problem");
+            } else {
+                throw new Exception(e.getMessage());
+            }
+        }
+    }
+
+    public void changeEmail(String email) throws Exception {
+        if (!isValidEmail(email)) {
+            throw new Exception("Email is not valid");
+        }
+
+        try {
+            userService.changeEmail(email, currUser.getUserId());
+        } catch (Exception e) {
+            if (isMessageSecret(e.getMessage())) {
+                throw new Exception("Server has problem");
+            } else {
+                throw new Exception(e.getMessage());
+            }
+        }
+    }
+
+    public void changeNumber(String number) throws Exception {
+        if (!isValidNumber(number)) {
+            throw new Exception("Number is not valid");
+        }
+
+        try {
+            userService.changeNumber(number, currUser.getUserId());
+        } catch (Exception e) {
+            if (isMessageSecret(e.getMessage())) {
+                throw new Exception("Server has problem");
+            } else {
+                throw new Exception(e.getMessage());
+            }
         }
     }
 }

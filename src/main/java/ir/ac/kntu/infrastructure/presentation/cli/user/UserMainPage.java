@@ -14,6 +14,7 @@ public class UserMainPage {
     private OrderPage order;
     private WalletPage wallet;
     private RequestPage request;
+    private SettingPage setting;
 
     public UserMainPage(Scanner scanner) {
         this.scanner = scanner;
@@ -23,6 +24,7 @@ public class UserMainPage {
         order = new OrderPage(scanner);
         wallet = new WalletPage(scanner);
         request = new RequestPage(scanner);
+        setting = new SettingPage(scanner);
     }
 
     public void run(UserDtoUser user) {
@@ -39,7 +41,7 @@ public class UserMainPage {
             switch (input) {
                 case "a" -> shop.run(user);
                 case "b" -> cart.run(user);
-                case "c" -> setting();
+                case "c" -> setting.run();
                 case "d" -> address.run(user);
                 case "o" -> order.run();
                 case "w" -> wallet.run();
@@ -65,9 +67,5 @@ public class UserMainPage {
         Print.print("r. Request And Support", Print.lightSKY);
         Print.print("q. quit", Print.RED);
         Print.printNoEnter("Select an option: ", Print.GRAY);
-    }
-
-    private void setting() {
-        Print.print("setting", Print.WHITE);
     }
 }
