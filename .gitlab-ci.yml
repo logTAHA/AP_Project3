@@ -1,10 +1,11 @@
 java:
   stage: test
   tags:
-    - local 
+    - local
+  before_script:
+    - chmod 775 ./gradlew
   script:
     - ./gradlew clean test
-    - chmod 775 ./gradlew
   artifacts:
     reports:
       junit:
