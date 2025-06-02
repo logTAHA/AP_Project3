@@ -4,6 +4,7 @@ java:
     - local 
   script:
     - ./gradlew clean test
+    - chmod 775 ./gradlew
   artifacts:
     reports:
       junit:
