@@ -32,7 +32,7 @@ public class CartPage {
 
         while (true) {
             try {
-                Print.clearUserHeader(user.getName(), user.getBalance(), user.getRole());
+                Print.clear();
             } catch (Exception ignored) {}
 
             if (!updateProducts()) {
@@ -196,6 +196,7 @@ public class CartPage {
             try {
                 Print.waitForKey();
             } catch (Exception ignored) {}
+            return;
         }
         Print.print("\nOrder submitted", Print.GREEN);
         Print.print("To complete your order, navigate to the orders section", Print.GRAY);

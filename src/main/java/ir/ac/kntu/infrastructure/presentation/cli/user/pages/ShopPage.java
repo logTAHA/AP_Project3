@@ -42,7 +42,7 @@ public class ShopPage {
 
         while (true) {
             try {
-                Print.clearUserHeader(user.getName(), user.getBalance(), user.getRole());
+                Print.clear();
             } catch (Exception ignored) {}
 
             updateProducts();
@@ -194,6 +194,7 @@ public class ShopPage {
             // navigate pages
             case "<",">":
                 navigateOperator(input, status);
+                return;
             // options
             case "a":
                 sortPage();

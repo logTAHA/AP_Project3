@@ -35,8 +35,6 @@ public interface UserRepository {
 
     void addFailedLoginAttempt(String username) throws Exception;
 
-    void lockAccountUntil(String username, Timestamp lockUntilTime) throws Exception;
-
     void signup(UserDtoUser user, String password) throws Exception;
 
     void registerShop(UserDtoUser user, String password, String shopName) throws Exception;

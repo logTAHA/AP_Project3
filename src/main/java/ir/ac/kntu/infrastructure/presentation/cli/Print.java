@@ -41,22 +41,6 @@ public class Print {
         new ProcessBuilder("cmd", "/c", "pause").inheritIO().start().waitFor();
     }
 
-    // User part
-    public static void clearUserHeader(String username, double balance, String role) throws IOException, InterruptedException {
-        new ProcessBuilder("cmd", "/c", "cls").inheritIO().start().waitFor();
-        Print.print("-----------------------------Taha Shop-----------------------------", Print.BLUE);
-        DecimalFormat formatter = new DecimalFormat("#,###");
-        String formatedBalance = formatter.format(balance);
-        Print.printNoEnter("--", Print.BLUE);
-        Print.printNoEnter(role + ": " + username, Print.lightPURPLE);
-        for (int i = 0; i < 67 - (2 + 2 + role.length() + username.length() + 9 + formatedBalance.length() + 2); i++) {
-            Print.printNoEnter("-", Print.BLUE);
-        }
-
-        Print.printNoEnter("balance: " + formatedBalance, Print.lightPURPLE);
-        Print.printNoEnter("--\n", Print.BLUE);
-    }
-
     public static void printProductCard(int prodId, ProductDtoUser prd) {
         if (prd.getName() == null) {
             prd.setName("Name not entered");

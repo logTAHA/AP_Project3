@@ -34,6 +34,7 @@ public class UserService {
     // User login
     public boolean login(String identifier, String password) throws Exception {
         String username = getUsernameIfExists(identifier);
+        System.out.println(username);
         handleFailedLoginValidation(username);
         validatePassword(username, password);
         checkUserBlocked(username);

@@ -29,7 +29,7 @@ public class UserMainPage {
         while (true) {
             // clear
             try {
-                Print.clearUserHeader(user.getName(), user.getBalance(), user.getRole());
+                Print.clear();
             } catch (Exception ignored) {}
             printOptions();
             String input = scanner.nextLine().trim().toLowerCase();

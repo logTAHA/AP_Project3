@@ -63,7 +63,7 @@ public class DbUserRepository implements UserRepository {
                 if (resultSet.next()) {
                     dbPassword = resultSet.getString("password");
                 } else {
-                    throw new Exception("User not found");
+                    throw new Exception("User not found1");
                 }
             }
         } catch (Exception e) {
@@ -89,7 +89,7 @@ public class DbUserRepository implements UserRepository {
                 if (resultSet.next()) {
                     return resultSet.getBoolean("isBlock");
                 } else {
-                    throw new Exception("User not found");
+                    throw new Exception("User not found2");
                 }
             }
         } catch (Exception e) {
@@ -109,7 +109,7 @@ public class DbUserRepository implements UserRepository {
                 if (resultSet.next()) {
                     return resultSet.getBoolean("verified");
                 } else {
-                    throw new Exception("User not found");
+                    throw new Exception("User not found3");
                 }
             }
         } catch (Exception e) {
@@ -231,7 +231,7 @@ public class DbUserRepository implements UserRepository {
                 if (resultSet.next()) {
                     int attempts = resultSet.getInt("failedLoginAttemptCountTemp");
                     if (attempts >= 5) {
-                        lockAccountUntil(username, new Timestamp(System.currentTimeMillis() + 2 * 60 * 1000));
+                        lockAccountUntil(conn, username, new Timestamp(System.currentTimeMillis() + 2 * 60 * 1000));
                     }
                 }
             }
@@ -243,13 +243,10 @@ public class DbUserRepository implements UserRepository {
         }
     }
 
-
-    @Override
-    public void lockAccountUntil(String username, Timestamp lockUntil) throws Exception {
+    public void lockAccountUntil(Connection conn, String username, Timestamp lockUntil) throws Exception {
         String query = "UPDATE users SET accountLockUntil = ? WHERE username = ?";
 
         try (
-                Connection conn = DbConnect.getConnection();
                 PreparedStatement sql = conn.prepareStatement(query)
         ) {
             sql.setTimestamp(1, lockUntil);

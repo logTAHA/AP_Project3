@@ -17,7 +17,7 @@ public class ProductPage {
     }
 
     public void run(UserDtoUser user, ProductDtoUser product) {
-        clearAndPrintHeader(user);
+        clearAndPrintHeader();
 
         System.out.println("\n");
         displayProductTitleAndDescription(product);
@@ -49,9 +49,9 @@ public class ProductPage {
         waitForKeyPress();
     }
 
-    private void clearAndPrintHeader(UserDtoUser user) {
+    private void clearAndPrintHeader() {
         try {
-            Print.clearUserHeader(user.getUsername(), user.getBalance(), user.getRole());
+            Print.clear();
         } catch (Exception ignored) {}
     }
 

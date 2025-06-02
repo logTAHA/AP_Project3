@@ -47,11 +47,10 @@ public class DbProductRepository implements ProductRepository {
 
     @Override
     public List<Product> allProducts() throws Exception {
-        String query = "SELECT products.*, users.shop_name, categories.* FROM cart " +
-                "INNER JOIN products ON cart.product_id = products.id " +
+        String query = "SELECT products.*, users.shop_name, categories.* " +
+                "FROM products " +
                 "INNER JOIN categories ON products.category_id = categories.id " +
-                "INNER JOIN users ON products.seller_id = users.userId " +
-                "WHERE cart.user_id = ?";
+                "INNER JOIN users ON products.seller_id = users.userId";
 
         try (
                 Connection conn = DbConnect.getConnection();
@@ -111,11 +110,11 @@ public class DbProductRepository implements ProductRepository {
 
     @Override
     public Product getProductById(int productId) throws Exception {
-        String selectQuery = "SELECT products.*, users.shop_name, categories.* FROM cart " +
-                "INNER JOIN products ON cart.product_id = products.id " +
+        String selectQuery = "SELECT products.*, users.shop_name, categories.* " +
+                "FROM products " +
                 "INNER JOIN categories ON products.category_id = categories.id " +
                 "INNER JOIN users ON products.seller_id = users.userId " +
-                "WHERE cart.user_id = ?";
+                "WHERE products.id = ?";
 
         try (
                 Connection conn = DbConnect.getConnection();

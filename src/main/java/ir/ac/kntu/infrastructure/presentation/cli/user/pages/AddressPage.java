@@ -23,7 +23,7 @@ public class AddressPage {
         updateProvinces();
 
         while (true) {
-            clearHeader(user);
+            clearHeader();
             updateAddresses();
             if (addresses == null) {
                 Print.print("error to connecting to server", Print.YELLOW);
@@ -54,9 +54,9 @@ public class AddressPage {
         }
     }
 
-    private void clearHeader(UserDtoUser user) {
+    private void clearHeader() {
         try {
-            Print.clearUserHeader(user.getUsername(), user.getBalance(), user.getRole());
+            Print.clear();
         } catch (Exception e) {
             // ignored
         }

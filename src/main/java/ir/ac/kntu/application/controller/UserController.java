@@ -54,7 +54,6 @@ public class UserController {
             dto.setEmail(currUser.getEmail());
             dto.setNumber(currUser.getNumber());
             dto.setName(currUser.getName());
-            System.out.println(currUser.getRole());
             dto.setRole(currUser.getRole());
             dto.setBalance(currUser.getBalance());
             dto.setBlock(currUser.isUserBlocked());

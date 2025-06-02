@@ -119,7 +119,7 @@ public class UserRepositoryHelper {
                 if (resultSet.next()) {
                     return resultSet.getString("username");
                 }
-                throw new Exception("User not found");
+                throw new Exception("User not found4");
             }
         }
     }
@@ -147,7 +147,7 @@ public class UserRepositoryHelper {
                 if (resultSet.next()) {
                     return resultSet.getInt("userId");
                 }
-                throw new Exception("User not found");
+                throw new Exception("User not found5");
             }
         }
     }
@@ -204,13 +204,13 @@ public class UserRepositoryHelper {
         try (Connection conn = DbConnect.getConnection();
              PreparedStatement sql = conn.prepareStatement(query)) {
 
-            sql.setString(1, username);
-            sql.setString(2, field);
+            sql.setString(1, field);
+            sql.setString(2, username);
             try (ResultSet resultSet = sql.executeQuery()) {
                 if (resultSet.next()) {
                     return resultSet.getString(field);
                 }
-                throw new Exception("User not found");
+                throw new Exception("User not found6");
             }
         }
     }
