@@ -41,6 +41,12 @@ public class CurrentUser extends User {
         setUserBlocked(isBlock);
     }
 
+    public void installShopInfo(String shopName, String shopSerial, String nationalCode) {
+        setShopName(shopName);
+        setShopSerial(shopSerial);
+        setNationalCode(nationalCode);
+    }
+
 
     @Override
     public String toString() {

@@ -33,36 +33,76 @@ public class UserController {
             case "Username is already exists" -> false;
             case "Email is already exists" -> false;
             case "Phone-Number is already exists" -> false;
+            case "Shop Name is already exists" -> false;
+            case "National Code is already exists" -> false;
             default -> true;
         };
     }
 
-    public UserDtoUser login(String username, String password) throws Exception {
-        UserService userService = UserService.getInstance();
+    private UserDtoUser shopLogin(String shopSerial, String password) throws Exception {
         boolean result;
         try {
-            result = userService.login(username, password);
+            result = userService.shopLogin(shopSerial, password);
         } catch (Exception e) {
             if (isMessageSecret(e.getMessage())) {
-                throw new Exception(e);
+                throw new Exception("Unable to login");
             } else {
                 throw new Exception(e.getMessage());
             }
         }
+
         if (result) {
-            UserDtoUser dto = new UserDtoUser();
-            CurrentUser currUser = CurrentUser.getInstance();
-            dto.setUsername(currUser.getUsername());
-            dto.setEmail(currUser.getEmail());
-            dto.setNumber(currUser.getNumber());
-            dto.setName(currUser.getName());
-            dto.setRole(currUser.getRole());
-            dto.setBalance(currUser.getBalance());
-            dto.setBlock(currUser.isUserBlocked());
-            dto.setVerified(currUser.isVerified());
-            return dto;
+            return getUserDto();
         }
         return null;
+    }
+
+    public UserDtoUser login(String identifier, String password) throws Exception {
+        try {
+            if (userService.isShopSerialExists(identifier)) {
+                return shopLogin(identifier, password);
+            }
+        } catch (Exception e) {
+            throw new Exception(e.getMessage());
+        }
+
+        boolean result;
+        try {
+            result = userService.login(identifier, password);
+        } catch (Exception e) {
+            if (isMessageSecret(e.getMessage())) {
+                throw new Exception("Unable to login");
+            } else {
+                throw new Exception(e.getMessage());
+            }
+        }
+
+        if ("seller".equals(currUser.getRole())) {
+            throw new Exception("Login with Your Shop serial: \"" + currUser.getShopSerial() + "\"");
+        }
+
+        if (result) {
+            return getUserDto();
+        }
+        return null;
+    }
+
+    private UserDtoUser getUserDto() {
+        UserDtoUser dto = new UserDtoUser();
+        dto.setUsername(currUser.getUsername());
+        dto.setEmail(currUser.getEmail());
+        dto.setNumber(currUser.getNumber());
+        dto.setName(currUser.getName());
+        dto.setRole(currUser.getRole());
+        dto.setBalance(currUser.getBalance());
+        dto.setBlock(currUser.isUserBlocked());
+        dto.setVerified(currUser.isVerified());
+        if ("seller".equals(currUser.getRole())) {
+            dto.setShopSerial(currUser.getShopSerial());
+            dto.setShopName(currUser.getShopName());
+            dto.setNationalCode(currUser.getNationalCode());
+        }
+        return dto;
     }
 
     private boolean isValidEmail(String email) {
@@ -94,22 +134,24 @@ public class UserController {
         }
     }
 
-    public boolean registerShop(UserDtoUser user, String password, String shopName) throws Exception {
+    public boolean registerShop(UserDtoUser user, String password) throws Exception {
+        if (user == null) {
+            throw new Exception("User data is null");
+        }
+
         user.setName(user.getName().trim().toLowerCase());
 
         checkDataForSignUp(user, password);
 
-        if (shopName == null || shopName.length() < 3 || shopName.length() > 30) {
+        if (user.getShopName() == null || user.getShopName().length() < 3 || user.getShopName().length() > 30) {
             throw new Exception("Shop Name must be between 3 to 30 char");
         }
 
         if (user.getNationalCode() == null || user.getNationalCode().length() < 6 || user.getNationalCode().length() > 12 || !user.getNationalCode().matches("[0-9]+")) {
             throw new Exception("National Code must be between 6 to 12 digits");
         }
-
-        UserService userService = UserService.getInstance();
         try {
-            return userService.registerShop(user, password, shopName);
+            return userService.registerShop(user, password);
         } catch (Exception e) {
             if (isMessageSecret(e.getMessage())) {
                 throw new Exception("Server has problem");
@@ -174,7 +216,7 @@ public class UserController {
             userService.changeName(name, currUser.getUserId());
         } catch (Exception e) {
             if (isMessageSecret(e.getMessage())) {
-                throw new Exception(e);
+                throw new Exception("unable to connect to the server");
             } else {
                 throw new Exception(e.getMessage());
             }
@@ -223,6 +265,67 @@ public class UserController {
                 throw new Exception("Server has problem");
             } else {
                 throw new Exception(e.getMessage());
+            }
+        }
+    }
+
+    // change shop details
+    public void changeShopName(String newShopName) throws Exception {
+        if (!"seller".equals(currUser.getRole())) {
+            throw new Exception("You are not a seller, you can't change shop name");
+        }
+
+        if (newShopName == null || newShopName.length() < 3 || newShopName.length() > 30 || !newShopName.matches("[a-zA-Z0-9_ ]+")) {
+            throw new Exception("Shop Name must be between 3 to 30");
+        }
+
+        try {
+            userService.changeShopName(newShopName, currUser.getUserId());
+        } catch (Exception e) {
+            if (isMessageSecret(e.getMessage())) {
+                throw new Exception("unable to connect to the server");
+            } else {
+                throw new Exception(e.getMessage());
+            }
+        }
+    }
+
+    public void changeNationalCode(String nationalCode) throws Exception {
+        if (!"seller".equals(currUser.getRole())) {
+            throw new Exception("You are not a seller, you can't change national code");
+        }
+
+        if (nationalCode == null || nationalCode.length() < 6 || nationalCode.length() > 12 || !nationalCode.matches("[0-9]+")) {
+            throw new Exception("National Code must be between 6 to 12 digits");
+        }
+
+        try {
+            userService.changeNationalCode(nationalCode, currUser.getUserId());
+        } catch (Exception e) {
+            if (isMessageSecret(e.getMessage())) {
+                throw new Exception("unable to connect to the server");
+            } else {
+                throw new Exception(e.getMessage());
+            }
+        }
+    }
+
+    public void newVerifyShopRequest(String message) throws Exception {
+        if (!"seller".equals(currUser.getRole())) {
+            throw new Exception("You are not a seller, you can't add new request");
+        }
+
+        if (message == null || message.length() > 250) {
+            throw new Exception("Message must less than 250 characters");
+        }
+
+        try {
+            userService.newVerifyShopRequest(message, currUser.getUserId());
+        } catch (Exception e) {
+            if (isMessageSecret(e.getMessage())) {
+                throw new Exception("unable to connect to the server");
+            } else {
+                throw new Exception(e.getMessage() + "22");
             }
         }
     }

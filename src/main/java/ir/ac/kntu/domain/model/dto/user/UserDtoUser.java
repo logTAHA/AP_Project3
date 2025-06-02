@@ -10,6 +10,8 @@ public class UserDtoUser {
     private boolean isBlock;
     private boolean isVerified;
     private String nationalCode;
+    private String shopName;
+    private String shopSerial;
 
     public String getUsername() {
         return username;
@@ -81,6 +83,22 @@ public class UserDtoUser {
 
     public void setNationalCode(String nationalCode) {
         this.nationalCode = nationalCode;
+    }
+
+    public String getShopName() {
+        return shopName;
+    }
+
+    public void setShopName(String shopName) {
+        this.shopName = shopName;
+    }
+
+    public String getShopSerial() {
+        return shopSerial;
+    }
+
+    public void setShopSerial(String shopSerial) {
+        this.shopSerial = shopSerial;
     }
 
     @Override

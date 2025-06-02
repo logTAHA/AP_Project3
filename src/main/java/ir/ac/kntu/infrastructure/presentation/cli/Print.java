@@ -1,11 +1,9 @@
 package ir.ac.kntu.infrastructure.presentation.cli;
 
-import ir.ac.kntu.domain.model.Request;
 import ir.ac.kntu.domain.model.dto.user.ProductDtoUser;
 
 import java.io.IOException;
 import java.text.DecimalFormat;
-import java.util.List;
 
 public class Print {
     public static final String RESET = "\u001B[0m";
@@ -142,28 +140,6 @@ public class Print {
             Print.print("-------------------------------------------+", Print.WHITE);
         } else {
             Print.print("  +-------------------------------------------------------------+", Print.WHITE);
-        }
-    }
-
-    public static void printRequests(List<Request> requests) {
-        for (Request request : requests) {
-            Print.print("\n------------------------------------------------", Print.GRAY);
-            Print.print("Request ID: " + request.getId(), Print.WHITE);
-            Print.print("Request Type: " + request.getType(), Print.WHITE);
-            String statusColor = switch (request.getStatus()) {
-                case "pending" -> Print.YELLOW;
-                case "accepted" -> Print.GREEN;
-                default -> Print.RED;
-            };
-            Print.print("\nRequest Status: " + request.getStatus() + "\n", statusColor);
-            Print.print("Request Message:\n" + request.getMessage(), Print.GRAY);
-            if (request.getResponse() != null) {
-                Print.print("Request Response:\n" + request.getResponse(), Print.WHITE);
-            }
-            Print.print("Create Time: " + request.getCreateTime(), Print.GRAY);
-            if (request.getResponseTime() != null) {
-                Print.print("Response Time: " + request.getResponseTime(), Print.GRAY);
-            }
         }
     }
 }

@@ -46,6 +46,25 @@ public class UserRepositoryHelper {
         }
     }
 
+    public boolean isUserBlocked(String username) throws Exception {
+        String query = "SELECT isBlock FROM users WHERE username = ?";
+        try (
+                Connection conn = DbConnect.getConnection();
+                PreparedStatement sql = conn.prepareStatement(query)
+        ) {
+            sql.setString(1, username);
+            try (ResultSet resultSet = sql.executeQuery()) {
+                if (resultSet.next()) {
+                    return resultSet.getBoolean("isBlock");
+                } else {
+                    throw new Exception("User not found2");
+                }
+            }
+        } catch (Exception e) {
+            throw new Exception(e.getMessage());
+        }
+    }
+
     public boolean isEmailExists(String email) throws Exception {
         String query = "SELECT 1 FROM users WHERE email = ?";
         try (
@@ -53,6 +72,21 @@ public class UserRepositoryHelper {
                 PreparedStatement sql = conn.prepareStatement(query)
         ) {
             sql.setString(1, email);
+            try (ResultSet resultSet = sql.executeQuery()) {
+                return resultSet.next();
+            }
+        } catch (Exception e) {
+            throw new Exception(e.getMessage());
+        }
+    }
+
+    public boolean isShopSerialExists(String shopSerial) throws Exception {
+        String query = "SELECT 1 FROM users WHERE shop_serial = ?";
+        try (
+                Connection conn = DbConnect.getConnection();
+                PreparedStatement sql = conn.prepareStatement(query)
+        ) {
+            sql.setString(1, shopSerial);
             try (ResultSet resultSet = sql.executeQuery()) {
                 return resultSet.next();
             }
@@ -253,6 +287,44 @@ public class UserRepositoryHelper {
             sql.setString(1, username);
             sql.setString(2, action);
             sql.executeUpdate();
+        }
+    }
+
+    // shop info
+    public String getShopFields(String field, String username) throws Exception {
+        if (!"national_code".equals(field) && !"shop_name".equals(field) && !"shop_serial".equals(field)) {
+            throw new Exception(field + " is not allow to get");
+        }
+        String query = "SELECT " + field + " FROM users WHERE username = ?";
+        try (
+                Connection conn = DbConnect.getConnection();
+                PreparedStatement sql = conn.prepareStatement(query)
+        ) {
+            sql.setString(1, username);
+            try (ResultSet resultSet = sql.executeQuery()) {
+                if (resultSet.next()) {
+                    return resultSet.getString(field);
+                } else {
+                    throw new Exception("User not found");
+                }
+            }
+        } catch (Exception e) {
+            throw new Exception(e.getMessage());
+        }
+    }
+
+    public String getUsernameByShopSerial(String shopSerial) throws Exception {
+        String query = "SELECT username FROM users WHERE shop_serial = ?";
+        try (Connection conn = DbConnect.getConnection();
+             PreparedStatement sql = conn.prepareStatement(query)) {
+
+            sql.setString(1, shopSerial);
+            try (ResultSet resultSet = sql.executeQuery()) {
+                if (resultSet.next()) {
+                    return resultSet.getString("username");
+                }
+                return null;
+            }
         }
     }
 }

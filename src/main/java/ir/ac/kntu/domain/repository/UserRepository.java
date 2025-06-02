@@ -37,7 +37,9 @@ public interface UserRepository {
 
     void signup(UserDtoUser user, String password) throws Exception;
 
-    void registerShop(UserDtoUser user, String password, String shopName) throws Exception;
+    void registerShop(UserDtoUser user, String password, String optionalMessage) throws Exception;
+
+    void insertVerifyRequest(int userId, String optionalMessage) throws Exception;
 
     void changeField(String field, String value, int userId) throws Exception;
 
@@ -68,6 +70,9 @@ public interface UserRepository {
     int getFailedLoginAttemptCountTemp(String username) throws Exception;
     // isUserBlocked defined before and don't need to be defined again for get
 
+    // get shop info
+    String getShopFields(String field, String username) throws Exception;
+
     // add log
     void addLogSuccessLogin(String username) throws Exception;
 
@@ -76,4 +81,8 @@ public interface UserRepository {
     void addLogSignup(String username) throws Exception;
 
     void addLogRegisterShop(String username) throws Exception;
+
+    boolean isShopSerialExists(String shopSerial) throws Exception;
+
+    String getUsernameByShopSerial(String shopSerial) throws Exception;
 }

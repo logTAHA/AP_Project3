@@ -115,7 +115,7 @@ public class Cli {
         try {
             Print.clear();
         } catch (Exception ignore) {}
-        Print.print("Register Shop\n", Print.GRAY);
+        Print.print("Register Shop (after verification can't change shop name and national code)\n", Print.WHITE);
         String name = prompt("Full Name");
         String username = prompt("Username");
         String email = prompt("Email");
@@ -134,8 +134,8 @@ public class Cli {
         String nationalCode = prompt("National Code");
         UserDtoUser newUser = new UserDtoUser();
         setUserDetailOne(name,username,email,newUser);
-        setUserDetailTwo(number, nationalCode, newUser);
-        sendRegisterRequest(newUser, password, shopName);
+        setUserDetailTwo(number, shopName, nationalCode, newUser);
+        sendRegisterRequest(newUser, password);
     }
 
     private void setUserDetailOne(String name, String username, String email, UserDtoUser user) {
@@ -144,15 +144,16 @@ public class Cli {
         user.setEmail(email);
     }
 
-    private void setUserDetailTwo(String number, String nationalCode, UserDtoUser user) {
+    private void setUserDetailTwo(String number, String shopName, String nationalCode, UserDtoUser user) {
         user.setNationalCode(nationalCode);
         user.setNumber(number);
+        user.setShopName(shopName);
     }
 
-    private void sendRegisterRequest(UserDtoUser user, String password, String shopName) {
+    private void sendRegisterRequest(UserDtoUser user, String password) {
         boolean success;
         try {
-            success = userController.registerShop(user, password, shopName);
+            success = userController.registerShop(user, password);
         } catch (Exception e) {
             Print.print("Error: " + e.getMessage(), Print.YELLOW);
             try {
@@ -204,8 +205,8 @@ public class Cli {
         }
 
         if ("seller".equals(user.getRole())) {
-            SellerMainPage sellerUi = new SellerMainPage();
-            sellerUi.run(user, scanner);
+            SellerMainPage sellerUi = new SellerMainPage(scanner);
+            sellerUi.run(user);
         }
     }
 }

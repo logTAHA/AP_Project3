@@ -33,6 +33,11 @@ public class DbUserRepository implements UserRepository {
     }
 
     @Override
+    public boolean isShopSerialExists(String shopSerial) throws Exception {
+        return helper.isShopSerialExists(shopSerial);
+    }
+
+    @Override
     public boolean isPhoneNumberExists(String number) throws Exception {
         return helper.isPhoneNumberExists(number);
     }
@@ -78,22 +83,7 @@ public class DbUserRepository implements UserRepository {
 
     @Override
     public boolean isUserBlocked(String username) throws Exception {
-        String query = "SELECT isBlock FROM users WHERE username = ?";
-        try (
-                Connection conn = DbConnect.getConnection();
-                PreparedStatement sql = conn.prepareStatement(query)
-        ) {
-            sql.setString(1, username);
-            try (ResultSet resultSet = sql.executeQuery()) {
-                if (resultSet.next()) {
-                    return resultSet.getBoolean("isBlock");
-                } else {
-                    throw new Exception("User not found2");
-                }
-            }
-        } catch (Exception e) {
-            throw new Exception(e.getMessage());
-        }
+        return helper.isUserBlocked(username);
     }
 
     @Override
@@ -309,8 +299,8 @@ public class DbUserRepository implements UserRepository {
         return BCrypt.hashpw(password, BCrypt.gensalt(5));
     }
 
-    private int insertUser(Connection conn, UserDtoUser user, String hashedPassword, String shopName) throws Exception {
-        String query = "INSERT INTO users (username, password, email, number, name, national_code, shop_name, role) VALUES (?, ?, ?, ?, ?, ?, ?, 'seller')";
+    private int insertShop(Connection conn, UserDtoUser user, String hashedPassword) throws Exception {
+        String query = "INSERT INTO users (username, password, email, number, name, national_code, shop_name, shop_serial, role) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'seller')";
         try (PreparedStatement stmt = conn.prepareStatement(query, Statement.RETURN_GENERATED_KEYS)) {
             stmt.setString(1, user.getUsername());
             stmt.setString(2, hashedPassword);
@@ -318,7 +308,8 @@ public class DbUserRepository implements UserRepository {
             stmt.setString(4, user.getNumber());
             stmt.setString(5, user.getName());
             stmt.setString(6, user.getNationalCode());
-            stmt.setString(7, shopName);
+            stmt.setString(7, user.getShopName());
+            stmt.setString(8, user.getShopSerial());
             stmt.executeUpdate();
 
             try (ResultSet resultSet = stmt.getGeneratedKeys()) {
@@ -339,25 +330,38 @@ public class DbUserRepository implements UserRepository {
         }
     }
 
-    private void insertVerifyRequest(Connection conn, int userId, String shopName) throws Exception {
+    private void insertVerifyRequest(Connection conn, int userId, String shopName, String optionalMessage) throws Exception {
         String query = "INSERT INTO user_requests (user_id, type, status, message) VALUES (?, 'REGISTER_SHOP', 'pending', ?)";
         try (PreparedStatement stmt = conn.prepareStatement(query)) {
             stmt.setInt(1, userId);
-            stmt.setString(2, "Shop registration request for shop: " + shopName);
+            stmt.setString(2, "Shop registration request for shop: " + shopName + "\nMessage: " + optionalMessage);
             stmt.executeUpdate();
         }
     }
 
     @Override
-    public void registerShop(UserDtoUser user, String password, String shopName) throws Exception {
+    public void insertVerifyRequest(int userId, String optionalMessage) throws Exception {
+        String query = "INSERT INTO user_requests (user_id, type, status, message) VALUES (?, 'REGISTER_SHOP', 'pending', ?)";
+        try (
+                Connection conn = DbConnect.getConnection();
+                PreparedStatement stmt = conn.prepareStatement(query)
+        ) {
+            stmt.setInt(1, userId);
+            stmt.setString(2, "Shop registration request for shop\nMessage: " + optionalMessage);
+            stmt.executeUpdate();
+        }
+    }
+
+    @Override
+    public void registerShop(UserDtoUser user, String password, String optionalMessage) throws Exception {
         try (Connection conn = DbConnect.getConnection()) {
             try {
                 conn.setAutoCommit(false);
 
                 String hashedPassword = hashPassword(password);
-                int userId = insertUser(conn, user, hashedPassword, shopName);
+                int userId = insertShop(conn, user, hashedPassword);
                 insertWallet(conn, userId);
-                insertVerifyRequest(conn, userId, shopName);
+                insertVerifyRequest(conn, userId, user.getShopName(), optionalMessage);
 
                 conn.commit();
                 conn.setAutoCommit(true);
@@ -370,7 +374,7 @@ public class DbUserRepository implements UserRepository {
 
     @Override
     public void changeField(String field, String value, int userId) throws Exception {
-        if (!"name".equals(field) && !"number".equals(field) && !"email".equals(field)) {
+        if (!"name".equals(field) && !"number".equals(field) && !"email".equals(field) && !"shop_name".equals(field) && !"national_code".equals(field)) {
             throw new Exception(field + " is not allow to change");
         }
 
@@ -453,6 +457,16 @@ public class DbUserRepository implements UserRepository {
     @Override
     public int getFailedLoginAttemptCountTemp(String username) throws Exception {
         return helper.getFailedLoginAttemptCountTemp(username);
+    }
+
+    @Override
+    public String getShopFields(String field, String username) throws Exception {
+        return helper.getShopFields(field, username);
+    }
+
+    @Override
+    public String getUsernameByShopSerial(String shopSerial) throws Exception {
+        return helper.getUsernameByShopSerial(shopSerial);
     }
 
     @Override

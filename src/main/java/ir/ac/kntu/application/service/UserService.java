@@ -22,6 +22,17 @@ public class UserService {
     // generals
     private final UserRepository userRep = DbUserRepository.getInstance();
 
+    // shop login
+    public boolean shopLogin(String shopSerial, String password) throws Exception {
+        String username = userRep.getUsernameByShopSerial(shopSerial);
+        handleFailedLoginValidation(username);
+        validatePassword(username, password);
+        checkUserBlocked(username);
+        installCurrentUser(username);
+        updateLoginState(username);
+        return true;
+    }
+
     // User login
     public boolean login(String identifier, String password) throws Exception {
         String username = getUsernameIfExists(identifier);
@@ -112,6 +123,12 @@ public class UserService {
                 false
         );
 
+        currentUser.installShopInfo(
+                userRep.getShopFields("shop_name", username),
+                userRep.getShopFields("shop_serial", username),
+                userRep.getShopFields("national_code", username)
+        );
+
     }
 
     private void updateLoginState(String username) throws Exception {
@@ -121,6 +138,10 @@ public class UserService {
         userRep.addLogSuccessLogin(username);
     }
 
+
+    public boolean isShopSerialExists(String shopSerial) throws Exception {
+        return userRep.isShopSerialExists(shopSerial);
+    }
 
     // User signup
     public boolean signup(UserDtoUser user, String password) throws Exception {
@@ -132,12 +153,12 @@ public class UserService {
         return true;
     }
 
-    public boolean registerShop(UserDtoUser user, String password, String shopName) throws Exception {
+    public boolean registerShop(UserDtoUser user, String password) throws Exception {
         isUniqueFieldValid(user.getUsername(), user.getEmail(), user.getNumber());
 
         boolean shopNameExists;
         try {
-            shopNameExists = userRep.isPhoneNumberExists(shopName);
+            shopNameExists = userRep.isShopNameExists(user.getShopName());
         } catch (Exception e) {
             throw new Exception(e.getMessage());
         }
@@ -155,7 +176,9 @@ public class UserService {
             throw new Exception("National Code is already exists");
         }
 
-        userRep.registerShop(user, password, shopName);
+        user.setShopSerial(generateSerial());
+
+        userRep.registerShop(user, password, "");
         userRep.addLogRegisterShop(user.getUsername());
 
         return true;
@@ -192,11 +215,6 @@ public class UserService {
         if (phoneNumberExists) {
             throw new Exception("Phone-Number is already exists");
         }
-    }
-
-    public void confirmShopRequest(int userId) {
-        String serial = generateSerial();
-        System.out.println(serial + " : " + userId);
     }
 
     private String generateSerial() {
@@ -244,5 +262,26 @@ public class UserService {
         }
 
         userRep.changeField("email", email, userId);
+    }
+
+    // shop
+    public void changeShopName(String shopName, int userId) throws Exception {
+        if (userRep.isShopNameExists(shopName)) {
+            throw new Exception("Shop Name is already exists");
+        }
+
+        userRep.changeField("shop_name", shopName, userId);
+    }
+
+    public void changeNationalCode(String nationalCode, int userId) throws Exception {
+        if (userRep.isNationalCodeExists(nationalCode)) {
+            throw new Exception("National Code is already exists");
+        }
+
+        userRep.changeField("national_code", nationalCode, userId);
+    }
+
+    public void newVerifyShopRequest(String optionalMessage, int userId) throws Exception {
+        userRep.insertVerifyRequest(userId, optionalMessage);
     }
 }

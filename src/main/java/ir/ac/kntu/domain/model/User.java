@@ -10,6 +10,9 @@ public class User {
     private String number;
     private String name;
     private String role;
+    private String shopName;
+    private String shopSerial;
+    private String nationalCode;
     private Timestamp createTime;
     private Timestamp lastLoginTime;
     private Timestamp accountLockUntil = null;
@@ -110,6 +113,38 @@ public class User {
     }
 
     public void setFailedLoginAttemptCountTemp(int failedLoginCount) {
+        this.failedLoginCount = failedLoginCount;
+    }
+
+    public String getShopName() {
+        return shopName;
+    }
+
+    public void setShopName(String shopName) {
+        this.shopName = shopName;
+    }
+
+    public String getShopSerial() {
+        return shopSerial;
+    }
+
+    public void setShopSerial(String shopSerial) {
+        this.shopSerial = shopSerial;
+    }
+
+    public String getNationalCode() {
+        return nationalCode;
+    }
+
+    public void setNationalCode(String nationalCode) {
+        this.nationalCode = nationalCode;
+    }
+
+    public int getFailedLoginCount() {
+        return failedLoginCount;
+    }
+
+    public void setFailedLoginCount(int failedLoginCount) {
         this.failedLoginCount = failedLoginCount;
     }
 
