@@ -31,7 +31,7 @@ public class Filter {
         if (product.getShopName() == null || (productFilter.getShop() != null && !product.getShopName().equalsIgnoreCase(productFilter.getShop()))) {
             return false;
         }
-        if (productFilter.getCategoryName() != null && !product.getCategory().getName().equalsIgnoreCase(productFilter.getCategoryName())) {
+        if (productFilter.getCategoryNames() != null && !productFilter.getCategoryNames().contains(product.getCategory().getName())) {
             return false;
         }
         return !productFilter.isJustExistsProduct() || !product.isOutOfStock();

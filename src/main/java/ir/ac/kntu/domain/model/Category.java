@@ -39,4 +39,9 @@ public class Category {
     public void setDetail(JSONObject detail) {
         this.detail = detail;
     }
+
+    @Override
+    public String toString() {
+        return "Category [catId = " + catId + ", name = " + name + ", parentId = " + parentId;
+    }
 }

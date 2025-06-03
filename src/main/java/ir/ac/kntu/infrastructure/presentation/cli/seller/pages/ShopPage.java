@@ -317,17 +317,31 @@ public class ShopPage {
 
         Category category = filterPageGetCategory();
         String categoryName = (category == null) ? null : category.getName();
+        List<String> child = categoryName == null ? null : new ArrayList<>();
+        if (child != null) {
+            child.add(categoryName);
+        }
         JSONObject detail = (category == null) ? null : filterPageGetDetail(category.getDetail(), categoryName);
 
         filter.setMinPrice(minPriceInt);
         filter.setMaxPrice(maxPriceInt);
         filter.setShop(shopName);
-        filter.setCategoryName(categoryName);
+        filter.setCategoryNames(child == null ? null : getCategoryChild(category, child));
         filter.setCategoryDetail(detail);
         filter.setJustExistsProduct(existProduct);
 
         productFilter = filter;
         currentPage = 0;
+    }
+
+    private List<String> getCategoryChild(Category parentCategory, List<String> child) {
+        for (Category category : categories) {
+            if (parentCategory.getId() == category.getParentId()) {
+                child.add(category.getName());
+                getCategoryChild(category, child);
+            }
+        }
+        return child;
     }
 
     private Integer readIntegerInput(String prompt) {

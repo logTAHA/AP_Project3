@@ -62,7 +62,7 @@ public class ShopPage {
                 select = Integer.parseInt(input);
             } catch (NumberFormatException e) {/**/}
             if (select >= 1 && select <= productInCurrPage) {
-                productPage.run(user, allProducts.get(currentPage * productPerPage + select - 1)); // -1 reason: we want to get index and start at 0
+                productPage.run(user, allProducts.get(currentPage * productPerPage + select - 1));
                 continue;
             }
             if ("q".equals(input)) {
@@ -90,7 +90,7 @@ public class ShopPage {
             Print.print("Error: " + e.getMessage(), Print.RED);
             try {
                 Print.waitForKey();
-            } catch (IOException | InterruptedException ex) {/**/}
+            } catch (Exception ignored) {}
         }
     }
 
@@ -314,17 +314,31 @@ public class ShopPage {
 
         Category category = filterPageGetCategory();
         String categoryName = (category == null) ? null : category.getName();
+        List<String> child = categoryName == null ? null : new ArrayList<>();
+        if (child != null) {
+            child.add(categoryName);
+        }
         JSONObject detail = (category == null) ? null : filterPageGetDetail(category.getDetail(), categoryName);
 
         filter.setMinPrice(minPriceInt);
         filter.setMaxPrice(maxPriceInt);
         filter.setShop(shopName);
-        filter.setCategoryName(categoryName);
+        filter.setCategoryNames(child == null ? null : getCategoryChild(category, child));
         filter.setCategoryDetail(detail);
         filter.setJustExistsProduct(existProduct);
 
         productFilter = filter;
         currentPage = 0;
+    }
+
+    private List<String> getCategoryChild(Category parentCategory, List<String> child) {
+        for (Category category : categories) {
+            if (parentCategory.getId() == category.getParentId()) {
+                child.add(category.getName());
+                getCategoryChild(category, child);
+            }
+        }
+        return child;
     }
 
     private Integer readIntegerInput(String prompt) {
@@ -364,7 +378,6 @@ public class ShopPage {
     }
 
     private Category filterPageGetCategory() {
-
         Set<Integer> visited = new HashSet<>();
         System.out.print("\n");
         printCategories(null, 0, visited);

@@ -2,12 +2,14 @@ package ir.ac.kntu.infrastructure.presentation.cli.filter;
 
 import org.json.JSONObject;
 
+import java.util.List;
+
 public class ProductFilter {
     private String shop = null;
     private Integer minPrice = null;
     private Integer maxPrice = null;
     private boolean justExistsProduct = false;
-    private String categoryName = null;
+    private List<String> categoryNames = null;
     private JSONObject categoryDetail = null;
 
     public String getShop() {
@@ -42,12 +44,12 @@ public class ProductFilter {
         this.justExistsProduct = justExistsProduct;
     }
 
-    public String getCategoryName() {
-        return categoryName;
+    public List<String> getCategoryNames() {
+        return categoryNames;
     }
 
-    public void setCategoryName(String categoryName) {
-        this.categoryName = categoryName;
+    public void setCategoryNames(List<String> categoryNames) {
+        this.categoryNames = categoryNames;
     }
 
     public JSONObject getCategoryDetail() {
