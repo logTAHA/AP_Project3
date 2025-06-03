@@ -69,6 +69,30 @@ public class DbProductRepository implements ProductRepository {
     }
 
     @Override
+    public List<Product> allSellerProducts(int sellerId) throws Exception {
+        String query = "SELECT * FROM products " +
+                "INNER JOIN categories ON products.category_id = categories.id " +
+                "INNER JOIN users ON products.seller_id = users.userId " +
+                "WHERE products.seller_id = ?";
+
+        try (
+                Connection conn = DbConnect.getConnection();
+                PreparedStatement selectSql = conn.prepareStatement(query)
+        ) {
+            selectSql.setInt(1, sellerId);
+            try (ResultSet resultSet = selectSql.executeQuery()) {
+                List<Product> products = new ArrayList<>();
+                while (resultSet.next()) {
+                    products.add(getProductByResult(resultSet));
+                }
+                return products;
+            }
+        } catch (Exception e) {
+            throw new Exception(e.getMessage());
+        }
+    }
+
+    @Override
     public int getCountProductInUserCart(int userId, int productId) throws Exception {
         String query = "SELECT count,user_id,product_id FROM cart WHERE user_id = ? AND product_id = ?";
         try (
@@ -209,7 +233,7 @@ public class DbProductRepository implements ProductRepository {
         category.setId(resultSet.getInt("categories.id"));
         category.setName(resultSet.getString("categories.name"));
         category.setParentId(resultSet.getInt("categories.parent_id"));
-        String detail = resultSet.getString("categories.detail");
+        String detail = resultSet.getString("products.detail");
         JSONObject obj = new JSONObject(detail != null ? detail : "{}");
         category.setDetail(obj);
 
@@ -277,23 +301,9 @@ public class DbProductRepository implements ProductRepository {
     }
 
     @Override
-    public void deleteProductForAllUser(int productId) throws Exception {
-        String query = "DELETE FROM cart WHERE product_id = ?";
-        try (
-                Connection conn = DbConnect.getConnection();
-                PreparedStatement select = conn.prepareStatement(query)
-        ) {
-            select.setInt(1, productId);
-            select.executeUpdate();
-        } catch (Exception e) {
-            throw new Exception(e.getMessage());
-        }
-    }
-
-    @Override
     public Address getProductAddressById(int productId) throws Exception {
         String query = "SELECT * FROM address " +
-                "INNER JOIN provinces ON province_id = provinces.id " +
+                "INNER JOIN provinces ON products.province_id = provinces.id " +
                 "INNER JOIN products ON address.id = products.address_id " +
                 "WHERE products.id = ?";
         try (
@@ -312,6 +322,34 @@ public class DbProductRepository implements ProductRepository {
             return address;
         } catch (Exception e) {
             throw new Exception(e.getMessage());
+        }
+    }
+
+    @Override
+    public void changeProductPrice(int sellerId, int productId, long price) throws Exception {
+        String query = "UPDATE products SET price = ? WHERE seller_id = ? AND id = ?";
+        try (
+                Connection conn = DbConnect.getConnection();
+                PreparedStatement update = conn.prepareStatement(query)
+        ){
+            update.setLong(1, price);
+            update.setInt(2, sellerId);
+            update.setInt(3, productId);
+            update.executeUpdate();
+        }
+    }
+
+    @Override
+    public void changeProductQuantity(int sellerId, int productId, int quantity) throws Exception {
+        String query = "UPDATE products SET stock = ? WHERE seller_id = ? AND id = ?";
+        try (
+                Connection conn = DbConnect.getConnection();
+                PreparedStatement update = conn.prepareStatement(query)
+        ){
+            update.setLong(1, quantity);
+            update.setInt(2, sellerId);
+            update.setInt(3, productId);
+            update.executeUpdate();
         }
     }
 }

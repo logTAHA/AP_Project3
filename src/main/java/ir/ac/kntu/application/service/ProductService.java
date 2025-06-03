@@ -28,6 +28,10 @@ public class ProductService {
         return prdRep.allProducts();
     }
 
+    public List<Product> getAllSellerProducts(int sellerId) throws Exception {
+        return prdRep.allSellerProducts(sellerId);
+    }
+
     public List<Product> getProductsInUserCart(int userId) throws Exception {
         return prdRep.allProductsInUserCart(userId);
     }
@@ -66,5 +70,13 @@ public class ProductService {
 
     public Address getProductAddressById(int productId) throws Exception {
         return prdRep.getProductAddressById(productId);
+    }
+
+    public void changeProductPrice(int sellerId, int productId, long price) throws Exception {
+        prdRep.changeProductPrice(sellerId, productId, price);
+    }
+
+    public void changeProductQuantity(int sellerId, int productId, int quantity) throws Exception {
+        prdRep.changeProductQuantity(sellerId, productId, quantity);
     }
 }

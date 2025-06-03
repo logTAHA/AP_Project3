@@ -324,6 +324,7 @@ public class ShopPage {
         filter.setJustExistsProduct(existProduct);
 
         productFilter = filter;
+        currentPage = 0;
     }
 
     private Integer readIntegerInput(String prompt) {
@@ -361,7 +362,6 @@ public class ShopPage {
             return false;
         }
     }
-
 
     private Category filterPageGetCategory() {
 

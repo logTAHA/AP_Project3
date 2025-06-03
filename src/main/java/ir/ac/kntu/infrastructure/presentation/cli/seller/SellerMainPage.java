@@ -5,6 +5,7 @@ import ir.ac.kntu.application.controller.UserController;
 import ir.ac.kntu.domain.model.Request;
 import ir.ac.kntu.domain.model.dto.user.UserDtoUser;
 import ir.ac.kntu.infrastructure.presentation.cli.Print;
+import ir.ac.kntu.infrastructure.presentation.cli.seller.pages.ShopPage;
 
 import java.util.Comparator;
 import java.util.List;
@@ -14,9 +15,11 @@ public class SellerMainPage {
     private RequestController reqCon = RequestController.getInstance();
     private UserController userCon = UserController.getInstance();
     private Scanner scanner;
+    private ShopPage shopPage;
 
     public SellerMainPage(Scanner scanner) {
         this.scanner = scanner;
+        shopPage = new ShopPage(scanner);
     }
 
     public void run(UserDtoUser user) {
@@ -33,7 +36,35 @@ public class SellerMainPage {
     }
 
     private void runVerified() {
+        while (true) {
+            try {
+                Print.clear();
+            } catch (Exception ignored) {}
+            printOptions1();
+            String input = scanner.nextLine().trim().toLowerCase();
+            if ("q".equals(input)) {
+                return;
+            }
+            optionOperator1(input);
+        }
+    }
 
+    private void printOptions1() {
+        Print.print("1. My Products", Print.lightSKY);
+        Print.print("q. Sign Out\n", Print.RED);
+        Print.printNoEnter("Enter an option: ", Print.GRAY);
+    }
+
+    private void optionOperator1(String input) {
+        switch (input) {
+            case "1" -> shopPage.run();
+            default -> {
+                Print.print("Invalid Input", Print.RED);
+                try {
+                    Print.waitForKey();
+                } catch (Exception ignored) {}
+            }
+        }
     }
 
     private void runNotVerified() {

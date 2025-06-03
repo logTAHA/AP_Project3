@@ -316,7 +316,7 @@ public class UserController {
         }
 
         if (message == null || message.length() > 250) {
-            throw new Exception("Message must less than 250 characters");
+            throw new Exception("Message must be less than 250 characters");
         }
 
         try {

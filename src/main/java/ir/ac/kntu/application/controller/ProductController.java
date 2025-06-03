@@ -17,7 +17,7 @@ public class ProductController {
         return instance;
     }
 
-    private ProductService productCon = ProductService.getInstance();
+    private ProductService productSer = ProductService.getInstance();
     private CurrentUser currUser = CurrentUser.getInstance();
 
     // user
@@ -28,7 +28,7 @@ public class ProductController {
 
         List<Product> products;
         try {
-            products = productCon.getAllProducts();
+            products = productSer.getAllProducts();
         } catch (Exception e) {
             throw new Exception(e);
         }
@@ -41,7 +41,7 @@ public class ProductController {
             ProductDtoUser dtoProduct = new ProductDtoUser();
             int countInUserCart;
             try {
-                countInUserCart = productCon.getCountProductInUserCart(currUser.getUserId(), p.getId());
+                countInUserCart = productSer.getCountProductInUserCart(currUser.getUserId(), p.getId());
             } catch (Exception e) {
                 throw new Exception("Error happened, try again later");
             }
@@ -58,7 +58,7 @@ public class ProductController {
 
     private boolean canProductShownToUser(String sellerUsername, boolean available) {
         try {
-            return available && !productCon.usernameNotExistOrBlocked(sellerUsername);
+            return available && !productSer.usernameNotExistOrBlocked(sellerUsername);
         } catch (Exception e) {
             return false;
         }
@@ -71,7 +71,7 @@ public class ProductController {
 
         List<Product> products;
         try {
-            products = productCon.getProductsInUserCart(currUser.getUserId());
+            products = productSer.getProductsInUserCart(currUser.getUserId());
         } catch (Exception e) {
             throw new Exception("Unable to connect");
         }
@@ -91,7 +91,7 @@ public class ProductController {
             ProductDtoUser dtoProduct = new ProductDtoUser();
             int countInUserCart;
             try {
-                countInUserCart = productCon.getCountProductInUserCart(currUser.getUserId(), p.getId());
+                countInUserCart = productSer.getCountProductInUserCart(currUser.getUserId(), p.getId());
             } catch (Exception e) {
                 throw new Exception("Error happened, try again later");
             }
@@ -128,19 +128,19 @@ public class ProductController {
             throw new Exception("You are not a user");
         }
 
-        productCon.deleteFromUserCart(productId, currUser.getUserId());
+        productSer.deleteFromUserCart(productId, currUser.getUserId());
     }
 
     public void addToUserCart(int productId) throws Exception {
         if (!"user".equals(currUser.getRole())) {
             throw new Exception("You are not a user");
         }
-        if (productCon.getCountProductInUserCart(currUser.getUserId(), productId) > 0) {
+        if (productSer.getCountProductInUserCart(currUser.getUserId(), productId) > 0) {
             throw new Exception("This product is already exists in your card");
         }
         Product product;
         try {
-            product = productCon.getProductById(productId);
+            product = productSer.getProductById(productId);
         } catch (Exception e) {
             throw new Exception("Product is not exist");
         }
@@ -155,7 +155,7 @@ public class ProductController {
         }
 
 
-        productCon.addToUserCart(productId, currUser.getUserId());
+        productSer.addToUserCart(productId, currUser.getUserId());
     }
 
     public void changeProductCountInUserCart(int productId, int count) throws Exception {
@@ -171,11 +171,63 @@ public class ProductController {
         if (count > 10) {
             throw new Exception("Final count must be less than 10");
         }
-        if (count > productCon.getProductStock(productId)) {
+        if (count > productSer.getProductStock(productId)) {
             throw new Exception("The product is not available in this amount");
         }
 
-        productCon.changeProductCountInUserCart(productId, currUser.getUserId(), count);
+        productSer.changeProductCountInUserCart(productId, currUser.getUserId(), count);
+    }
+
+    // seller
+    public List<ProductDtoUser> getAllSellerProducts() throws Exception {
+        if (!"seller".equals(currUser.getRole())) {
+            throw new Exception("You are not a seller");
+        }
+
+        List<Product> products;
+        try {
+            products = productSer.getAllSellerProducts(currUser.getUserId());
+        } catch (Exception e) {
+            throw new Exception(e);
+        }
+
+        List<ProductDtoUser> dtoProducts = new ArrayList<>();
+        for (Product p : products) {
+            if (!p.isAvailable()) {
+                continue;
+            }
+            ProductDtoUser dtoProduct = new ProductDtoUser();
+
+            dtoProduct.setProductPartOne(p.getId(), p.getShopName(), p.getSellerUsername(), p.getName());
+            dtoProduct.setProductPartTwo(p.getPrice(), p.getStock(), p.getWeightFactor(), p.getCreateDate());
+            dtoProduct.setProductPartThree(p.getTotalPurchased(), p.getCategory(), 0, p.getDescription());
+            dtoProduct.setProductPartFour(p.getUserRate(), p.getAverageRate(), p.getRateCount());
+
+            dtoProducts.add(dtoProduct);
+        }
+        return dtoProducts;
+    }
+
+    public void changeProductPrice(int productId, long price) throws Exception {
+        if (!"seller".equals(currUser.getRole())) {
+            throw new Exception("You are not a seller");
+        }
+        if (price < 0) {
+            throw new Exception("Price must be positive");
+        }
+
+        productSer.changeProductPrice(currUser.getUserId(), productId, price);
+    }
+
+    public void changeProductQuantity(int productId, int quantity) throws Exception {
+        if (!"seller".equals(currUser.getRole())) {
+            throw new Exception("You are not a seller");
+        }
+        if (quantity < 0) {
+            throw new Exception("Price must be positive");
+        }
+
+        productSer.changeProductQuantity(currUser.getUserId(), productId, quantity);
     }
 }
 

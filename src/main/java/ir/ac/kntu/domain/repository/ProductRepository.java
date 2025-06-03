@@ -11,6 +11,8 @@ public interface ProductRepository {
 
     List<Product> allProducts() throws Exception;
 
+    List<Product> allSellerProducts(int sellerId) throws Exception;
+
     int getCountProductInUserCart(int userId, int productId) throws Exception;
 
     int getProductStock(int productId) throws Exception;
@@ -29,7 +31,9 @@ public interface ProductRepository {
 
     void changeProductCountInUserCart(int productId, int userId, int count) throws Exception;
 
-    void deleteProductForAllUser(int productId) throws Exception;
-
     Address getProductAddressById(int productId) throws Exception;
+
+    void changeProductPrice(int sellerId, int productId, long price) throws Exception;
+
+    void changeProductQuantity(int sellerId, int productId, int quantity) throws Exception;
 }
