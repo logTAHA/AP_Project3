@@ -85,7 +85,6 @@ public class DbOrderRepository implements OrderRepository {
         }
     }
 
-
     @Override
     public List<Order> getOrders(int userId) throws Exception {
         List<Order> orders = new ArrayList<>();
@@ -241,7 +240,7 @@ public class DbOrderRepository implements OrderRepository {
         }
 
         updateAndAddLogOrderPayed(conn, orderId, transactionId);
-        changeProductsCount(conn, orderId);
+        changeProductsCountAndTotalPurchased(conn, orderId);
     }
 
     private double getUserBalance(Connection conn, int walletId) throws Exception {
@@ -274,7 +273,6 @@ public class DbOrderRepository implements OrderRepository {
         }
     }
 
-
     private int addUserPayOrderTransaction(Connection conn, double orderPrice, int senderWalletId, int orderId) throws Exception {
         String addTransQuery = "INSERT INTO transactions (type, amount, sender_wallet_id, receiver_wallet_id, note) " +
                 "VALUES ('transfer', ?, ?, ?, ?)";
@@ -296,7 +294,6 @@ public class DbOrderRepository implements OrderRepository {
             }
         }
     }
-
 
     private void updateAndAddLogOrderPayed(Connection conn, int orderId, int transactionId) throws Exception {
         String updateOrderQuery = "UPDATE orders SET status = 'paid' WHERE id = ?";
@@ -322,9 +319,9 @@ public class DbOrderRepository implements OrderRepository {
         }
     }
 
-    private void changeProductsCount(Connection conn, int orderId) throws Exception {
+    private void changeProductsCountAndTotalPurchased(Connection conn, int orderId) throws Exception {
         Map<Product, Integer> products = loadOrderProducts(conn, orderId);
-        String query = "UPDATE products SET stock = stock - ? WHERE id = ?";
+        String query = "UPDATE products SET stock = stock - ?, total_purchased = total_purchased + ? WHERE id = ?";
         try (
                 PreparedStatement sql = conn.prepareStatement(query)
         ) {
@@ -332,7 +329,8 @@ public class DbOrderRepository implements OrderRepository {
                 int productId = entry.getKey().getId();
                 int count = entry.getValue();
                 sql.setInt(1, count);
-                sql.setInt(2, productId);
+                sql.setInt(2, count);
+                sql.setInt(3, productId);
                 sql.executeUpdate();
             }
         }
@@ -438,7 +436,6 @@ public class DbOrderRepository implements OrderRepository {
             throw new Exception("Error checking order payment permission: " + e.getMessage());
         }
     }
-
 
     @Override
     public void rateProduct(int orderId, int productId, int rate) throws Exception {

@@ -15,7 +15,7 @@ import org.json.JSONObject;
 import java.io.IOException;
 import java.util.*;
 
-public class ShopPage {
+public class SellerProducts {
     private int currentPage = 0;
     private int maxPage;
     private int productPerPage = 4;
@@ -25,13 +25,14 @@ public class ShopPage {
     private ProductFilter productFilter = null;
 
     private List<ProductDtoUser> allProducts;
-    private List<Category> categories = new ArrayList<>();
+    private List<Category> categories;
     private ProductController productCon = ProductController.getInstance();
     private CategoryController categoryCon = CategoryController.getInstance();
     private Scanner scanner;
 
-    public ShopPage(Scanner scanner) {
+    public SellerProducts(Scanner scanner) {
         this.scanner = scanner;
+        categories = new ArrayList<>();
     }
 
     public void run() {
@@ -92,7 +93,7 @@ public class ShopPage {
             Print.print("Error: " + e.getMessage(), Print.RED);
             try {
                 Print.waitForKey();
-            } catch (IOException | InterruptedException ex) {/**/}
+            } catch (Exception ignored) {}
             return false;
         }
     }
@@ -192,7 +193,6 @@ public class ShopPage {
     }
 
     private void optionOperator(String input, int status) {
-
         switch (input) {
             // navigate pages
             case "<",">":

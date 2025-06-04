@@ -31,7 +31,7 @@ public class ProductPage {
             Print.print("shop: " + product.getShopName(), Print.GRAY);
             System.out.println("\n");
 
-            printPrice(product);
+            printPriceAndTotalPurchased(product);
 
             if (!product.getCategory().getDetail().isEmpty()) {
                 printProductDetailTable(product.getCategory().getDetail());
@@ -77,9 +77,10 @@ public class ProductPage {
         }
     }
 
-    private void printPrice(ProductDtoUser product) {
+    private void printPriceAndTotalPurchased(ProductDtoUser product) {
         DecimalFormat decimalFormat = new DecimalFormat("#,###");
         String formattedPrice = decimalFormat.format(product.getPrice());
+        Print.print("Total Purchased: " + product.getTotalPurchased(), Print.BLUE);
         Print.print("\nPrice: " + formattedPrice + "\n", Print.GREEN);
     }
 

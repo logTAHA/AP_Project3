@@ -5,7 +5,9 @@ import ir.ac.kntu.application.controller.UserController;
 import ir.ac.kntu.domain.model.Request;
 import ir.ac.kntu.domain.model.dto.user.UserDtoUser;
 import ir.ac.kntu.infrastructure.presentation.cli.Print;
-import ir.ac.kntu.infrastructure.presentation.cli.seller.pages.ShopPage;
+import ir.ac.kntu.infrastructure.presentation.cli.seller.pages.AddProduct;
+import ir.ac.kntu.infrastructure.presentation.cli.seller.pages.AddressPage;
+import ir.ac.kntu.infrastructure.presentation.cli.seller.pages.SellerProducts;
 
 import java.util.Comparator;
 import java.util.List;
@@ -15,11 +17,15 @@ public class SellerMainPage {
     private RequestController reqCon = RequestController.getInstance();
     private UserController userCon = UserController.getInstance();
     private Scanner scanner;
-    private ShopPage shopPage;
+    private SellerProducts sellerProducts;
+    private AddProduct addProduct;
+    private AddressPage addressPage;
 
     public SellerMainPage(Scanner scanner) {
         this.scanner = scanner;
-        shopPage = new ShopPage(scanner);
+        sellerProducts = new SellerProducts(scanner);
+        addProduct = new AddProduct(scanner);
+        addressPage = new AddressPage(scanner);
     }
 
     public void run(UserDtoUser user) {
@@ -51,13 +57,17 @@ public class SellerMainPage {
 
     private void printOptions1() {
         Print.print("1. My Products", Print.lightSKY);
+        Print.print("2. Add Product", Print.lightSKY);
+        Print.print("3. Address", Print.lightSKY);
         Print.print("q. Sign Out\n", Print.RED);
         Print.printNoEnter("Enter an option: ", Print.GRAY);
     }
 
     private void optionOperator1(String input) {
         switch (input) {
-            case "1" -> shopPage.run();
+            case "1" -> sellerProducts.run();
+            case "2" -> addProduct.run();
+            case "3" -> addressPage.run();
             default -> {
                 Print.print("Invalid Input", Print.RED);
                 try {

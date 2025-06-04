@@ -21,45 +21,35 @@ public class AddressPage {
 
     public void run(UserDtoUser user) {
         updateProvinces();
-
         while (true) {
-            clearHeader();
+            clear();
             updateAddresses();
             if (addresses == null) {
                 Print.print("error to connecting to server", Print.YELLOW);
                 waitForKeySafely();
                 return;
             }
-
             printAddresses();
             boolean canAddAddress = addresses.size() < 4;
-
             printOptions(canAddAddress);
-
             String input = prompt("Enter an option: ", Print.GRAY);
-
             if (handleQuit(input)) {
                 return;
             }
-
             if (handleAddAddress(input, canAddAddress)) {
                 continue;
             }
-
             if (!handleDeleteAddress(input)) {
                 continue;
             }
-
             waitForKeySafely();
         }
     }
 
-    private void clearHeader() {
+    private void clear() {
         try {
             Print.clear();
-        } catch (Exception e) {
-            // ignored
-        }
+        } catch (Exception ignored) {}
     }
 
     private void printOptions(boolean canAddAddress) {
@@ -116,26 +106,27 @@ public class AddressPage {
     private void waitForKeySafely() {
         try {
             Print.waitForKey();
-        } catch (Exception e) {
-            // ignored
-        }
+        } catch (Exception ignored) {}
     }
 
-
+    private void waitForKey() {
+        try {
+            Print.waitForKey();
+        } catch (Exception ignored) {}
+    }
 
     public int runSelectAddress() {
-        try {
-            Print.clear();
-        } catch (Exception ignored) {}
+        clear();
         updateAddresses();
         if (addresses == null) {
             Print.print("error to connecting to server", Print.YELLOW);
-            try {
-                Print.waitForKey();
-            } catch (Exception ignored) {}
+            waitForKey();
             return -1;
         }
         printAddresses();
+        if (addresses.isEmpty()) {
+            waitForKey();
+        }
 
         if (addresses == null || addresses.isEmpty()) {
             return -1;
@@ -171,9 +162,6 @@ public class AddressPage {
     private void printAddresses() {
         if (addresses == null || addresses.isEmpty()) {
             Print.print("No address found", Print.YELLOW);
-            try {
-                Print.waitForKey();
-            } catch (Exception ignored) {}
             return;
         }
         for (int i = 0; i < addresses.size(); i++) {

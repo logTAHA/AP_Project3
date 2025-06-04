@@ -2,6 +2,7 @@ package ir.ac.kntu.application.service;
 
 import ir.ac.kntu.domain.model.Address;
 import ir.ac.kntu.domain.model.Product;
+import ir.ac.kntu.domain.model.dto.user.ProductDtoUser;
 import ir.ac.kntu.domain.repository.ProductRepository;
 import ir.ac.kntu.infrastructure.database.DbProductRepository;
 
@@ -78,5 +79,9 @@ public class ProductService {
 
     public void changeProductQuantity(int sellerId, int productId, int quantity) throws Exception {
         prdRep.changeProductQuantity(sellerId, productId, quantity);
+    }
+
+    public void addProduct(ProductDtoUser product, int sellerId) throws Exception {
+        prdRep.addProduct(product, sellerId);
     }
 }

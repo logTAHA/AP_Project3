@@ -229,5 +229,25 @@ public class ProductController {
 
         productSer.changeProductQuantity(currUser.getUserId(), productId, quantity);
     }
+
+    public void addProduct(ProductDtoUser product) throws Exception {
+        if (!"seller".equals(currUser.getRole())) {
+            throw new Exception("You are not a seller");
+        }
+        if (product.getName() == null || product.getName().isBlank()) {
+            throw new Exception("Product name can't be empty");
+        }
+        if (product.getDescription() == null || product.getDescription().isBlank()) {
+            throw new Exception("Product description can't be empty");
+        }
+        if (product.getPrice() < 0) {
+            throw new Exception("Product price must be positive");
+        }
+        if (product.getStock() < 0) {
+            throw new Exception("Product stock must be positive or zero");
+        }
+        product.setSellerUsername(currUser.getUsername());
+        productSer.addProduct(product, currUser.getUserId());
+    }
 }
 

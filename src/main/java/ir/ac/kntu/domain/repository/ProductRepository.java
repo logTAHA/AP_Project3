@@ -2,6 +2,7 @@ package ir.ac.kntu.domain.repository;
 
 import ir.ac.kntu.domain.model.Address;
 import ir.ac.kntu.domain.model.Product;
+import ir.ac.kntu.domain.model.dto.user.ProductDtoUser;
 
 import java.util.List;
 import java.util.Map;
@@ -36,4 +37,6 @@ public interface ProductRepository {
     void changeProductPrice(int sellerId, int productId, long price) throws Exception;
 
     void changeProductQuantity(int sellerId, int productId, int quantity) throws Exception;
+
+    void addProduct(ProductDtoUser product, int sellerId) throws Exception;
 }

@@ -67,7 +67,7 @@ public class CartPage {
     }
 
     private void printPreFactor() {
-        int sum = products.stream().mapToInt(p -> p.getPrice() * p.getCountInUserCart()).sum();
+        long sum = products.stream().mapToLong(p -> p.getPrice() * p.getCountInUserCart()).sum();
         DecimalFormat formatter = new DecimalFormat("#,###");
         String formatedPrice = formatter.format(sum);
         Print.print("\nTotal price: " + formatedPrice + "\n", Print.GREEN);

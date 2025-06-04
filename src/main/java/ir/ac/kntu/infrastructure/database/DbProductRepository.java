@@ -3,6 +3,7 @@ package ir.ac.kntu.infrastructure.database;
 import ir.ac.kntu.domain.model.Address;
 import ir.ac.kntu.domain.model.Category;
 import ir.ac.kntu.domain.model.Product;
+import ir.ac.kntu.domain.model.dto.user.ProductDtoUser;
 import ir.ac.kntu.domain.repository.ProductRepository;
 import org.json.JSONObject;
 
@@ -18,8 +19,7 @@ public class DbProductRepository implements ProductRepository {
     // Singleton Logic
     private static final DbProductRepository instance = new DbProductRepository();
 
-    private DbProductRepository() {
-    }
+    private DbProductRepository() {}
 
     public static DbProductRepository getInstance() {
         return instance;
@@ -303,7 +303,7 @@ public class DbProductRepository implements ProductRepository {
     @Override
     public Address getProductAddressById(int productId) throws Exception {
         String query = "SELECT * FROM address " +
-                "INNER JOIN provinces ON products.province_id = provinces.id " +
+                "INNER JOIN provinces ON address.province_id = provinces.id " +
                 "INNER JOIN products ON address.id = products.address_id " +
                 "WHERE products.id = ?";
         try (
@@ -350,6 +350,29 @@ public class DbProductRepository implements ProductRepository {
             update.setInt(2, sellerId);
             update.setInt(3, productId);
             update.executeUpdate();
+        }
+    }
+
+    @Override
+    public void addProduct(ProductDtoUser product, int sellerId) throws Exception {
+        String query = "INSERT INTO products (seller_username, seller_id, address_id, name, description, detail, price, stock, category_id) " +
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        try (
+                Connection conn = DbConnect.getConnection();
+                PreparedStatement insert = conn.prepareStatement(query)
+        ) {
+            insert.setString(1, product.getSellerUsername());
+            insert.setInt(2, sellerId);
+            insert.setInt(3, product.getAddressId());
+            insert.setString(4, product.getName());
+            insert.setString(5, product.getDescription());
+            insert.setString(6, product.getCategory().getDetail().toString());
+            insert.setLong(7, product.getPrice());
+            insert.setInt(8, product.getStock());
+            insert.setInt(9, product.getCategory().getId());
+            insert.executeUpdate();
+        } catch (Exception e) {
+            throw new Exception(e.getMessage());
         }
     }
 }

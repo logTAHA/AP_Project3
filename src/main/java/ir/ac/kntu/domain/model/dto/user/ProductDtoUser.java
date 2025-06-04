@@ -11,8 +11,9 @@ public class ProductDtoUser {
     private Integer productId = null;
     private String name = "null";
     private String description = "null";
-    private int price = 0;
+    private long price = 0;
     private int stock = 0;
+    private int addressId = -1;
     private Category category;
     private int totalPurchased = 0;
     private double searchScore = 0;
@@ -44,8 +45,16 @@ public class ProductDtoUser {
         this.description = description;
     }
 
-    public void setPrice(int price) {
+    public void setPrice(long price) {
         this.price = price;
+    }
+
+    public int getAddressId() {
+        return addressId;
+    }
+
+    public void setAddressId(int addressId) {
+        this.addressId = addressId;
     }
 
     public void setStock(int stock) {
@@ -108,7 +117,7 @@ public class ProductDtoUser {
         return description;
     }
 
-    public int getPrice() {
+    public long getPrice() {
         return price;
     }
 
