@@ -119,4 +119,36 @@ public class DbWalletRepository implements WalletRepository {
             throw new Exception("Error while depositing money: " + e.getMessage());
         }
     }
+
+    @Override
+    public void withdraw(int walletId, double amount, String cartNumber) throws Exception {
+        String updateBalanceSql = "UPDATE wallets SET balance = balance - ? WHERE id = ?";
+        String insertTransSql = "INSERT INTO transactions (type, amount, sender_wallet_id, cart_number, note) VALUES (?, ?, ?, ?, ?)";
+        try (Connection connection = DbConnect.getConnection()) {
+            connection.setAutoCommit(false);
+            try (
+                    PreparedStatement updateStatement = connection.prepareStatement(updateBalanceSql);
+                    PreparedStatement insertStatement = connection.prepareStatement(insertTransSql)
+            ) {
+                updateStatement.setDouble(1, amount);
+                updateStatement.setInt(2, walletId);
+                updateStatement.executeUpdate();
+
+                insertStatement.setString(1, "withdraw");
+                insertStatement.setDouble(2, amount);
+                insertStatement.setInt(3, walletId);
+                insertStatement.setString(4, cartNumber);
+                insertStatement.setString(5, "Withdraw from wallet");
+                insertStatement.executeUpdate();
+
+                connection.commit();
+                connection.setAutoCommit(true);
+            } catch (Exception e) {
+                connection.rollback();
+                throw new Exception(e);
+            }
+        } catch (Exception e) {
+            throw new Exception("Error while depositing money: " + e.getMessage());
+        }
+    }
 }

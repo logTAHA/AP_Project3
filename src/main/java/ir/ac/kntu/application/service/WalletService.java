@@ -32,4 +32,8 @@ public class WalletService {
     public void deposit(int walletId, double amount, String cartNumber) throws Exception {
         walRep.deposit(walletId, amount, cartNumber);
     }
+
+    public void withdraw(int walletId, double amount, String cartNumber) throws Exception {
+        walRep.withdraw(walletId, amount, cartNumber);
+    }
 }

@@ -27,9 +27,7 @@ public class WalletPage {
         DecimalFormat formatter = new DecimalFormat("#,###.0");
 
         while (true) {
-            try {
-                Print.clear();
-            } catch (Exception ignored) {}
+            clear();
 
             updateTransactions();
             updateBalance();
@@ -56,23 +54,15 @@ public class WalletPage {
         switch (input) {
             case "a" -> {
                 deposit();
-                try {
-                    Print.waitForKey();
-                } catch (Exception ignored) {}
+                waitForKey();
                 return true;
             }
             case "f" -> {
                 filterTransactions();
-                try {
-                    Print.waitForKey();
-                } catch (Exception ignored) {}
                 return true;
             }
             case "r" -> {
                 resetFilters();
-                try {
-                    Print.waitForKey();
-                } catch (Exception ignored) {}
                 return true;
             }
             default -> {
@@ -87,18 +77,14 @@ public class WalletPage {
             transactionId = Integer.parseInt(input);
         } catch (Exception e) {
             Print.print("Invalid input", Print.RED);
-            try {
-                Print.waitForKey();
-            } catch (Exception ignored) {}
+            waitForKey();
             return;
         }
 
         printTransactionDetails(transactionId);
 
 
-        try {
-            Print.waitForKey();
-        } catch (Exception ignored) {}
+        waitForKey();
     }
 
     private void updateTransactions() {
@@ -153,9 +139,7 @@ public class WalletPage {
             return;
         }
 
-        try {
-            Print.clear();
-        } catch (Exception ignored) {}
+        clear();
         DecimalFormat formatter = new DecimalFormat("#,###.0000");
 
         Print.print("Transaction ID: " + transaction.getId(), Print.WHITE);
@@ -177,10 +161,7 @@ public class WalletPage {
     }
 
     private void deposit() {
-        try {
-            Print.clear();
-        } catch (Exception ignored) {
-        }
+        clear();
         Print.printNoEnter("Enter your deposit amount (max 100,000,000): ", Print.WHITE);
         String input = scanner.nextLine().trim();
         double amount;
@@ -211,9 +192,7 @@ public class WalletPage {
     }
 
     private void filterTransactions() {
-        try {
-            Print.clear();
-        } catch (Exception ignored) {}
+        clear();
         resetFilters();
         DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
 
@@ -244,6 +223,7 @@ public class WalletPage {
                 Print.print("Filters applied: " + startTimeFilter + " to " + endTimeFilter, Print.GREEN);
             }
         }
+        waitForKey();
     }
 
     private void sortAndFilterTransactions() {
@@ -258,5 +238,17 @@ public class WalletPage {
     private void resetFilters() {
         startTimeFilter = null;
         endTimeFilter = null;
+    }
+
+    private void clear() {
+        try {
+            Print.clear();
+        } catch (Exception ignored) {}
+    }
+
+    private void waitForKey() {
+        try {
+            Print.waitForKey();
+        } catch (Exception ignored) {}
     }
 }

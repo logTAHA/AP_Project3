@@ -16,13 +16,13 @@ public class WalletController {
         return instance;
     }
 
-    private WalletService walletCon = WalletService.getInstance();
+    private WalletService walletSer = WalletService.getInstance();
     private CurrentUser currUser = CurrentUser.getInstance();
 
     public List<Transaction> getWalletTransactions() throws Exception {
         int walletId;
         try {
-            walletId = walletCon.getUserWalletId(currUser.getUserId());
+            walletId = walletSer.getUserWalletId(currUser.getUserId());
         } catch (Exception e) {
             throw new Exception("Error while getting user wallet ID: " + e.getMessage());
         }
@@ -30,7 +30,7 @@ public class WalletController {
             throw new Exception("User wallet not found");
         }
         try {
-            return walletCon.getWalletTransactions(walletId);
+            return walletSer.getWalletTransactions(walletId);
         } catch (Exception e) {
             throw new Exception("Error while getting wallet transactions");
         }
@@ -39,7 +39,7 @@ public class WalletController {
     public double getWalletBalance() throws Exception {
         int walletId;
         try {
-            walletId = walletCon.getUserWalletId(currUser.getUserId());
+            walletId = walletSer.getUserWalletId(currUser.getUserId());
         } catch (Exception e) {
             throw new Exception("Error while getting user wallet ID");
         }
@@ -47,7 +47,7 @@ public class WalletController {
             throw new Exception("User wallet not found");
         }
         try {
-            return walletCon.getWalletBalance(walletId);
+            return walletSer.getWalletBalance(walletId);
         } catch (Exception e) {
             throw new Exception("Error while getting wallet balance");
         }
@@ -66,15 +66,44 @@ public class WalletController {
 
         int walletId;
         try {
-            walletId = walletCon.getUserWalletId(currUser.getUserId());
+            walletId = walletSer.getUserWalletId(currUser.getUserId());
         } catch (Exception e) {
             throw new Exception("Error while getting user wallet");
         }
 
         try {
-            walletCon.deposit(walletId, amount, cartNumber);
+            walletSer.deposit(walletId, amount, cartNumber);
         } catch (Exception e) {
-            throw new Exception(e);
+            throw new Exception(("Error while withdrawing"));
+        }
+    }
+
+    public void withdraw(double amount, String cartNumber) throws Exception {
+        if (amount <= 0) {
+            throw new Exception("Invalid deposit amount, Must be positive");
+        }
+        if (cartNumber == null || !cartNumber.matches("[0-9]{16,24}")) {
+            throw new Exception("Invalid deposit cart number, must be 16 to 24 digits");
+        }
+        if (!"seller".equals(currUser.getRole())) {
+            throw new Exception("User is not allowed to withdraw money");
+        }
+
+        int walletId;
+        try {
+            walletId = walletSer.getUserWalletId(currUser.getUserId());
+        } catch (Exception e) {
+            throw new Exception("Error while getting user wallet");
+        }
+
+        if (getWalletBalance() < amount) {
+            throw new Exception("Amount is greater than wallet balance");
+        }
+
+        try {
+            walletSer.withdraw(walletId, amount, cartNumber);
+        } catch (Exception e) {
+            throw new Exception("Error while withdrawing");
         }
     }
 }

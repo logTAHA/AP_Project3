@@ -12,4 +12,6 @@ public interface WalletRepository {
     double getWalletBalance(int walletId) throws Exception;
 
     void deposit(int walletId, double amount, String cartNumber) throws Exception;
+
+    void withdraw(int walletId, double amount, String cartNumber) throws Exception;
 }
