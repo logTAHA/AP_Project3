@@ -176,7 +176,7 @@ public class ProductDtoUser {
         this.name = name;
     }
 
-    public void setProductPartTwo(int price, int stock, double weightFactor, Timestamp createDate) {
+    public void setProductPartTwo(long price, int stock, double weightFactor, Timestamp createDate) {
         this.price = price;
         this.stock = stock;
         this.weightFactor = weightFactor;

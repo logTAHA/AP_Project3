@@ -80,10 +80,10 @@ public class WalletController {
 
     public void withdraw(double amount, String cartNumber) throws Exception {
         if (amount <= 0) {
-            throw new Exception("Invalid deposit amount, Must be positive");
+            throw new Exception("Invalid withdraw amount, Must be positive");
         }
         if (cartNumber == null || !cartNumber.matches("[0-9]{16,24}")) {
-            throw new Exception("Invalid deposit cart number, must be 16 to 24 digits");
+            throw new Exception("Invalid withdraw cart number, must be 16 to 24 digits");
         }
         if (!"seller".equals(currUser.getRole())) {
             throw new Exception("User is not allowed to withdraw money");

@@ -220,7 +220,7 @@ public class DbProductRepository implements ProductRepository {
         product.setSellerUsername(resultSet.getString("products.seller_username"));
         product.setName(resultSet.getString("products.name"));
         product.setDescription(resultSet.getString("products.description"));
-        product.setPrice(resultSet.getInt("products.price"));
+        product.setPrice(resultSet.getLong("products.price"));
         product.setAvailable(resultSet.getBoolean("products.available"));
         product.setStock(resultSet.getInt("products.stock"));
         product.setWeightFactor(resultSet.getDouble("products.weight_factor"));

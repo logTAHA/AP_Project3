@@ -12,6 +12,7 @@ public class Order {
     private long sendPrice;
     private String status;
     private Address address;
+    private String buyerEmail;
     private List<OrderHistory> histories;
     private Timestamp createdAt;
     private Timestamp updatedAt;
@@ -94,5 +95,13 @@ public class Order {
 
     public void setUpdatedAt(Timestamp updatedAt) {
         this.updatedAt = updatedAt;
+    }
+
+    public String getBuyerEmail() {
+        return buyerEmail;
+    }
+
+    public void setBuyerEmail(String buyerEmail) {
+        this.buyerEmail = buyerEmail;
     }
 }

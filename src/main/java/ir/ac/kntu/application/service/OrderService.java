@@ -53,4 +53,12 @@ public class OrderService {
     public void rateProduct(int orderId, int productId, int rate) throws Exception {
         ordRep.rateProduct(orderId, productId, rate);
     }
+
+    public void settleWithSeller(int sellerId, int sellerWallet) throws Exception {
+        ordRep.settleOrderWithSeller(sellerId, sellerWallet);
+    }
+
+    public List<Order> getOrdersSeller(int sellerId) throws Exception {
+        return ordRep.getOrdersSeller(sellerId);
+    }
 }

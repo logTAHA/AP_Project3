@@ -22,4 +22,8 @@ public interface OrderRepository {
     void updateOrderStatus(String status, int orderId, int userId) throws Exception;
 
     void rateProduct(int orderId, int productId, int rate) throws Exception;
+
+    void settleOrderWithSeller(int sellerId, int sellerWallet) throws Exception;
+
+    List<Order> getOrdersSeller(int sellerId) throws Exception;
 }

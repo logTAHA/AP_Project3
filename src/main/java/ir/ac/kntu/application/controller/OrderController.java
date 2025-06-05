@@ -195,4 +195,33 @@ public class OrderController {
             throw new Exception(e);
         }
     }
+
+    public void settleWithSeller() throws Exception {
+        if (!"seller".equals(currentUser.getRole())) {
+            throw new RuntimeException("You are not allowed to settle");
+        }
+        int sellerWallet;
+        try {
+            sellerWallet = walletService.getUserWalletId(currentUser.getUserId());
+        } catch (Exception e) {
+            throw new Exception("unable to get your wallet id");
+        }
+
+        try {
+            orderService.settleWithSeller(currentUser.getUserId(), sellerWallet);
+        } catch (Exception e) {
+            throw new Exception(e);
+        }
+    }
+
+    public List<Order> getOrdersSeller() throws Exception {
+        if (!"seller".equals(currentUser.getRole())) {
+            throw new Exception("You are not allowed to get orders");
+        }
+        try {
+            return orderService.getOrdersSeller(currentUser.getUserId());
+        } catch (Exception e) {
+            throw new Exception("Error while getting orders for seller");
+        }
+    }
 }

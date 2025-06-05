@@ -8,9 +8,10 @@ public class Product {
     private String shopName;
     private String name;
     private String description;
-    private int price;
+    private long price;
     private boolean available;
     private boolean isOutOfStock = true;
+    private boolean isSettled = false;
     private int stock;
     private double weightFactor;
     private int totalPurchased;
@@ -60,11 +61,11 @@ public class Product {
         this.description = description;
     }
 
-    public int getPrice() {
+    public long getPrice() {
         return price;
     }
 
-    public void setPrice(int price) {
+    public void setPrice(long price) {
         this.price = price;
     }
 
@@ -149,5 +150,13 @@ public class Product {
 
     public void setRateCount(int rateCount) {
         this.rateCount = rateCount;
+    }
+
+    public boolean isSettled() {
+        return isSettled;
+    }
+
+    public void setSettled(boolean settled) {
+        isSettled = settled;
     }
 }

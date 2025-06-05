@@ -13,12 +13,13 @@ import java.util.Map;
 public class DbOrderRepository implements OrderRepository {
     private static final DbOrderRepository instance = new DbOrderRepository();
 
-    private DbOrderRepository() {
-    }
+    private DbOrderRepository() {}
 
     public static DbOrderRepository getInstance() {
         return instance;
     }
+
+    private OrderRepositoryHelper helper = OrderRepositoryHelper.getInstance();
 
     private final int PLATFORM_WALLET = 1;
 
@@ -71,7 +72,7 @@ public class DbOrderRepository implements OrderRepository {
     }
 
     private void addProductsToOrder(Connection conn, long orderId, Map<Product, Integer> products) throws Exception {
-        String addProductsQuery = "INSERT INTO order_items (order_id, product_id, count) VALUES (?, ?, ?)";
+        String addProductsQuery = "INSERT INTO order_items (order_id, product_id, count, settle_amount) VALUES (?, ?, ?, ?)";
         try (PreparedStatement addProducts = conn.prepareStatement(addProductsQuery)) {
             for (Map.Entry<Product, Integer> entry : products.entrySet()) {
                 Product product = entry.getKey();
@@ -79,6 +80,7 @@ public class DbOrderRepository implements OrderRepository {
                 addProducts.setLong(1, orderId);
                 addProducts.setInt(2, product.getId());
                 addProducts.setInt(3, count);
+                addProducts.setLong(4, product.getPrice());
                 addProducts.addBatch();
             }
             addProducts.executeBatch();
@@ -151,7 +153,7 @@ public class DbOrderRepository implements OrderRepository {
         product.setSellerUsername(resultSet.getString("products.seller_username"));
         product.setName(resultSet.getString("products.name"));
         product.setDescription(resultSet.getString("products.description"));
-        product.setPrice(resultSet.getInt("products.price"));
+        product.setPrice(resultSet.getLong("products.price"));
         product.setAvailable(resultSet.getBoolean("products.available"));
         product.setStock(resultSet.getInt("products.stock"));
         product.setWeightFactor(resultSet.getDouble("products.weight_factor"));
@@ -410,7 +412,7 @@ public class DbOrderRepository implements OrderRepository {
             try (ResultSet resultSet = sql.executeQuery()) {
                 if (resultSet.next()) {
                     String status = resultSet.getString("status");
-                    return "shipped".equals(status);
+                    return "paid".equals(status);
                 } else {
                     return false;
                 }
@@ -458,5 +460,15 @@ public class DbOrderRepository implements OrderRepository {
             sql2.setInt(2, productId);
             sql2.executeUpdate();
         }
+    }
+
+    @Override
+    public void settleOrderWithSeller(int sellerId, int sellerWallet) throws Exception {
+        helper.settleOrderWithSeller(sellerId, sellerWallet);
+    }
+
+    @Override
+    public List<Order> getOrdersSeller(int sellerId) throws Exception {
+        return helper.getSellerOrders(sellerId);
     }
 }

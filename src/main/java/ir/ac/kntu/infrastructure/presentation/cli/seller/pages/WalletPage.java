@@ -188,7 +188,7 @@ public class WalletPage {
 
         try {
             walCon.withdraw(amount, cartNum);
-            Print.print("Deposit successful", Print.GREEN);
+            Print.print("Withdraw successful", Print.GREEN);
         } catch (Exception e) {
             Print.print("Error: " + e.getMessage(), Print.RED);
         }

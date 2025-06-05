@@ -193,7 +193,6 @@ public class OrderPage {
         Print.print("Submitted at: " + order.getCreatedAt() + "\n", Print.lightSKY);
     }
 
-
     private void printProductsInOrder(Map<Product, Integer> products) {
         DecimalFormat formatter = new DecimalFormat("#,###");
         int maxLenName = 0, maxLenPriceCount = 0, maxLenFinal = 0;
@@ -270,7 +269,7 @@ public class OrderPage {
             return;
         }
         Print.print("    Name: " + address.getAddressName(), Print.WHITE);
-        Print.print("    City: " + address.getProvince().getName(), Print.WHITE);
+        Print.print("    Province: " + address.getProvince().getName(), Print.WHITE);
         Print.print("    Postal Code: " + address.getPostalCode(), Print.WHITE);
         Print.print("    Exact Address: " + address.getExactAddress(), Print.GRAY);
     }
@@ -279,7 +278,7 @@ public class OrderPage {
         System.out.print("\n");
         switch (status) {
             case "pending" -> Print.print("1. Pay", Print.GREEN);
-            case "shipped" -> Print.print("1. Delivered", Print.GREEN);
+            case "paid" -> Print.print("1. Delivered", Print.GREEN);
             case "delivered" -> Print.print("1. Rate Products", Print.GREEN);
             default -> Print.print("No options available for this order status", Print.YELLOW);
         }
@@ -296,7 +295,7 @@ public class OrderPage {
                 payOrder(orderId);
                 return true;
             }
-            if ("shipped".equals(orderStatus)) {
+            if ("paid".equals(orderStatus)) {
                 orderDelivered(orderId);
                 return true;
             }
