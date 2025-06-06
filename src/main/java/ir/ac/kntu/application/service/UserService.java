@@ -300,4 +300,8 @@ public class UserService {
     public String getShopName(String username) throws Exception {
         return userRep.getShopFields("shop_name", username);
     }
+
+    public String getUserEmail(String username) throws Exception {
+        return userRep.getEmail(username);
+    }
 }

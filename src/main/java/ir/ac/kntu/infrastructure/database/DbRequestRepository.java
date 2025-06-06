@@ -107,9 +107,11 @@ public class DbRequestRepository implements RequestRepository {
             response.setInt(3, request.getId());
             response.executeUpdate();
 
-            setVerify.setBoolean(1, isAccepted);
-            setVerify.setInt(2, request.getUserId());
-            setVerify.executeUpdate();
+            if ("REGISTER_SHOP".equals(request.getType())) {
+                setVerify.setBoolean(1, isAccepted);
+                setVerify.setInt(2, request.getUserId());
+                setVerify.executeUpdate();
+            }
         } catch (Exception e) {
             throw new Exception(e.getMessage());
         }

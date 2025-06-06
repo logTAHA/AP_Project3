@@ -250,17 +250,16 @@ public class UserRepositoryHelper {
     }
 
     private String getStringField(String field, String username) throws Exception {
-        String query = "SELECT ? FROM users WHERE username = ?";
+        String query = "SELECT * FROM users WHERE username = ?";
         try (Connection conn = DbConnect.getConnection();
              PreparedStatement sql = conn.prepareStatement(query)) {
 
-            sql.setString(1, field);
-            sql.setString(2, username);
+            sql.setString(1, username);
             try (ResultSet resultSet = sql.executeQuery()) {
                 if (resultSet.next()) {
                     return resultSet.getString(field);
                 }
-                throw new Exception("User not found6");
+                throw new Exception("User not found");
             }
         }
     }

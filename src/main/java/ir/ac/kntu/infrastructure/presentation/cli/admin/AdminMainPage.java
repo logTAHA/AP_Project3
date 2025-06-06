@@ -2,16 +2,19 @@ package ir.ac.kntu.infrastructure.presentation.cli.admin;
 
 import ir.ac.kntu.infrastructure.presentation.cli.Print;
 import ir.ac.kntu.infrastructure.presentation.cli.admin.pages.AuthenticationPage;
+import ir.ac.kntu.infrastructure.presentation.cli.admin.pages.RequestsPage;
 
 import java.util.Scanner;
 
 public class AdminMainPage {
     private Scanner scanner;
     private AuthenticationPage authPage;
+    private RequestsPage requestPage;
 
     public AdminMainPage(Scanner scanner) {
         this.scanner = scanner;
         this.authPage = new AuthenticationPage(scanner);
+        this.requestPage = new RequestsPage(scanner);
     }
 
     public void run() {
@@ -35,6 +38,7 @@ public class AdminMainPage {
     private void operator(String input) {
         switch (input) {
             case "1" -> authPage.run();
+            case "2" -> requestPage.run();
             default -> Print.print("Invalid Input", Print.RED);
         }
     }

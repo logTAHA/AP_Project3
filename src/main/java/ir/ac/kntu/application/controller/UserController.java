@@ -368,4 +368,37 @@ public class UserController {
             throw new Exception("Unable to connect to the server");
         }
     }
+
+    public String getUserUsername(int userId) throws Exception {
+        if (!"admin".equals(currUser.getRole())) {
+            throw new Exception("You are not admin");
+        }
+
+        String username;
+        try {
+            username = userService.getUsernameById(userId);
+        } catch (Exception e) {
+            throw new Exception("Error while getting username by userId");
+        }
+        return username;
+    }
+
+    public String getUserEmail(int userId) throws Exception {
+        if (!"admin".equals(currUser.getRole())) {
+            throw new Exception("You are not admin");
+        }
+
+        String username;
+        try {
+            username = userService.getUsernameById(userId);
+        } catch (Exception e) {
+            throw new Exception("Error while getting username by userId");
+        }
+
+        try {
+            return userService.getUserEmail(username);
+        } catch (Exception e) {
+            throw new Exception("Unable to connect to the server");
+        }
+    }
 }

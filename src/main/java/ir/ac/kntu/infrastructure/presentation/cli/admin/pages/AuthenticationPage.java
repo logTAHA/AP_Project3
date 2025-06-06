@@ -5,8 +5,10 @@ import ir.ac.kntu.application.controller.UserController;
 import ir.ac.kntu.domain.model.Request;
 import ir.ac.kntu.infrastructure.presentation.cli.Print;
 
+import java.util.Comparator;
 import java.util.List;
 import java.util.Scanner;
+import java.util.stream.Collectors;
 
 public class AuthenticationPage {
     private Scanner scanner;
@@ -48,7 +50,11 @@ public class AuthenticationPage {
         } catch (Exception e) {
             Print.print("Error: " + e.getMessage(), Print.RED);
         }
-        requests = requests.stream().filter(request -> "REGISTER_SHOP".equals(request.getType())).toList();
+        requests = requests.stream().filter(request -> "REGISTER_SHOP".equals(request.getType())).collect(Collectors.toList());
+        Comparator<Request> comp = Comparator
+                .comparing((Request request) -> "pending".equals(request.getStatus()),Comparator.reverseOrder())
+                .thenComparing(Request::getCreateTime);
+        requests.sort(comp);
     }
 
     private void printRequests() {
@@ -117,8 +123,10 @@ public class AuthenticationPage {
     private void printUserInfo(int userId) {
         try {
             Print.print("User ID: " + userId, Print.WHITE);
+            Print.print("Username: " + userCon.getUserUsername(userId), Print.CYAN);
+            Print.print("Email: " + userCon.getUserEmail(userId), Print.CYAN);
             Print.print("Shop Name: " + userCon.getShopName(userId), Print.WHITE);
-            Print.print("National Code: " + userCon.getShopNationalCode(userId), Print.lightSKY);
+            Print.print("National Code: " + userCon.getShopNationalCode(userId), Print.WHITE);
         } catch (Exception e) {
             Print.print("Error: " + e.getMessage(), Print.RED);
         }
