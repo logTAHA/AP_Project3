@@ -96,7 +96,7 @@ public class OrderPage {
             System.out.print("\n");
         }
         Print.print("\n-------------------------------------------\n", Print.GRAY);
-        Print.print("select an order to see detail or complete and pay", Print.WHITE);
+        Print.print("select an order to see detail", Print.WHITE);
         Print.print("a. Request to settle with shop", Print.WHITE);
         Print.print("q. to go back\n", Print.RED);
         Print.printNoEnter("Select an option: ", Print.GRAY);

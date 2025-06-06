@@ -183,16 +183,16 @@ public class OrderRepositoryHelper {
             try (ResultSet resultSet = sql.executeQuery()) {
                 while (resultSet.next()) {
                     Order order = new Order();
-                    order.setId(resultSet.getInt("id"));
-                    order.setUserId(resultSet.getInt("user_id"));
-                    order.setTotalPrice(resultSet.getLong("total_price"));
-                    order.setSendPrice(resultSet.getLong("send_price"));
-                    order.setStatus(resultSet.getString("status"));
-                    order.setCreatedAt(resultSet.getTimestamp("created_at"));
-                    order.setUpdatedAt(resultSet.getTimestamp("updated_at"));
-                    order.setBuyerName(resultSet.getString("name"));
-                    order.setBuyerEmail(resultSet.getString("email"));
-                    int addressId = resultSet.getInt("address_id");
+                    order.setId(resultSet.getInt("orders.id"));
+                    order.setUserId(resultSet.getInt("orders.user_id"));
+                    order.setTotalPrice(resultSet.getLong("orders.total_price"));
+                    order.setSendPrice(resultSet.getLong("orders.send_price"));
+                    order.setStatus(resultSet.getString("orders.status"));
+                    order.setCreatedAt(resultSet.getTimestamp("orders.created_at"));
+                    order.setUpdatedAt(resultSet.getTimestamp("orders.updated_at"));
+                    order.setBuyerName(resultSet.getString("users.name"));
+                    order.setBuyerEmail(resultSet.getString("users.email"));
+                    int addressId = resultSet.getInt("orders.address_id");
                     order.setAddress(loadAddress(conn, addressId));
 
                     order.setProducts(loadOrderProducts(conn, order.getId()));
@@ -234,7 +234,7 @@ public class OrderRepositoryHelper {
         String query = "SELECT * FROM order_items " +
                 "INNER JOIN products ON order_items.product_id = products.id " +
                 "INNER JOIN categories ON products.category_id = categories.id " +
-                "INNER JOIN users ON users.userId = products.user_id " +
+                "INNER JOIN users ON users.userId = products.seller_id " +
                 "WHERE order_items.order_id = ?";
         Map<Product, Integer> products = new HashMap<>();
         try (PreparedStatement sql = conn.prepareStatement(query)) {
@@ -256,14 +256,11 @@ public class OrderRepositoryHelper {
         Product product = new Product();
         product.setId(resultSet.getInt("products.id"));
         product.setShopName(resultSet.getString("users.shop_name"));
+        product.setShopSerial(resultSet.getString("users.shop_serial"));
         product.setName(resultSet.getString("products.name"));
         product.setDescription(resultSet.getString("products.description"));
-        product.setPrice(resultSet.getLong("products.price"));
+        product.setPrice(resultSet.getLong("order_items.settle_amount"));
         product.setAvailable(resultSet.getBoolean("products.available"));
-        product.setStock(resultSet.getInt("products.stock"));
-        product.setWeightFactor(resultSet.getDouble("products.weight_factor"));
-        product.setTotalPurchased(resultSet.getInt("products.total_purchased"));
-        product.setCreateDate(resultSet.getTimestamp("products.created_at"));
         product.setUserRate(resultSet.getInt("order_items.user_rate"));
         product.setSettled(resultSet.getBoolean("order_items.is_settled"));
         product.setCategory(extractCategoryFromResultSet(resultSet));

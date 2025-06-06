@@ -4,8 +4,9 @@ import java.sql.Timestamp;
 
 public class Product {
     private int productId;
-    private String sellerUsername;
     private String shopName;
+    private String shopSerial;
+    private String sellerUsername;
     private String name;
     private String description;
     private long price;
@@ -29,20 +30,28 @@ public class Product {
         this.productId = productId;
     }
 
-    public String getSellerUsername() {
-        return sellerUsername;
-    }
-
-    public void setSellerUsername(String sellerUsername) {
-        this.sellerUsername = sellerUsername;
-    }
-
     public String getShopName() {
         return shopName;
     }
 
     public void setShopName(String shopName) {
         this.shopName = shopName;
+    }
+
+    public String getShopSerial() {
+        return shopSerial;
+    }
+
+    public void setShopSerial(String shopSerial) {
+        this.shopSerial = shopSerial;
+    }
+
+    public String getSellerUsername() {
+        return sellerUsername;
+    }
+
+    public void setSellerUsername(String sellerUsername) {
+        this.sellerUsername = sellerUsername;
     }
 
     public String getName() {

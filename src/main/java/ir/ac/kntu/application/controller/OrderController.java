@@ -133,10 +133,13 @@ public class OrderController {
     }
 
     public List<Order> getAllOrders() throws Exception {
+        if (!"admin".equals(currentUser.getRole())) {
+            throw new Exception("You are not allow to view all orders");
+        }
         try {
-            return orderService.getOrders(currentUser.getUserId());
+            return orderService.getAllOrders();
         } catch (Exception e) {
-            throw new Exception("Error while getting all orders");
+            throw new Exception(e);
         }
     }
 
