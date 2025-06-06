@@ -7,6 +7,8 @@ import java.util.List;
 public interface OrderRepository {
     void submitOrder(Order order) throws Exception;
 
+    List<Order> getAllOrders() throws Exception;
+
     List<Order> getOrders(int userId) throws Exception;
 
     void payOrder(int orderId, int senderWalletId) throws Exception;

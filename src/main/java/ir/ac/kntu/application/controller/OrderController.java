@@ -132,11 +132,19 @@ public class OrderController {
         return isInSameCity ? sendPrice / 3 : sendPrice;
     }
 
+    public List<Order> getAllOrders() throws Exception {
+        try {
+            return orderService.getOrders(currentUser.getUserId());
+        } catch (Exception e) {
+            throw new Exception("Error while getting all orders");
+        }
+    }
+
     public List<Order> getOrders() throws Exception {
         try {
             return orderService.getOrders(currentUser.getUserId());
         } catch (Exception e) {
-            throw new Exception(e);
+            throw new Exception("Error while getting orders");
         }
     }
 

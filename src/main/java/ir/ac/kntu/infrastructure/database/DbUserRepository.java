@@ -410,6 +410,11 @@ public class DbUserRepository implements UserRepository {
     }
 
     @Override
+    public String getUsernameById(int userId) throws Exception {
+        return helper.getUsernameById(userId);
+    }
+
+    @Override
     public String getEmail(String username) throws Exception {
         return helper.getEmail(username);
     }

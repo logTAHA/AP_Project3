@@ -138,7 +138,6 @@ public class UserService {
         userRep.addLogSuccessLogin(username);
     }
 
-
     public boolean isShopSerialExists(String shopSerial) throws Exception {
         return userRep.isShopSerialExists(shopSerial);
     }
@@ -283,5 +282,22 @@ public class UserService {
 
     public void newVerifyShopRequest(String optionalMessage, int userId) throws Exception {
         userRep.insertVerifyRequest(userId, optionalMessage);
+    }
+
+    // admin
+    public String getUsernameById(int userId) throws Exception {
+        return userRep.getUsernameById(userId);
+    }
+
+    public String getShopSerial(String username) throws Exception {
+        return userRep.getShopFields("shop_serial", username);
+    }
+
+    public String getShopNationalCode(String username) throws Exception {
+        return userRep.getShopFields("national_code", username);
+    }
+
+    public String getShopName(String username) throws Exception {
+        return userRep.getShopFields("shop_name", username);
     }
 }

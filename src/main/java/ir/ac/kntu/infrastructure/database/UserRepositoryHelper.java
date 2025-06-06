@@ -153,7 +153,23 @@ public class UserRepositoryHelper {
                 if (resultSet.next()) {
                     return resultSet.getString("username");
                 }
-                throw new Exception("User not found4");
+                throw new Exception("User not found");
+            }
+        }
+    }
+
+    public String getUsernameById(int userId) throws Exception {
+        String query = "SELECT username FROM users WHERE userId = ?";
+        try (Connection conn = DbConnect.getConnection();
+             PreparedStatement sql = conn.prepareStatement(query)) {
+
+            sql.setInt(1, userId);
+
+            try (ResultSet resultSet = sql.executeQuery()) {
+                if (resultSet.next()) {
+                    return resultSet.getString("username");
+                }
+                throw new Exception("User not found");
             }
         }
     }

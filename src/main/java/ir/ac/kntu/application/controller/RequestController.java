@@ -16,12 +16,24 @@ public class RequestController {
         return instance;
     }
 
-    private final RequestService reqCon = RequestService.getInstance();
+    private final RequestService reqSer = RequestService.getInstance();
     private final CurrentUser currUser = CurrentUser.getInstance();
+
+    public List<Request> getAllRequests() throws Exception {
+        if (!"admin".equals(currUser.getRole())) {
+            throw new Exception("Access denied: Only admin can view all requests");
+        }
+
+        try {
+            return reqSer.getAllRequests();
+        } catch (Exception e) {
+            throw new Exception("Error while getting all requests");
+        }
+    }
 
     public List<Request> getRequests() throws Exception {
         try {
-            return reqCon.getRequests(currUser.getUserId());
+            return reqSer.getRequests(currUser.getUserId());
         } catch (Exception e) {
             throw new Exception("Error while getting requests");
         }
@@ -32,9 +44,28 @@ public class RequestController {
             throw new Exception("Message cannot be empty");
         }
         try {
-            reqCon.addRequest(message, currUser.getUserId());
+            reqSer.addRequest(message, currUser.getUserId());
         } catch (Exception e) {
             throw new Exception("Error while adding request");
+        }
+    }
+
+    // admin
+    public void responseRequest(Request request, boolean isAccepted, String responseMessage) throws Exception {
+        if (!"admin".equals(currUser.getRole())) {
+            throw new Exception("Access denied: Only admin can respond to requests");
+        }
+        if (request == null) {
+            throw new Exception("Request cannot be null");
+        }
+        if (responseMessage == null || responseMessage.isEmpty()) {
+            throw new Exception("Response message cannot be empty");
+        }
+
+        try {
+            reqSer.responseRequest(request, isAccepted, responseMessage);
+        } catch (Exception e) {
+            throw new Exception("Error while responding to request: " + e.getMessage());
         }
     }
 }

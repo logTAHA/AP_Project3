@@ -47,6 +47,34 @@ public class DbRequestRepository implements RequestRepository {
         }
     }
 
+    @Override
+    public List<Request> getAllRequests() throws Exception {
+        String query = "SELECT * FROM user_requests ORDER BY created_at DESC";
+        try (
+                Connection connection = DbConnect.getConnection();
+                PreparedStatement preparedStatement = connection.prepareStatement(query)
+        ) {
+            try (ResultSet resultSet = preparedStatement.executeQuery()){
+                List<Request> requests = new java.util.ArrayList<>();
+                while (resultSet.next()) {
+                    Request request = new Request();
+                    request.setId(resultSet.getInt("id"));
+                    request.setUserId(resultSet.getInt("user_id"));
+                    request.setType(resultSet.getString("type"));
+                    request.setStatus(resultSet.getString("status"));
+                    request.setMessage(resultSet.getString("message"));
+                    request.setResponse(resultSet.getString("response"));
+                    request.setCreateTime(resultSet.getTimestamp("created_at"));
+                    request.setResponseTime(resultSet.getTimestamp("responded_at"));
+                    requests.add(request);
+                }
+                return requests;
+            }
+        } catch (Exception e) {
+            throw new Exception("Error while getting user requests: " + e.getMessage());
+        }
+    }
+
 
     @Override
     public void addRequest(String message, int userId, String type) throws Exception {
@@ -64,4 +92,31 @@ public class DbRequestRepository implements RequestRepository {
             throw new Exception("Error while adding request: " + e.getMessage());
         }
     }
+
+    @Override
+    public void responseRequest(Request request, boolean isAccepted, String responseMessage) throws Exception {
+        String query = "UPDATE user_requests SET status = ?, response = ?, responded_at = NOW() WHERE id = ?";
+        String query2 = "UPDATE users SET verified = ? WHERE userId = ?";
+        try (
+                Connection conn = DbConnect.getConnection();
+                PreparedStatement response = conn.prepareStatement(query);
+                PreparedStatement setVerify = conn.prepareStatement(query2);
+        ){
+            response.setString(1, isAccepted ? "accepted" : "rejected");
+            response.setString(2, responseMessage);
+            response.setInt(3, request.getId());
+            response.executeUpdate();
+
+            setVerify.setBoolean(1, isAccepted);
+            setVerify.setInt(2, request.getUserId());
+            setVerify.executeUpdate();
+        } catch (Exception e) {
+            throw new Exception(e.getMessage());
+        }
+    }
 }
+
+
+
+
+

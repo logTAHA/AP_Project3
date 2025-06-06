@@ -329,4 +329,43 @@ public class UserController {
             }
         }
     }
+
+    // admin
+    public String getShopNationalCode(int userId) throws Exception {
+        if (!"admin".equals(currUser.getRole())) {
+            throw new Exception("You are not admin");
+        }
+
+        String username;
+        try {
+            username = userService.getUsernameById(userId);
+        } catch (Exception e) {
+            throw new Exception("Error while getting username by userId");
+        }
+
+        try {
+            return userService.getShopNationalCode(username);
+        } catch (Exception e) {
+            throw new Exception("Unable to connect to the server");
+        }
+    }
+
+    public String getShopName(int userId) throws Exception {
+        if (!"admin".equals(currUser.getRole())) {
+            throw new Exception("You are not admin");
+        }
+
+        String username;
+        try {
+            username = userService.getUsernameById(userId);
+        } catch (Exception e) {
+            throw new Exception("Error while getting username by userId");
+        }
+
+        try {
+            return userService.getShopName(username);
+        } catch (Exception e) {
+            throw new Exception("Unable to connect to the server");
+        }
+    }
 }

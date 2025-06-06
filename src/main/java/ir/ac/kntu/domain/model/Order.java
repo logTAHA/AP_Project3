@@ -12,6 +12,7 @@ public class Order {
     private long sendPrice;
     private String status;
     private Address address;
+    private String buyerName;
     private String buyerEmail;
     private List<OrderHistory> histories;
     private Timestamp createdAt;
@@ -39,6 +40,14 @@ public class Order {
 
     public void setProducts(Map<Product, Integer> products) {
         this.products = products;
+    }
+
+    public String getBuyerName() {
+        return buyerName;
+    }
+
+    public void setBuyerName(String buyerName) {
+        this.buyerName = buyerName;
     }
 
     public List<OrderHistory> getHistories() {

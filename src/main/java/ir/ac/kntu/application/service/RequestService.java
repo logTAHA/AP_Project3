@@ -9,8 +9,7 @@ import java.util.List;
 public class RequestService {
     private final static RequestService instance = new RequestService();
 
-    private RequestService() {
-    }
+    private RequestService() {}
 
     public static RequestService getInstance() {
         return instance;
@@ -18,11 +17,19 @@ public class RequestService {
 
     private final RequestRepository reqRep = DbRequestRepository.getInstance();
 
+    public List<Request> getAllRequests() throws Exception {
+        return reqRep.getAllRequests();
+    }
+
     public List<Request> getRequests(int userId) throws Exception {
         return reqRep.getAllUserRequests(userId);
     }
 
     public void addRequest(String message, int userId) throws Exception {
         reqRep.addRequest(message, userId, "USER_GENERAL");
+    }
+
+    public void responseRequest(Request request, boolean isAccepted, String responseMessage) throws Exception {
+        reqRep.responseRequest(request, isAccepted, responseMessage);
     }
 }

@@ -2,6 +2,7 @@ package ir.ac.kntu.infrastructure.presentation.cli;
 
 import ir.ac.kntu.application.controller.UserController;
 import ir.ac.kntu.domain.model.dto.user.UserDtoUser;
+import ir.ac.kntu.infrastructure.presentation.cli.admin.AdminMainPage;
 import ir.ac.kntu.infrastructure.presentation.cli.seller.SellerMainPage;
 import ir.ac.kntu.infrastructure.presentation.cli.user.UserMainPage;
 
@@ -37,9 +38,6 @@ public class Cli {
                     }
                     continue;
                 case "q":
-                    try {
-                        Print.waitForKey();
-                    } catch (Exception ignored) {}
                     return false;
                 default:
                     Print.print("Just enter 1 or 2 or 3 or q!", Print.RED);
@@ -195,18 +193,25 @@ public class Cli {
 
     // main
     public void run() {
-        if (!loginPage()) {
-            return;
-        }
+        while (true) {
+            if (!loginPage()) {
+                return;
+            }
 
-        if ("user".equals(user.getRole())) {
-            UserMainPage userUi = new UserMainPage(scanner);
-            userUi.run(user);
-        }
+            if ("user".equals(user.getRole())) {
+                UserMainPage userUi = new UserMainPage(scanner);
+                userUi.run(user);
+            }
 
-        if ("seller".equals(user.getRole())) {
-            SellerMainPage sellerUi = new SellerMainPage(scanner);
-            sellerUi.run(user);
+            if ("seller".equals(user.getRole())) {
+                SellerMainPage sellerUi = new SellerMainPage(scanner);
+                sellerUi.run(user);
+            }
+
+            if ("admin".equals(user.getRole())) {
+                AdminMainPage adminUi = new AdminMainPage(scanner);
+                adminUi.run();
+            }
         }
     }
 }

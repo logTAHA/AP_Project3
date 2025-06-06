@@ -88,6 +88,11 @@ public class DbOrderRepository implements OrderRepository {
     }
 
     @Override
+    public List<Order> getAllOrders() throws Exception {
+        return helper.getAllOrders();
+    }
+
+    @Override
     public List<Order> getOrders(int userId) throws Exception {
         List<Order> orders = new ArrayList<>();
 
@@ -441,25 +446,7 @@ public class DbOrderRepository implements OrderRepository {
 
     @Override
     public void rateProduct(int orderId, int productId, int rate) throws Exception {
-        String query = "UPDATE order_items SET user_rate = ? WHERE order_id = ? AND product_id = ?";
-        String query2 = "UPDATE products SET " +
-                "average_rate = COALESCE(average_rate, 0) + ( ? - COALESCE(average_rate, 0) ) / ( COALESCE(rate_count, 0) + 1 ), " +
-                "rate_count = COALESCE(rate_count,0) + 1 " +
-                "WHERE id = ?";
-        try (
-                Connection conn = DbConnect.getConnection();
-                PreparedStatement sql = conn.prepareStatement(query);
-                PreparedStatement sql2 = conn.prepareStatement(query2)
-        ) {
-            sql.setInt(1, rate);
-            sql.setInt(2, orderId);
-            sql.setInt(3, productId);
-            sql.executeUpdate();
-
-            sql2.setInt(1, rate);
-            sql2.setInt(2, productId);
-            sql2.executeUpdate();
-        }
+        helper.rateProduct(orderId, productId, rate);
     }
 
     @Override

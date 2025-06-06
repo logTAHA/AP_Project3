@@ -22,6 +22,10 @@ public class OrderService {
         ordRep.submitOrder(order);
     }
 
+    public List<Order> getAllOrders() throws Exception {
+        return ordRep.getAllOrders();
+    }
+
     public List<Order> getOrders(int userId) throws Exception {
         return ordRep.getOrders(userId);
     }

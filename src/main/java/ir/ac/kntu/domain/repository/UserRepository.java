@@ -49,6 +49,8 @@ public interface UserRepository {
     // Getters
     String getUsernameByIdentifier(String identifier) throws Exception;
 
+    String getUsernameById(int userId) throws Exception;
+
     String getEmail(String username) throws Exception;
 
     String getNumber(String username) throws Exception;

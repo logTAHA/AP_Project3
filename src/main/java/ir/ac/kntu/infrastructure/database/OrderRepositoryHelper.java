@@ -1,12 +1,12 @@
 package ir.ac.kntu.infrastructure.database;
 
-import ir.ac.kntu.domain.model.Address;
-import ir.ac.kntu.domain.model.Order;
-import ir.ac.kntu.domain.model.Product;
+import ir.ac.kntu.domain.model.*;
+import org.json.JSONObject;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.util.*;
 
 public class OrderRepositoryHelper {
@@ -149,5 +149,135 @@ public class OrderRepositoryHelper {
 
     private Address loadAddress(Connection conn, int addressId) throws Exception {
         return DbAddressRepository.getInstance().getAddressById(conn,addressId);
+    }
+
+    public void rateProduct(int orderId, int productId, int rate) throws Exception {
+        String query = "UPDATE order_items SET user_rate = ? WHERE order_id = ? AND product_id = ?";
+        String query2 = "UPDATE products SET " +
+                "average_rate = COALESCE(average_rate, 0) + ( ? - COALESCE(average_rate, 0) ) / ( COALESCE(rate_count, 0) + 1 ), " +
+                "rate_count = COALESCE(rate_count,0) + 1 " +
+                "WHERE id = ?";
+        try (
+                Connection conn = DbConnect.getConnection();
+                PreparedStatement sql = conn.prepareStatement(query);
+                PreparedStatement sql2 = conn.prepareStatement(query2)
+        ) {
+            sql.setInt(1, rate);
+            sql.setInt(2, orderId);
+            sql.setInt(3, productId);
+            sql.executeUpdate();
+
+            sql2.setInt(1, rate);
+            sql2.setInt(2, productId);
+            sql2.executeUpdate();
+        }
+    }
+
+    public List<Order> getAllOrders() throws Exception {
+        List<Order> orders = new ArrayList<>();
+        String query = "SELECT orders.*, users.email, users.name FROM orders " +
+                "INNER JOIN users ON orders.user_id = users.userId";
+        try (Connection conn = DbConnect.getConnection();
+             PreparedStatement sql = conn.prepareStatement(query)
+        ) {
+            try (ResultSet resultSet = sql.executeQuery()) {
+                while (resultSet.next()) {
+                    Order order = new Order();
+                    order.setId(resultSet.getInt("id"));
+                    order.setUserId(resultSet.getInt("user_id"));
+                    order.setTotalPrice(resultSet.getLong("total_price"));
+                    order.setSendPrice(resultSet.getLong("send_price"));
+                    order.setStatus(resultSet.getString("status"));
+                    order.setCreatedAt(resultSet.getTimestamp("created_at"));
+                    order.setUpdatedAt(resultSet.getTimestamp("updated_at"));
+                    order.setBuyerName(resultSet.getString("name"));
+                    order.setBuyerEmail(resultSet.getString("email"));
+                    int addressId = resultSet.getInt("address_id");
+                    order.setAddress(loadAddress(conn, addressId));
+
+                    order.setProducts(loadOrderProducts(conn, order.getId()));
+                    order.setHistories(loadOrderHistory(conn, order.getId()));
+
+                    orders.add(order);
+                }
+            }
+        } catch (SQLException e) {
+            throw new Exception(e);
+        }
+        return orders;
+    }
+
+    private List<OrderHistory> loadOrderHistory(Connection conn, int orderId) throws Exception {
+        String query = "SELECT * FROM order_history WHERE order_id = ?";
+        List<OrderHistory> orderHistories = new ArrayList<>();
+        try (
+                PreparedStatement sql = conn.prepareStatement(query)
+        ) {
+            sql.setInt(1, orderId);
+            try (ResultSet resultSet = sql.executeQuery()) {
+                while (resultSet.next()) {
+                    OrderHistory ordH = new OrderHistory();
+                    ordH.setId(resultSet.getInt("id"));
+                    ordH.setStatus(resultSet.getString("status"));
+                    ordH.setChangedAt(resultSet.getTimestamp("changed_at"));
+                    ordH.setNote(resultSet.getString("note"));
+                    orderHistories.add(ordH);
+                }
+            }
+        } catch (Exception e) {
+            throw new Exception(e);
+        }
+        return orderHistories;
+    }
+
+    private Map<Product, Integer> loadOrderProducts(Connection conn, int orderId) throws Exception {
+        String query = "SELECT * FROM order_items " +
+                "INNER JOIN products ON order_items.product_id = products.id " +
+                "INNER JOIN categories ON products.category_id = categories.id " +
+                "INNER JOIN users ON users.userId = products.user_id " +
+                "WHERE order_items.order_id = ?";
+        Map<Product, Integer> products = new HashMap<>();
+        try (PreparedStatement sql = conn.prepareStatement(query)) {
+            sql.setInt(1, orderId);
+            try (ResultSet resultSet = sql.executeQuery()) {
+                while (resultSet.next()) {
+                    Product product = extractProductFromResultSet(resultSet);
+                    int count = resultSet.getInt("order_items.count");
+                    products.put(product, count);
+                }
+            }
+        } catch (Exception e) {
+            throw new Exception(e);
+        }
+        return products;
+    }
+
+    private Product extractProductFromResultSet(ResultSet resultSet) throws SQLException {
+        Product product = new Product();
+        product.setId(resultSet.getInt("products.id"));
+        product.setShopName(resultSet.getString("users.shop_name"));
+        product.setName(resultSet.getString("products.name"));
+        product.setDescription(resultSet.getString("products.description"));
+        product.setPrice(resultSet.getLong("products.price"));
+        product.setAvailable(resultSet.getBoolean("products.available"));
+        product.setStock(resultSet.getInt("products.stock"));
+        product.setWeightFactor(resultSet.getDouble("products.weight_factor"));
+        product.setTotalPurchased(resultSet.getInt("products.total_purchased"));
+        product.setCreateDate(resultSet.getTimestamp("products.created_at"));
+        product.setUserRate(resultSet.getInt("order_items.user_rate"));
+        product.setSettled(resultSet.getBoolean("order_items.is_settled"));
+        product.setCategory(extractCategoryFromResultSet(resultSet));
+        return product;
+    }
+
+    private Category extractCategoryFromResultSet(ResultSet resultSet) throws SQLException {
+        Category category = new Category();
+        category.setId(resultSet.getInt("categories.id"));
+        category.setName(resultSet.getString("categories.name"));
+        category.setParentId(resultSet.getInt("categories.parent_id"));
+        String detail = resultSet.getString("categories.detail");
+        JSONObject obj = new JSONObject(detail != null ? detail : "{}");
+        category.setDetail(obj);
+        return category;
     }
 }
