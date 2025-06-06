@@ -3,6 +3,7 @@ package ir.ac.kntu.infrastructure.presentation.cli.user.pages;
 import ir.ac.kntu.application.controller.WalletController;
 import ir.ac.kntu.domain.model.Transaction;
 import ir.ac.kntu.infrastructure.presentation.cli.Print;
+import ir.ac.kntu.infrastructure.presentation.cli.export.WalletHtmlExporter;
 
 import java.text.DecimalFormat;
 import java.time.LocalDate;
@@ -65,6 +66,12 @@ public class WalletPage {
                 resetFilters();
                 return true;
             }
+            case "s" -> {
+                WalletHtmlExporter walletReport = new WalletHtmlExporter();
+                walletReport.export(transactions);
+                waitForKey();
+                return true;
+            }
             default -> {
                 return false;
             }
@@ -122,10 +129,11 @@ public class WalletPage {
 
     private void printOptions() {
         Print.print("Enter transaction ID to view details", Print.WHITE);
-        Print.print("Press 'a' to Deposit", Print.WHITE);
-        Print.print("Press 'f' to Filter", Print.WHITE);
-        Print.print("Press 'r' to Reset", Print.WHITE);
-        Print.print("Press 'q' to go back\n", Print.RED);
+        Print.print("a. to Deposit", Print.WHITE);
+        Print.print("f. to Filter", Print.WHITE);
+        Print.print("r. to Reset", Print.WHITE);
+        Print.print("s. to see html report",Print.lightSKY);
+        Print.print("q. to go back\n", Print.RED);
         Print.printNoEnter("Enter an option: ", Print.GRAY);
     }
 
