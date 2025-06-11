@@ -15,6 +15,7 @@ public class UserMainPage {
     private WalletPage wallet;
     private RequestPage request;
     private SettingPage setting;
+    private DiscountPage discount;
 
     public UserMainPage(Scanner scanner) {
         this.scanner = scanner;
@@ -25,6 +26,7 @@ public class UserMainPage {
         wallet = new WalletPage(scanner);
         request = new RequestPage(scanner);
         setting = new SettingPage(scanner);
+        discount = new DiscountPage(scanner);
     }
 
     public void run(UserDtoUser user) {
@@ -39,13 +41,14 @@ public class UserMainPage {
                 return;
             }
             switch (input) {
-                case "a" -> shop.run(user);
-                case "b" -> cart.run(user);
-                case "c" -> setting.run();
-                case "d" -> address.run(user);
-                case "o" -> order.run();
-                case "w" -> wallet.run();
-                case "r" -> request.run();
+                case "1" -> shop.run(user);
+                case "2" -> cart.run(user);
+                case "3" -> order.run();
+                case "4" -> discount.run();
+                case "5" -> wallet.run();
+                case "6" -> setting.run();
+                case "7" -> address.run(user);
+                case "8" -> request.run();
                 default -> {
                     Print.print("Invalid Input", Print.RED);
                     try {
@@ -58,13 +61,14 @@ public class UserMainPage {
 
     private void printOptions() {
         Print.print("Select an option:\n", Print.WHITE);
-        Print.print("a. Shop", Print.BLUE);
-        Print.print("b. Shopping cart", Print.lightSKY);
-        Print.print("o. Orders", Print.lightSKY);
-        Print.print("w. Wallet", Print.lightSKY);
-        Print.print("c. Setting", Print.lightSKY);
-        Print.print("d. Addresses", Print.lightSKY);
-        Print.print("r. Request And Support", Print.lightSKY);
+        Print.print("1. Shop", Print.BLUE);
+        Print.print("2. Shopping cart", Print.lightSKY);
+        Print.print("3. Orders", Print.lightSKY);
+        Print.print("4. Discounts", Print.lightSKY);
+        Print.print("5. Wallet", Print.lightSKY);
+        Print.print("6. Setting", Print.lightSKY);
+        Print.print("7. Addresses", Print.lightSKY);
+        Print.print("8. Request And Support", Print.lightSKY);
         Print.print("q. quit", Print.RED);
         Print.printNoEnter("Select an option: ", Print.GRAY);
     }
