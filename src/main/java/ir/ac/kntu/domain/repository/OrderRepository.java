@@ -28,4 +28,8 @@ public interface OrderRepository {
     void settleOrderWithSeller(int sellerId, int sellerWallet) throws Exception;
 
     List<Order> getOrdersSeller(int sellerId) throws Exception;
+
+    void setOrderDiscount(int orderId, int discountId, double discountAmount) throws Exception;
+
+    Order getOrderById(int orderId) throws Exception;
 }

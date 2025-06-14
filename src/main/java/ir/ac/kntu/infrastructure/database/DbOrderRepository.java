@@ -61,6 +61,7 @@ public class DbOrderRepository implements OrderRepository {
         submitOrder.setLong(2, order.getTotalPrice());
         submitOrder.setLong(3, order.getSendPrice());
         submitOrder.setInt(4, order.getAddress().getId());
+
         submitOrder.executeUpdate();
         try (ResultSet resultSet = submitOrder.getGeneratedKeys()) {
             if (resultSet.next()) {
@@ -111,6 +112,8 @@ public class DbOrderRepository implements OrderRepository {
                     order.setStatus(resultSet.getString("status"));
                     order.setCreatedAt(resultSet.getTimestamp("created_at"));
                     order.setUpdatedAt(resultSet.getTimestamp("updated_at"));
+                    order.setDiscountAmount(resultSet.getDouble("discount_amount"));
+                    order.setDiscount(DbDiscountRepository.getInstance().getDiscountById(conn, resultSet.getInt("discount_id")));
 
                     int addressId = resultSet.getInt("address_id");
                     order.setAddress(loadAddress(conn, addressId));
@@ -121,7 +124,7 @@ public class DbOrderRepository implements OrderRepository {
                     orders.add(order);
                 }
             }
-        } catch (SQLException e) {
+        } catch (Exception e) {
             throw new Exception(e);
         }
         return orders;
@@ -226,28 +229,31 @@ public class DbOrderRepository implements OrderRepository {
 
         double userBalance = getUserBalance(conn, senderWalletId);
         double orderPrice = getOrderPrice(conn, orderId);
+        double discountAmount = getOrderDiscountAmount(conn, orderId);
+        double finalOrderPrice = orderPrice - discountAmount;
 
-        if (orderPrice > userBalance) {
+        if (finalOrderPrice > userBalance) {
             throw new Exception("Order price exceeds balance");
         }
 
-        int transactionId = addUserPayOrderTransaction(conn, orderPrice, senderWalletId, orderId);
+        int transactionId = addUserPayOrderTransaction(conn, finalOrderPrice, senderWalletId, orderId);
 
         try (
                 PreparedStatement updateWallet = conn.prepareStatement(userWalletQu);
                 PreparedStatement platformWallet = conn.prepareStatement(platformWalletQu)
         ) {
-            updateWallet.setDouble(1, orderPrice);
+            updateWallet.setDouble(1, finalOrderPrice);
             updateWallet.setInt(2, senderWalletId);
             updateWallet.executeUpdate();
 
-            platformWallet.setDouble(1, orderPrice);
+            platformWallet.setDouble(1, finalOrderPrice);
             platformWallet.setInt(2, PLATFORM_WALLET);
             platformWallet.executeUpdate();
         }
 
         updateAndAddLogOrderPayed(conn, orderId, transactionId);
         changeProductsCountAndTotalPurchased(conn, orderId);
+        changeDiscountUses(conn, orderId);
     }
 
     private double getUserBalance(Connection conn, int walletId) throws Exception {
@@ -266,7 +272,11 @@ public class DbOrderRepository implements OrderRepository {
     }
 
     private double getOrderPrice(Connection conn, int orderId) throws Exception {
-        String getOrdPriceQu = "SELECT total_price, send_price, id FROM orders WHERE id = ?";
+        return helper.getOrderPrice(conn, orderId);
+    }
+
+    private double getOrderDiscountAmount(Connection conn, int orderId) throws Exception {
+        String getOrdPriceQu = "SELECT discount_amount, id FROM orders WHERE id = ?";
         try (
                 PreparedStatement getOrderPrice = conn.prepareStatement(getOrdPriceQu)
         ) {
@@ -275,7 +285,7 @@ public class DbOrderRepository implements OrderRepository {
                 if (!rsGetOrderPrice.next()) {
                     throw new Exception("Order not found or order prices not available");
                 }
-                return (double) (rsGetOrderPrice.getLong("total_price") + rsGetOrderPrice.getLong("send_price"));
+                return rsGetOrderPrice.getDouble("discount_amount");
             }
         }
     }
@@ -341,6 +351,10 @@ public class DbOrderRepository implements OrderRepository {
                 sql.executeUpdate();
             }
         }
+    }
+
+    private void changeDiscountUses(Connection conn, int orderId) throws Exception {
+        helper.changeDiscountUses(conn, orderId);
     }
 
     @Override
@@ -457,5 +471,19 @@ public class DbOrderRepository implements OrderRepository {
     @Override
     public List<Order> getOrdersSeller(int sellerId) throws Exception {
         return helper.getSellerOrders(sellerId);
+    }
+
+    @Override
+    public void setOrderDiscount(int orderId, int discountId, double discountAmount) throws Exception {
+        helper.setOrderDiscount(orderId, discountId, discountAmount);
+    }
+
+    @Override
+    public Order getOrderById(int orderId) throws Exception {
+        return helper.getOrderById(orderId);
+    }
+
+    public Order getOrderById(Connection conn, int orderId) throws Exception {
+        return helper.getOrderById(conn, orderId);
     }
 }

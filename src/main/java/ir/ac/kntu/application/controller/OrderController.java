@@ -1,14 +1,15 @@
 package ir.ac.kntu.application.controller;
 
 import ir.ac.kntu.application.activeusers.CurrentUser;
-import ir.ac.kntu.application.service.AddressService;
-import ir.ac.kntu.application.service.OrderService;
-import ir.ac.kntu.application.service.ProductService;
-import ir.ac.kntu.application.service.WalletService;
+import ir.ac.kntu.application.service.*;
 import ir.ac.kntu.domain.model.Address;
+import ir.ac.kntu.domain.model.Discount;
 import ir.ac.kntu.domain.model.Order;
 import ir.ac.kntu.domain.model.Product;
+import ir.ac.kntu.util.Calendar;
 
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.List;
 import java.util.Map;
 
@@ -26,6 +27,7 @@ public class OrderController {
     private ProductService productService = ProductService.getInstance();
     private WalletService walletService = WalletService.getInstance();
     private AddressService addressService = AddressService.getInstance();
+    private DiscountService discountService = DiscountService.getInstance();
     private CurrentUser currentUser = CurrentUser.getInstance();
 
     public void submitOrder(int addressId) throws Exception {
@@ -43,7 +45,7 @@ public class OrderController {
         try {
             products = getProductsInCart();
         } catch (Exception e) {
-            throw new Exception("Unable to submit order");
+            throw new Exception("Unable to get products in cart");
         }
 
         if (!checkProductsForSubmitOrder(products)) {
@@ -62,7 +64,7 @@ public class OrderController {
         try {
             orderService.submitOrder(order);
         } catch (Exception e) {
-            throw new Exception("Unable to submit order");
+            throw new Exception(e);
         }
     }
 
@@ -147,7 +149,7 @@ public class OrderController {
         try {
             return orderService.getOrders(currentUser.getUserId());
         } catch (Exception e) {
-            throw new Exception("Error while getting orders");
+            throw new Exception("Unable to get your orders");
         }
     }
 
@@ -235,4 +237,72 @@ public class OrderController {
             throw new Exception("Error while getting orders for seller");
         }
     }
+
+    public void setOrderDiscount(int orderId, int discountId) throws Exception {
+        Discount discount;
+        try {
+            discount = discountService.getDiscountById(discountId);
+        } catch (Exception e) {
+            throw new Exception("Discount not found");
+        }
+        checkDiscountValidity(discount);
+
+        Order order;
+        try {
+            order = orderService.getOrderById(orderId);
+        } catch (Exception e) {
+            throw new Exception("Order not found");
+        }
+        checkDiscountOrderValidity(order);
+
+        double discountAmount;
+        if ("fixed".equals(discount.getDiscountType())) {
+            if (order.getTotalPrice() < discount.getMinOrderAmount()) {
+                throw new Exception("Order price is less than minimum order amount minimum: " + discount.getMinOrderAmount());
+            }
+            discountAmount = discount.getDiscountValue();
+        } else {
+            if (discount.getDiscountValue() < 0 || discount.getDiscountValue() > 100) {
+                throw new Exception("Discount value must be between 0 and 100");
+            }
+            discountAmount = order.getTotalPrice() * (discount.getDiscountValue() / 100.0);
+        }
+
+        try {
+            orderService.setOrderDiscount(orderId, discountId, discountAmount);
+        } catch (Exception e) {
+            throw new Exception("Unable to set order discount");
+        }
+    }
+
+    public boolean isDiscountActive(Discount discount) {
+        LocalDate now = LocalDate.ofInstant(Calendar.now(), ZoneId.systemDefault());
+        LocalDate expiryDate = discount.getExpiredAt().toLocalDateTime().toLocalDate();
+        if (now.isAfter(expiryDate)) {
+            return false;
+        }
+        return discount.getUsedCount() < discount.getMaxUses();
+    }
+
+    private void checkDiscountValidity(Discount discount) throws Exception {
+        if (discount.getUserId() != currentUser.getUserId()) {
+            throw new Exception("You are not allowed to use this discount");
+        }
+        if (!isDiscountActive(discount)) {
+            throw new Exception("Discount is not active");
+        }
+    }
+
+    private void checkDiscountOrderValidity(Order order) throws Exception {
+        if (order.getUserId() != currentUser.getUserId()) {
+            throw new Exception("You are not allowed to use this discount");
+        }
+        if (!"pending".equals(order.getStatus())) {
+            throw new Exception("Order is not pending");
+        }
+    }
 }
+
+
+
+

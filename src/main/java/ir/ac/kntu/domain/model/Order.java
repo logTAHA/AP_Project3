@@ -17,6 +17,8 @@ public class Order {
     private List<OrderHistory> histories;
     private Timestamp createdAt;
     private Timestamp updatedAt;
+    private Discount discount = null;
+    private double discountAmount = 0.0;
 
     public int getId() {
         return orderId;
@@ -112,5 +114,21 @@ public class Order {
 
     public void setBuyerEmail(String buyerEmail) {
         this.buyerEmail = buyerEmail;
+    }
+
+    public Discount getDiscount() {
+        return discount;
+    }
+
+    public void setDiscount(Discount discount) {
+        this.discount = discount;
+    }
+
+    public double getDiscountAmount() {
+        return discountAmount;
+    }
+
+    public void setDiscountAmount(double discountAmount) {
+        this.discountAmount = discountAmount;
     }
 }

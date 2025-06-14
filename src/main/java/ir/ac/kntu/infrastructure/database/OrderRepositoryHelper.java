@@ -194,6 +194,8 @@ public class OrderRepositoryHelper {
                     order.setBuyerEmail(resultSet.getString("users.email"));
                     int addressId = resultSet.getInt("orders.address_id");
                     order.setAddress(loadAddress(conn, addressId));
+                    order.setDiscountAmount(resultSet.getDouble("discount_amount"));
+                    order.setDiscount(DbDiscountRepository.getInstance().getDiscountById(conn, resultSet.getInt("discount_id")));
 
                     order.setProducts(loadOrderProducts(conn, order.getId()));
                     order.setHistories(loadOrderHistory(conn, order.getId()));
@@ -276,5 +278,107 @@ public class OrderRepositoryHelper {
         JSONObject obj = new JSONObject(detail != null ? detail : "{}");
         category.setDetail(obj);
         return category;
+    }
+
+    public void setOrderDiscount(int orderId, int discountId, double discountAmount) throws Exception {
+        String query = "UPDATE orders SET discount_id = ?, discount_amount = ? WHERE id = ?";
+        try (
+                Connection conn = DbConnect.getConnection();
+                PreparedStatement sql = conn.prepareStatement(query);
+        ) {
+            sql.setInt(1, discountId);
+            sql.setDouble(2, discountAmount);
+            sql.setInt(3, orderId);
+            sql.executeUpdate();
+        } catch (Exception e) {
+            throw new Exception(e);
+        }
+    }
+
+    public Order getOrderById(int orderId) throws Exception {
+        String query = "SELECT * FROM orders WHERE id = ?";
+        try (
+                Connection conn = DbConnect.getConnection();
+                PreparedStatement sql = conn.prepareStatement(query);
+        ) {
+            sql.setInt(1, orderId);
+            try (ResultSet resultSet = sql.executeQuery()) {
+                if (resultSet.next()) {
+                    Order order = new Order();
+                    order.setId(resultSet.getInt("id"));
+                    order.setUserId(resultSet.getInt("user_id"));
+                    order.setTotalPrice(resultSet.getLong("total_price"));
+                    order.setSendPrice(resultSet.getLong("send_price"));
+                    order.setDiscountAmount(resultSet.getDouble("discount_amount"));
+                    order.setStatus(resultSet.getString("status"));
+
+                    return order;
+                } else {
+                    throw new Exception("Order not found");
+                }
+            }
+        } catch (Exception e) {
+            throw new Exception(e);
+        }
+    }
+
+    public Order getOrderById(Connection conn, int orderId) throws Exception {
+        String query = "SELECT * FROM orders WHERE id = ?";
+        try (
+                PreparedStatement sql = conn.prepareStatement(query);
+        ) {
+            sql.setInt(1, orderId);
+            try (ResultSet resultSet = sql.executeQuery()) {
+                if (resultSet.next()) {
+                    Order order = new Order();
+                    order.setId(resultSet.getInt("id"));
+                    order.setUserId(resultSet.getInt("user_id"));
+                    order.setTotalPrice(resultSet.getLong("total_price"));
+                    order.setSendPrice(resultSet.getLong("send_price"));
+                    order.setDiscountAmount(resultSet.getDouble("discount_amount"));
+
+                    Discount discount = new Discount();
+                    discount.setId(resultSet.getInt("discount_id"));
+                    order.setDiscount(discount);
+
+                    order.setStatus(resultSet.getString("status"));
+
+                    return order;
+                } else {
+                    throw new Exception("Order not found");
+                }
+            }
+        } catch (Exception e) {
+            throw new Exception(e);
+        }
+    }
+
+    public void changeDiscountUses(Connection conn, int orderId) throws Exception {
+        int discountId = getOrderById(conn, orderId).getDiscount().getId();
+
+        String query = "UPDATE discount SET used_count = used_count + 1 WHERE id = ?";
+        try (
+                PreparedStatement updateDiscount = conn.prepareStatement(query)
+        ) {
+            updateDiscount.setInt(1, discountId);
+            updateDiscount.executeUpdate();
+        } catch (Exception e) {
+            throw new Exception(e);
+        }
+    }
+
+    public double getOrderPrice(Connection conn, int orderId) throws Exception {
+        String getOrdPriceQu = "SELECT total_price, send_price, id FROM orders WHERE id = ?";
+        try (
+                PreparedStatement getOrderPrice = conn.prepareStatement(getOrdPriceQu)
+        ) {
+            getOrderPrice.setInt(1, orderId);
+            try (ResultSet rsGetOrderPrice = getOrderPrice.executeQuery()) {
+                if (!rsGetOrderPrice.next()) {
+                    throw new Exception("Order not found or order prices not available");
+                }
+                return (double) (rsGetOrderPrice.getLong("total_price") + rsGetOrderPrice.getLong("send_price"));
+            }
+        }
     }
 }

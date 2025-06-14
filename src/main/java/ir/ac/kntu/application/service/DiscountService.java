@@ -18,4 +18,8 @@ public class DiscountService {
     public List<Discount> getDiscounts(int userId) throws Exception {
         return discRep.getUserDiscounts(userId);
     }
+
+    public Discount getDiscountById(int discountId) throws Exception {
+        return discRep.getDiscountById(discountId);
+    }
 }

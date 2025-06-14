@@ -16,10 +16,12 @@ import java.util.Scanner;
 public class OrderPage {
     private List<Order> orders;
     private OrderController orderCon = OrderController.getInstance();
+    private DiscountPage discountPage;
     private Scanner scanner;
 
     public OrderPage(Scanner scanner) {
         this.scanner = scanner;
+        discountPage = new DiscountPage(scanner);
     }
 
     public void run() {
@@ -45,25 +47,25 @@ public class OrderPage {
             Integer choice = parsInt(input);
 
             if (choice == null) {
+                waitForKey();
                 continue;
             }
 
             if (!isOrderExistById(choice)) {
                 Print.print("Id not exist", Print.RED);
+                waitForKey();
                 continue;
             }
             showOrderDetail(choice);
         }
-        try {
-            Print.waitForKey();
-        } catch (Exception ignored) {}
+        waitForKey();
     }
 
     private boolean updateOrders() {
         try {
             orders = orderCon.getOrders();
         } catch (Exception e) {
-            Print.print("Error: " + e, Print.RED);
+            Print.print("Error: " + e.getMessage(), Print.RED);
             return false;
         }
         if (orders == null) {
@@ -82,7 +84,7 @@ public class OrderPage {
         for (Order order : orders) {
             Print.print("-----order id: " + order.getId() + "----------------", Print.GRAY);
             DecimalFormat formatter = new DecimalFormat("#,###");
-            String formatted = formatter.format(order.getTotalPrice() + order.getSendPrice());
+            String formatted = formatter.format(order.getTotalPrice() + order.getSendPrice() - order.getDiscountAmount());
             Print.print("price: " + formatted, Print.WHITE);
             Print.print("time: " + order.getCreatedAt(), Print.lightSKY);
             String status = order.getStatus();
@@ -111,37 +113,24 @@ public class OrderPage {
         Order order = findOrderById(orderId);
         if (order == null) {
             Print.print("Order not found", Print.RED);
-            try {
-                Print.waitForKey();
-            } catch (Exception ignored) {}
+            waitForKey();
             return;
         }
 
-        while (true) {
-            try {
-                Print.clear();
-            } catch (Exception ignored) {}
-            printOrderEverything(order);
+        try {
+            Print.clear();
+        } catch (Exception ignored) {}
+        printOrderEverything(order);
 
-            String input = scanner.nextLine().trim().toLowerCase();
+        String input = scanner.nextLine().trim().toLowerCase();
 
-            if ("q".equals(input)) {
-                return;
-            }
-
-            if (!optionOperator(input, order)) {
-                Print.print("Invalid option", Print.RED);
-                try {
-                    Print.waitForKey();
-                } catch (Exception ignored) {}
-                continue;
-            }
-
-            try {
-                Print.waitForKey();
-            } catch (Exception ignored) {}
+        if ("q".equals(input)) {
             return;
         }
+
+        optionOperator(input, order);
+
+        waitForKey();
     }
 
     private Order findOrderById(int orderId) {
@@ -169,11 +158,18 @@ public class OrderPage {
         DecimalFormat formatter = new DecimalFormat("#,###");
         String formatTotalPrice = formatter.format(order.getTotalPrice());
         String formatSendPrice = formatter.format(order.getSendPrice());
-        String formatFinalPrice = formatter.format(order.getTotalPrice() + order.getSendPrice());
+        String formatFinalPrice = formatter.format(order.getTotalPrice() + order.getSendPrice() - order.getDiscountAmount());
 
         Print.print("---------------------------------------------------------------", Print.GRAY);
-        Print.print("\tTotal Price: " + formatTotalPrice, Print.CYAN);
-        Print.print("\tSend Price: " + formatSendPrice, Print.CYAN);
+        Print.print("\tTotal Price: " + formatTotalPrice, Print.lightSKY);
+        Print.print("\tSend Price: " + formatSendPrice, Print.lightSKY);
+
+        Print.printNoEnter("\tDiscount: " + formatter.format(order.getDiscountAmount()), Print.lightSKY);
+        if ("percentage".equals(order.getDiscount().getDiscountType())) {
+            Print.printNoEnter(" (" + order.getDiscount().getDiscountValue() + "%)", Print.GRAY);
+        }
+        System.out.println();
+
         Print.print("Final Price: " + formatFinalPrice + "\n\n", Print.GREEN);
     }
 
@@ -277,7 +273,10 @@ public class OrderPage {
     private void printOption(String status) {
         System.out.print("\n");
         switch (status) {
-            case "pending" -> Print.print("1. Pay", Print.GREEN);
+            case "pending" -> {
+                Print.print("1. Pay", Print.GREEN);
+                Print.print("2. Select discount", Print.GREEN);
+            }
             case "paid" -> Print.print("1. Delivered", Print.GREEN);
             case "delivered" -> Print.print("1. Rate Products", Print.GREEN);
             default -> Print.print("No options available for this order status", Print.YELLOW);
@@ -286,25 +285,37 @@ public class OrderPage {
         Print.printNoEnter("Select an option: ", Print.GRAY);
     }
 
-    private boolean optionOperator(String input, Order order) {
-        String orderStatus = order.getStatus();
+    private void optionOperator(String input, Order order) {
         int orderId = order.getId();
 
         if ("1".equals(input)) {
-            if ("pending".equals(orderStatus)) {
+            if ("pending".equals(order.getStatus())) {
                 payOrder(orderId);
-                return true;
+                return;
             }
-            if ("paid".equals(orderStatus)) {
+            if ("paid".equals(order.getStatus())) {
                 orderDelivered(orderId);
-                return true;
+                return;
             }
-            if ("delivered".equals(orderStatus)) {
+            if ("delivered".equals(order.getStatus())) {
                 rateProducts(order.getProducts(), orderId);
-                return true;
+                return;
             }
+        } else if ("2".equals(input) && "pending".equals(order.getStatus())) {
+            int discountId = discountPage.selectDiscount();
+            if (discountId < 0) {
+                Print.print("No discount selected", Print.YELLOW);
+                return;
+            }
+            try {
+                orderCon.setOrderDiscount(orderId, discountId);
+                Print.print("Discount applied successfully", Print.GREEN);
+            } catch (Exception e) {
+                Print.print("Error: " + e.getMessage(), Print.RED);
+            }
+            return;
         }
-        return false;
+        Print.print("Invalid option", Print.RED);
     }
 
     private void payOrder(int orderId) {
@@ -371,5 +382,11 @@ public class OrderPage {
             Print.print("Invalid input, just enter a number", Print.RED);
             return null;
         }
+    }
+
+    private void waitForKey() {
+        try {
+            Print.waitForKey();
+        } catch (Exception ignored) {}
     }
 }

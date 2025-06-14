@@ -98,7 +98,7 @@ public class OrderPage {
         for (Order order : orders) {
             Print.print("-----order id: " + order.getId() + "----------------", Print.GRAY);
             DecimalFormat formatter = new DecimalFormat("#,###");
-            String formatted = formatter.format(order.getTotalPrice() + order.getSendPrice());
+            String formatted = formatter.format(order.getTotalPrice() + order.getSendPrice() - order.getDiscountAmount());
             Print.print("buyer: " + order.getBuyerEmail(), Print.WHITE);
             Print.print("price: " + formatted, Print.WHITE);
             Print.print("time: " + order.getCreatedAt(), Print.lightSKY);
@@ -244,11 +244,18 @@ public class OrderPage {
         DecimalFormat formatter = new DecimalFormat("#,###");
         String formatTotalPrice = formatter.format(order.getTotalPrice());
         String formatSendPrice = formatter.format(order.getSendPrice());
-        String formatFinalPrice = formatter.format(order.getTotalPrice() + order.getSendPrice());
+        String formatFinalPrice = formatter.format(order.getTotalPrice() + order.getSendPrice() - order.getDiscountAmount());
 
         Print.print("---------------------------------------------------------------", Print.GRAY);
         Print.print("\tTotal Price: " + formatTotalPrice, Print.CYAN);
         Print.print("\tSend Price: " + formatSendPrice, Print.CYAN);
+
+        Print.printNoEnter("\tDiscount: " + formatter.format(order.getDiscountAmount()), Print.CYAN);
+        if ("percentage".equals(order.getDiscount().getDiscountType())) {
+            Print.printNoEnter(" (" + order.getDiscount().getDiscountValue() + "%)", Print.GRAY);
+        }
+        System.out.println();
+
         Print.print("Final Price: " + formatFinalPrice + "\n\n", Print.GREEN);
     }
 
@@ -305,7 +312,7 @@ public class OrderPage {
             printRateAndSettle(product,color);
 
             System.out.print("\n                ");
-            Print.printNoEnter("product id: " + product.getId() + " | " + "Shop: " + product.getShopName() + " serial: " + product.getShopSerial(),Print.GRAY);
+            Print.printNoEnter("product id: " + product.getId() + " | " + "Shop: " + product.getShopName() + " | serial: " + product.getShopSerial(),Print.GRAY);
             System.out.print("\n");
             temp++;
         }

@@ -6,4 +6,6 @@ import java.util.List;
 
 public interface DiscountRepository {
     List<Discount> getUserDiscounts(int userId) throws Exception;
+
+    Discount getDiscountById(int discountId) throws Exception;
 }

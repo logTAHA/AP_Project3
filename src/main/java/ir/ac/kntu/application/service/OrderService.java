@@ -65,4 +65,12 @@ public class OrderService {
     public List<Order> getOrdersSeller(int sellerId) throws Exception {
         return ordRep.getOrdersSeller(sellerId);
     }
+
+    public void setOrderDiscount(int orderId, int discountId, double discountAmount) throws Exception {
+        ordRep.setOrderDiscount(orderId, discountId, discountAmount);
+    }
+
+    public Order getOrderById(int orderId) throws Exception {
+        return ordRep.getOrderById(orderId);
+    }
 }

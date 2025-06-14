@@ -74,7 +74,7 @@ public class WalletController {
         try {
             walletSer.deposit(walletId, amount, cartNumber);
         } catch (Exception e) {
-            throw new Exception(("Error while withdrawing"));
+            throw new Exception(("Error while depositing: " + e.getMessage()));
         }
     }
 

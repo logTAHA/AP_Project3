@@ -40,6 +40,45 @@ public class DbDiscountRepository implements DiscountRepository {
         }
     }
 
+    @Override
+    public Discount getDiscountById(int discountId) throws Exception {
+        String query = "SELECT * FROM discount WHERE id = ?";
+        try (
+                Connection conn = DbConnect.getConnection();
+                PreparedStatement stmt = conn.prepareStatement(query);
+        ){
+            stmt.setInt(1, discountId);
+            try (ResultSet result = stmt.executeQuery()) {
+                if (result.next()) {
+                    return getDiscountFromResultSet(result);
+                } else {
+                    throw new Exception("Discount not found");
+                }
+            }
+        } catch (Exception e) {
+            throw new Exception(e.getMessage());
+        }
+    }
+
+    public Discount getDiscountById(Connection conn, int discountId) throws Exception {
+        String query = "SELECT * FROM discount WHERE id = ?";
+        try (
+                PreparedStatement stmt = conn.prepareStatement(query);
+        ){
+            stmt.setInt(1, discountId);
+            try (ResultSet result = stmt.executeQuery()) {
+                if (result.next()) {
+                    return getDiscountFromResultSet(result);
+                } else if (discountId > 0) {
+                    throw new Exception("Discount not found");
+                }
+                return new Discount();
+            }
+        } catch (Exception e) {
+            throw new Exception(e.getMessage());
+        }
+    }
+
     private Discount getDiscountFromResultSet(ResultSet result) throws Exception {
         Discount discount = new Discount();
         discount.setId(result.getInt("id"));
@@ -55,7 +94,7 @@ public class DbDiscountRepository implements DiscountRepository {
         discount.setExpiredAt(result.getTimestamp("expired_at"));
 
         LocalDateTime now = LocalDateTime.ofInstant(Calendar.now(), ZoneId.systemDefault());
-        discount.setActive(discount.getUsedCount() >= discount.getMaxUses() || discount.getExpiredAt().toLocalDateTime().isAfter(now));
+        discount.setActive(discount.getUsedCount() < discount.getMaxUses() && now.isBefore(discount.getExpiredAt().toLocalDateTime()));
 
         return discount;
     }
