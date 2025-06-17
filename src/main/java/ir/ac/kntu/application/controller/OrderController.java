@@ -8,6 +8,7 @@ import ir.ac.kntu.domain.model.Order;
 import ir.ac.kntu.domain.model.Product;
 import ir.ac.kntu.util.Calendar;
 
+import java.text.DecimalFormat;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.List;
@@ -258,7 +259,8 @@ public class OrderController {
         double discountAmount;
         if ("fixed".equals(discount.getDiscountType())) {
             if (order.getTotalPrice() < discount.getMinOrderAmount()) {
-                throw new Exception("Order price is less than minimum order amount minimum: " + discount.getMinOrderAmount());
+                DecimalFormat decimalFormat = new DecimalFormat("#,###");
+                throw new Exception("Order price is less than minimum, minimum amount: " + decimalFormat.format(discount.getMinOrderAmount()));
             }
             discountAmount = discount.getDiscountValue();
         } else {

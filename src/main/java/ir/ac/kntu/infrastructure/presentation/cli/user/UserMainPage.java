@@ -2,6 +2,7 @@ package ir.ac.kntu.infrastructure.presentation.cli.user;
 
 import ir.ac.kntu.domain.model.dto.user.UserDtoUser;
 import ir.ac.kntu.infrastructure.presentation.cli.Print;
+import ir.ac.kntu.infrastructure.presentation.cli.shared.NotificationPage;
 import ir.ac.kntu.infrastructure.presentation.cli.user.pages.*;
 
 import java.util.Scanner;
@@ -16,6 +17,7 @@ public class UserMainPage {
     private RequestPage request;
     private SettingPage setting;
     private DiscountPage discount;
+    private NotificationPage notificationPage;
 
     public UserMainPage(Scanner scanner) {
         this.scanner = scanner;
@@ -27,6 +29,7 @@ public class UserMainPage {
         request = new RequestPage(scanner);
         setting = new SettingPage(scanner);
         discount = new DiscountPage(scanner);
+        notificationPage = new NotificationPage(scanner);
     }
 
     public void run(UserDtoUser user) {
@@ -41,14 +44,15 @@ public class UserMainPage {
                 return;
             }
             switch (input) {
-                case "1" -> shop.run(user);
+                case "1" -> shop.run();
                 case "2" -> cart.run(user);
                 case "3" -> order.run();
                 case "4" -> discount.run();
                 case "5" -> wallet.run();
                 case "6" -> setting.run();
                 case "7" -> address.run(user);
-                case "8" -> request.run();
+                case "8" -> notificationPage.run();
+                case "9" -> request.run();
                 default -> {
                     Print.print("Invalid Input", Print.RED);
                     try {
@@ -68,7 +72,8 @@ public class UserMainPage {
         Print.print("5. Wallet", Print.lightSKY);
         Print.print("6. Setting", Print.lightSKY);
         Print.print("7. Addresses", Print.lightSKY);
-        Print.print("8. Request And Support", Print.lightSKY);
+        Print.print("8. Notifications", Print.lightSKY);
+        Print.print("9. Request And Support", Print.lightSKY);
         Print.print("q. quit", Print.RED);
         Print.printNoEnter("Select an option: ", Print.GRAY);
     }

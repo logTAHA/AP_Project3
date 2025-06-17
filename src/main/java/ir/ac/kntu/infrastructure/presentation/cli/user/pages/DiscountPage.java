@@ -42,7 +42,7 @@ public class DiscountPage {
                 waitForKey();
                 continue;
             }
-            discountDetail(discountId);
+            discountDetail(discountId, false);
         }
     }
 
@@ -88,8 +88,13 @@ public class DiscountPage {
         }
     }
 
-    public void discountDetail(int discountId) {
+    public void discountDetail(int discountId, boolean foreignAccess) {
         clear();
+
+        if (foreignAccess) {
+            updateDiscounts();
+        }
+
         Discount discount = discounts.stream().filter(d -> d.getId() == discountId).findFirst().orElse(null);
         if (discount == null) {
             Print.print("Discount not found.", Print.RED);
@@ -105,11 +110,9 @@ public class DiscountPage {
         if ("percentage".equals(discount.getDiscountType())) {
             Print.print("Discount: " + discount.getDiscountValue() + "%", Print.BLUE);
         } else {
-            Print.print("Discount: " + decimalFormat.format(discount.getDiscountValue()) + " Toman", Print.BLUE);
-            Print.print("min order amount:  " + decimalFormat.format(discount.getMinOrderAmount()), Print.GRAY);
+            Print.print("Discount: " + decimalFormat.format(discount.getDiscountValue()) + " Toman" + "\nMin order amount:  " + decimalFormat.format(discount.getMinOrderAmount()), Print.BLUE);
         }
-        Print.print("Max use: " + discount.getMaxUses(), Print.WHITE);
-        Print.print("You used: " + discount.getUsedCount() + "\n", Print.YELLOW);
+        Print.print("Max use: " + discount.getMaxUses() + "\nYou used: " + discount.getUsedCount() + "\n", Print.lightPURPLE);
 
         Print.print("Created at: " + discount.getCreatedAt().toLocalDateTime().toLocalDate(), Print.WHITE);
         LocalDate expiredAt = discount.getExpiredAt().toLocalDateTime().toLocalDate();

@@ -4,7 +4,6 @@ import ir.ac.kntu.application.controller.CategoryController;
 import ir.ac.kntu.application.controller.ProductController;
 import ir.ac.kntu.domain.model.Category;
 import ir.ac.kntu.domain.model.dto.user.ProductDtoUser;
-import ir.ac.kntu.domain.model.dto.user.UserDtoUser;
 import ir.ac.kntu.infrastructure.presentation.cli.Print;
 import ir.ac.kntu.infrastructure.presentation.cli.filter.ProductFilter;
 import ir.ac.kntu.util.Filter;
@@ -13,7 +12,6 @@ import ir.ac.kntu.util.Sort;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
-import java.io.IOException;
 import java.util.*;
 
 public class ShopPage {
@@ -35,7 +33,7 @@ public class ShopPage {
         this.scanner = scanner;
     }
 
-    public void run(UserDtoUser user) {
+    public void run() {
         ProductPage productPage = new ProductPage(scanner);
         updateCategories();
         reset();
@@ -62,7 +60,7 @@ public class ShopPage {
                 select = Integer.parseInt(input);
             } catch (NumberFormatException e) {/**/}
             if (select >= 1 && select <= productInCurrPage) {
-                productPage.run(user, allProducts.get(currentPage * productPerPage + select - 1));
+                productPage.run(allProducts.get(currentPage * productPerPage + select - 1));
                 continue;
             }
             if ("q".equals(input)) {
@@ -77,9 +75,7 @@ public class ShopPage {
             allProducts = productCon.getAllProductsUser();
         } catch (Exception e) {
             Print.print("Error: " + e.getMessage(), Print.RED);
-            try {
-                Print.waitForKey();
-            } catch (IOException | InterruptedException ex) {/**/}
+            waitForKey();
         }
     }
 
@@ -88,9 +84,7 @@ public class ShopPage {
             categories = categoryCon.getAllCategories();
         } catch (Exception e) {
             Print.print("Error: " + e.getMessage(), Print.RED);
-            try {
-                Print.waitForKey();
-            } catch (Exception ignored) {}
+            waitForKey();
         }
     }
 
@@ -170,18 +164,14 @@ public class ShopPage {
         if ("<".equals(input)) {
             if (status == 1 || status == 0) {
                 Print.print("Invalid input", Print.YELLOW);
-                try {
-                    Print.waitForKey();
-                } catch (IOException | InterruptedException e) {/**/}
+                waitForKey();
                 return;
             }
             currentPage--;
         } else if (">".equals(input)) {
             if (status == 2 || status == 0) {
                 Print.print("Invalid input", Print.YELLOW);
-                try {
-                    Print.waitForKey();
-                } catch (IOException | InterruptedException e) {/**/}
+                waitForKey();
                 return;
             }
             currentPage++;
@@ -210,9 +200,7 @@ public class ShopPage {
                 return;
             default:
                 Print.print("Invalid input", Print.RED);
-                try {
-                    Print.waitForKey();
-                } catch (Exception ignored) {}
+                waitForKey();
         }
     }
 
@@ -486,5 +474,23 @@ public class ShopPage {
             Filter.filterProducts(allProducts, productFilter);
         }
         Sort.sortProducts(allProducts, sortBy);
+    }
+
+    public void seeProductById(int productId) {
+        updateProducts();
+        ProductDtoUser product = allProducts.stream().filter(p -> p.getId() == productId).findFirst().orElse(null);
+        if (product == null) {
+            Print.print("Product with ID " + productId + " not found", Print.RED);
+            waitForKey();
+            return;
+        }
+        ProductPage productPage = new ProductPage(scanner);
+        productPage.run(product);
+    }
+
+    private void waitForKey() {
+        try {
+            Print.waitForKey();
+        } catch (Exception ignored) {}
     }
 }

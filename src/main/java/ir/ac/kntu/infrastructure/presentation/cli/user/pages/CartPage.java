@@ -52,7 +52,7 @@ public class CartPage {
             } catch (NumberFormatException e) {/**/}
 
             if (select >= 1 && select <= prodInCurrPage) {
-                productPage.run(user, products.get(currentPage * productPerPage + select - 1));
+                productPage.run(products.get(currentPage * productPerPage + select - 1));
                 continue;
             }
             if ("q".equals(input)) {

@@ -2,7 +2,6 @@ package ir.ac.kntu.infrastructure.presentation.cli.user.pages;
 
 import ir.ac.kntu.application.controller.ProductController;
 import ir.ac.kntu.domain.model.dto.user.ProductDtoUser;
-import ir.ac.kntu.domain.model.dto.user.UserDtoUser;
 import ir.ac.kntu.infrastructure.presentation.cli.Print;
 import org.json.JSONObject;
 
@@ -16,8 +15,8 @@ public class ProductPage {
         this.scanner = scanner;
     }
 
-    public void run(UserDtoUser user, ProductDtoUser product) {
-        clearAndPrintHeader();
+    public void run(ProductDtoUser product) {
+        clear();
 
         System.out.println("\n");
         displayProductTitleAndDescription(product);
@@ -49,7 +48,7 @@ public class ProductPage {
         waitForKeyPress();
     }
 
-    private void clearAndPrintHeader() {
+    private void clear() {
         try {
             Print.clear();
         } catch (Exception ignored) {}
