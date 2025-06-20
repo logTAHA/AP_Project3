@@ -18,13 +18,9 @@ public class RequestPage {
 
     public void run() {
         while (true) {
-            try {
-                Print.clear();
-            } catch (Exception ignored) {}
+            clear();
             if (!updateRequests()) {
-                try {
-                    Print.waitForKey();
-                } catch (Exception ignored) {}
+                waitForKey();
                 return;
             }
             printRequests();
@@ -36,9 +32,7 @@ public class RequestPage {
                 }
                 case "a" -> {
                     addRequest();
-                    try {
-                        Print.waitForKey();
-                    } catch (Exception ignored) {}
+                    waitForKey();
                     continue;
                 }
                 default -> {}
@@ -63,22 +57,16 @@ public class RequestPage {
             requestId = Integer.parseInt(input);
         } catch (Exception e) {
             Print.print("Invalid input", Print.RED);
-            try {
-                Print.waitForKey();
-            } catch (Exception ignored) {}
+            waitForKey();
             return;
         }
         if (!isRequestIdExists(requestId)) {
             Print.print("Request ID does not exist", Print.RED);
-            try {
-                Print.waitForKey();
-            } catch (Exception ignored) {}
+            waitForKey();
             return;
         }
-        requestDetail(requestId);
-        try {
-            Print.waitForKey();
-        } catch (Exception ignored) {}
+        requestDetail(requestId, false);
+        waitForKey();
     }
 
     private void printRequests() {
@@ -105,10 +93,11 @@ public class RequestPage {
         return requests.stream().anyMatch(r -> r.getId() == requestId);
     }
 
-    private void requestDetail(int requestId) {
-        try {
-            Print.clear();
-        } catch (Exception ignored) {}
+    public void requestDetail(int requestId, boolean foreignAccess) {
+        clear();
+        if (foreignAccess) {
+            updateRequests();
+        }
         Request request = requests.stream().filter(r -> r.getId() == requestId).findFirst().orElse(null);
         if (request == null) {
             Print.print("Request not found", Print.RED);
@@ -131,12 +120,14 @@ public class RequestPage {
         if (request.getResponseTime() != null) {
             Print.print("Response Time: " + request.getResponseTime(), Print.GRAY);
         }
+
+        if (foreignAccess) {
+            waitForKey();
+        }
     }
 
     private void addRequest() {
-        try {
-            Print.clear();
-        } catch (Exception ignored) {}
+        clear();
         Print.printNoEnter("Enter your request message: ", Print.WHITE);
         String message = scanner.nextLine().trim();
 
@@ -146,5 +137,17 @@ public class RequestPage {
         } catch (Exception e) {
             Print.print("Error adding request: " + e.getMessage(), Print.RED);
         }
+    }
+
+    private void clear() {
+        try {
+            Print.clear();
+        } catch (Exception ignored) {}
+    }
+
+    private void waitForKey() {
+        try {
+            Print.waitForKey();
+        } catch (Exception ignored) {}
     }
 }

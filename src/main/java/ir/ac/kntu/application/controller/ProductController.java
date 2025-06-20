@@ -247,7 +247,35 @@ public class ProductController {
             throw new Exception("Product stock must be positive or zero");
         }
         product.setSellerUsername(currUser.getUsername());
-        productSer.addProduct(product, currUser.getUserId());
+        try {
+            productSer.addProduct(product, currUser.getUserId());
+        } catch (Exception e) {
+            throw new Exception("Unable to add product");
+        }
+    }
+
+    public void notifMeWhenProductAvailable(int productId) throws Exception {
+        try {
+            productSer.notifMeWhenProductAvailable(currUser.getUserId(), productId);
+        } catch (Exception e) {
+            throw new Exception("Unable to notif right now");
+        }
+    }
+
+    public boolean userSetNotifForProduct(int productId) throws Exception {
+        try {
+            return productSer.userSetNotifForProduct(currUser.getUserId(), productId);
+        } catch (Exception e) {
+            throw new Exception("Unable to check status");
+        }
+    }
+
+    public void removeNotifForProduct(int productId) throws Exception {
+        try {
+            productSer.removeNotifForProduct(currUser.getUserId(), productId);
+        } catch (Exception e) {
+            throw new Exception("Unable to delete notif alert");
+        }
     }
 }
 

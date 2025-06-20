@@ -15,12 +15,21 @@ public class ProductPage {
         this.scanner = scanner;
     }
 
+    ProductController prodCon = ProductController.getInstance();
+
     public void run(ProductDtoUser product) {
         clear();
 
-        System.out.println("\n");
+        boolean notifSet;
+        try {
+            notifSet = prodCon.userSetNotifForProduct(product.getId());
+        } catch (Exception e) {
+            Print.print("Error: " + e.getMessage(), Print.RED);
+            return;
+        }
+
+
         displayProductTitleAndDescription(product);
-        System.out.println("\n");
 
         displayCategoryAndStock(product);
         Print.print("submitted at " + product.getCreateDate(), Print.lightSKY);
@@ -36,16 +45,14 @@ public class ProductPage {
         printRate(product.getAverageRate(), product.getRateCount());
 
         int count = product.getCountInUserCart();
-        printOptions(count, product.isOutOfStock());
-
-        Print.printNoEnter("select an option: ", Print.GRAY);
+        printOptions(count, product.isOutOfStock(), notifSet);
         String input = scanner.nextLine().trim().toLowerCase();
         if (input.isBlank()) {
             return;
         }
 
-        operator(input, count > 0, count, product);
-        waitForKeyPress();
+        operator(input, count, notifSet, product);
+        waitForKey();
     }
 
     private void clear() {
@@ -55,7 +62,7 @@ public class ProductPage {
     }
 
     private void displayProductTitleAndDescription(ProductDtoUser product) {
-        Print.print(product.getName(), Print.BLUE);
+        Print.print("\n" + product.getName(), Print.BLUE);
         System.out.println("\n");
         Print.print("Description: ", Print.GRAY);
         Print.print(product.getDescription(), Print.WHITE);
@@ -78,15 +85,16 @@ public class ProductPage {
         } else {
             Print.print(stock + " is available now", Print.GRAY);
         }
+        System.out.println();
     }
 
     private void displayPrice(ProductDtoUser product) {
         DecimalFormat decimalFormat = new DecimalFormat("#,###");
         String formattedPrice = decimalFormat.format(product.getPrice());
-        Print.print(formattedPrice, Print.GREEN);
+        Print.print("Price: " + formattedPrice + "\n", Print.GREEN);
     }
 
-    private void waitForKeyPress() {
+    private void waitForKey() {
         try {
             Print.waitForKey();
         } catch (Exception ignored) {}
@@ -189,9 +197,14 @@ public class ProductPage {
         }
     }
 
-    private void printOptions(int count, boolean outOfStock) {
+    private void printOptions(int count, boolean outOfStock, boolean notifSet) {
         if (outOfStock) {
-            Print.print("\ncan't add to cart because it's out of stock", Print.YELLOW);
+            Print.print("\ncan't add, it's out of stock", Print.YELLOW);
+            if (notifSet) {
+                Print.print("d. To remove notification alert", Print.YELLOW);
+            } else {
+                Print.print("a. Notif me when it's available", Print.GREEN);
+            }
         } else if (count == 0) {
             Print.print("\na. add to card or enter to exit", Print.WHITE);
         } else {
@@ -199,36 +212,47 @@ public class ProductPage {
             Print.print("Enter + or - with a number to increase or decrease the count", Print.WHITE);
             Print.print("or enter 'd' to delete from your cart", Print.YELLOW);
         }
+        Print.printNoEnter("select an option: ", Print.GRAY);
     }
 
-    private void operator(String input, boolean existsInCart, int count, ProductDtoUser product) {
-        ProductController prodCon = ProductController.getInstance();
+    private void operator(String input, int count, boolean notifSet, ProductDtoUser product) {
+        boolean existsInCart = count > 0;
 
         if (product.isOutOfStock()) {
+            if ("a".equals(input) && !notifSet) {
+                handleNotifMe(product.getId(), notifSet);
+                return;
+            }
+
+            if ("d".equals(input) && notifSet) {
+                handleNotifMe(product.getId(), notifSet);
+                return;
+            }
+
             Print.print("Invalid input", Print.RED);
             return;
         }
 
         if (!existsInCart) {
-            handleNotInCart(input, product.getId(), prodCon);
+            handleAddToCart(input, product.getId(), prodCon);
             return;
         }
 
         if ("d".equals(input)) {
-            handleDelete(product.getId(), prodCon);
+            handleDelete(product.getId());
             return;
         }
 
         if (input.matches("\\+[0-9]+")) {
-            handleIncrement(input, count, product.getId(), prodCon);
+            handleIncrement(input, count, product.getId());
         } else if (input.matches("-[0-9]+")) {
-            handleDecrement(input, count, product.getId(), prodCon);
+            handleDecrement(input, count, product.getId());
         } else {
             Print.print("Invalid input", Print.RED);
         }
     }
 
-    private void handleNotInCart(String input, int productId, ProductController prodCon) {
+    private void handleAddToCart(String input, int productId, ProductController prodCon) {
         if ("a".equals(input)) {
             try {
                 prodCon.addToUserCart(productId);
@@ -241,7 +265,7 @@ public class ProductPage {
         }
     }
 
-    private void handleDelete(int productId, ProductController prodCon) {
+    private void handleDelete(int productId) {
         try {
             prodCon.deleteFromUserCart(productId);
             Print.print("Deleted from cart", Print.GREEN);
@@ -250,7 +274,7 @@ public class ProductPage {
         }
     }
 
-    private void handleIncrement(String input, int count, int productId, ProductController prodCon) {
+    private void handleIncrement(String input, int count, int productId) {
         int entry;
         try {
             entry = Integer.parseInt(input.substring(1));
@@ -267,7 +291,7 @@ public class ProductPage {
         }
     }
 
-    private void handleDecrement(String input, int count, int productId, ProductController prodCon) {
+    private void handleDecrement(String input, int count, int productId) {
         int entry;
         try {
             entry = Integer.parseInt(input.substring(1));
@@ -289,4 +313,21 @@ public class ProductPage {
         }
     }
 
+    private void handleNotifMe(int productId, boolean notifSet) {
+        if (notifSet) {
+            try {
+                prodCon.removeNotifForProduct(productId);
+                Print.print("Notification alert removed successfully", Print.GREEN);
+            } catch (Exception e) {
+                Print.print("Error: " + e.getMessage(), Print.RED);
+            }
+        } else {
+            try {
+                prodCon.notifMeWhenProductAvailable(productId);
+                Print.print("Notification alert set successfully", Print.GREEN);
+            } catch (Exception e) {
+                Print.print("Error: " + e.getMessage(), Print.RED);
+            }
+        }
+    }
 }

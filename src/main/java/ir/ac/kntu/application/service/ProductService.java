@@ -84,4 +84,16 @@ public class ProductService {
     public void addProduct(ProductDtoUser product, int sellerId) throws Exception {
         prdRep.addProduct(product, sellerId);
     }
+
+    public void notifMeWhenProductAvailable(int userId, int productId) throws Exception {
+        prdRep.notifMeWhenProductAvailable(userId, productId);
+    }
+
+    public boolean userSetNotifForProduct(int userId, int productId) throws Exception {
+        return prdRep.userSetNotifForProduct(userId, productId);
+    }
+
+    public void removeNotifForProduct(int userId, int productId) throws Exception {
+        prdRep.removeNotifForProduct(userId, productId);
+    }
 }

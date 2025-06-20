@@ -39,4 +39,10 @@ public interface ProductRepository {
     void changeProductQuantity(int sellerId, int productId, int quantity) throws Exception;
 
     void addProduct(ProductDtoUser product, int sellerId) throws Exception;
+
+    void notifMeWhenProductAvailable(int userId, int productId) throws Exception;
+
+    boolean userSetNotifForProduct(int userId, int productId) throws Exception;
+
+    void removeNotifForProduct(int userId, int productId) throws Exception;
 }

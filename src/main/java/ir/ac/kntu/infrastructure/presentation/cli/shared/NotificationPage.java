@@ -4,6 +4,7 @@ import ir.ac.kntu.application.controller.NotificationController;
 import ir.ac.kntu.domain.model.Notification;
 import ir.ac.kntu.infrastructure.presentation.cli.Print;
 import ir.ac.kntu.infrastructure.presentation.cli.user.pages.DiscountPage;
+import ir.ac.kntu.infrastructure.presentation.cli.user.pages.RequestPage;
 import ir.ac.kntu.infrastructure.presentation.cli.user.pages.ShopPage;
 
 import java.time.format.DateTimeFormatter;
@@ -14,12 +15,14 @@ public class NotificationPage {
     private Scanner scanner;
     private ShopPage shopPage;
     private DiscountPage discountPage;
+    private RequestPage requestPage;
     private DateTimeFormatter dateTimeFormatter;
 
     public NotificationPage(Scanner scanner) {
         this.scanner = scanner;
         shopPage = new ShopPage(scanner);
         discountPage = new DiscountPage(scanner);
+        requestPage = new RequestPage(scanner);
         dateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd  HH:mm");
     }
 
@@ -74,14 +77,12 @@ public class NotificationPage {
         Print.print("Type: " + notification.getType().replace('_', ' '), getTypeColor(notification.getType()));
         Print.print("Created at: " + notification.getCreatedAt().toLocalDateTime().format(dateTimeFormatter) + "\n", Print.GRAY);
 
-        if ("new_discount".equals(notification.getType())) {
-            Print.print("a. To see discount detail", Print.WHITE);
-        } else if ("product_available".equals(notification.getType())) {
-            Print.print("a. To see product", Print.WHITE);
-        }
+        printDetailOption(notification.getType());
+
         Print.print("q. To go back", Print.RED);
         Print.printNoEnter("Enter an option: ", Print.GRAY);
         String input = scanner.nextLine().trim().toLowerCase();
+
         if ("q".equals(input)) {
             return;
         }
@@ -93,11 +94,23 @@ public class NotificationPage {
         }
     }
 
+    private void printDetailOption(String type) {
+        if ("new_discount".equals(type)) {
+            Print.print("a. To see discount detail", Print.WHITE);
+        } else if ("product_available".equals(type)) {
+            Print.print("a. To see product", Print.WHITE);
+        } else if ("review_request".equals(type)) {
+            Print.print("a. To see request detail", Print.WHITE);
+        }
+    }
+
     private void handleAction(Notification notification) {
         if ("new_discount".equals(notification.getType())) {
             discountPage.discountDetail(notification.getObjectId(), true);
         } else if ("product_available".equals(notification.getType())) {
             shopPage.seeProductById(notification.getObjectId());
+        } else if ("review_request".equals(notification.getType())) {
+            requestPage.requestDetail(notification.getObjectId(), true);
         } else {
             Print.print("Invalid option", Print.RED);
             waitForKey();

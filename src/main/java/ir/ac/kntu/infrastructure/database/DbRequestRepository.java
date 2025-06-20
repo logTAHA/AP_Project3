@@ -11,8 +11,7 @@ import java.util.List;
 public class DbRequestRepository implements RequestRepository {
     private final static DbRequestRepository instance = new DbRequestRepository();
 
-    private DbRequestRepository() {
-    }
+    private DbRequestRepository() {}
 
     public static DbRequestRepository getInstance() {
         return instance;
@@ -97,10 +96,12 @@ public class DbRequestRepository implements RequestRepository {
     public void responseRequest(Request request, boolean isAccepted, String responseMessage) throws Exception {
         String query = "UPDATE user_requests SET status = ?, response = ?, responded_at = NOW() WHERE id = ?";
         String query2 = "UPDATE users SET verified = ? WHERE userId = ?";
+        String query3 = "INSERT INTO notifications (user_id, title, message, type, object_id) values (?, ?, ?, ?, ?)";
         try (
                 Connection conn = DbConnect.getConnection();
                 PreparedStatement response = conn.prepareStatement(query);
                 PreparedStatement setVerify = conn.prepareStatement(query2);
+                PreparedStatement addNotification = conn.prepareStatement(query3);
         ){
             response.setString(1, isAccepted ? "accepted" : "rejected");
             response.setString(2, responseMessage);
@@ -112,6 +113,13 @@ public class DbRequestRepository implements RequestRepository {
                 setVerify.setInt(2, request.getUserId());
                 setVerify.executeUpdate();
             }
+
+            addNotification.setInt(1, request.getUserId());
+            addNotification.setString(2, "Your request got responded");
+            addNotification.setString(3, "Your request " + (isAccepted ? "accepted" : "rejected"));
+            addNotification.setString(4, "review_request");
+            addNotification.setInt(5, request.getId());
+            addNotification.executeUpdate();
         } catch (Exception e) {
             throw new Exception(e.getMessage());
         }

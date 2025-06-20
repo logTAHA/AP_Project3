@@ -351,6 +351,40 @@ public class DbProductRepository implements ProductRepository {
             update.setInt(3, productId);
             update.executeUpdate();
         }
+
+        if (quantity > 0) {
+            notifUsersProductAvailable(productId);
+        }
+    }
+
+    private void notifUsersProductAvailable(int productId) throws Exception {
+        String productName = getProductById(productId).getName();
+
+
+        String query = "SELECT * FROM notif_product_available WHERE product_id = ?";
+        String notifQuery = "INSERT INTO notifications (user_id, title, message, type, object_id) VALUES (?, ?, ?, ?, ?)";
+        String deleteQuery = "DELETE FROM notif_product_available WHERE product_id = ?";
+        try (
+                Connection conn = DbConnect.getConnection();
+                PreparedStatement select = conn.prepareStatement(query);
+                PreparedStatement notif = conn.prepareStatement(notifQuery);
+                PreparedStatement delete = conn.prepareStatement(deleteQuery)
+        ){
+            select.setInt(1, productId);
+            try (ResultSet resultSet = select.executeQuery()) {
+                while (resultSet.next()) {
+                    notif.setInt(1, resultSet.getInt("user_id"));
+                    notif.setString(2, "Product \"" + productName + "\" now is available");
+                    notif.setString(3, "Product " + productId + " is available\nnow you can check product and buy");
+                    notif.setString(4, "product_available");
+                    notif.setInt(5, productId);
+                    notif.addBatch();
+                }
+                notif.executeBatch();
+            }
+            delete.setInt(1, productId);
+            delete.executeUpdate();
+        }
     }
 
     @Override
@@ -373,6 +407,47 @@ public class DbProductRepository implements ProductRepository {
             insert.executeUpdate();
         } catch (Exception e) {
             throw new Exception(e.getMessage());
+        }
+    }
+
+    @Override
+    public void notifMeWhenProductAvailable(int userId, int productId) throws Exception {
+        String query = "INSERT INTO notif_product_available (user_id, product_id) VALUES (?, ?)";
+        try (
+                Connection conn = DbConnect.getConnection();
+                PreparedStatement insert = conn.prepareStatement(query)
+        ){
+            insert.setInt(1, userId);
+            insert.setInt(2, productId);
+            insert.executeUpdate();
+        }
+    }
+
+    @Override
+    public boolean userSetNotifForProduct(int userId, int productId) throws Exception {
+        String query = "SELECT * FROM notif_product_available WHERE user_id = ? AND product_id = ?";
+        try (
+                Connection conn = DbConnect.getConnection();
+                PreparedStatement select = conn.prepareStatement(query)
+        ){
+            select.setInt(1, userId);
+            select.setInt(2, productId);
+            try (ResultSet resultSet = select.executeQuery()) {
+                return resultSet.next();
+            }
+        }
+    }
+
+    @Override
+    public void removeNotifForProduct(int userId, int productId) throws Exception {
+        String query = "DELETE FROM notif_product_available WHERE user_id = ? AND product_id = ?";
+        try (
+                Connection conn = DbConnect.getConnection();
+                PreparedStatement delete = conn.prepareStatement(query)
+        ){
+            delete.setInt(1, userId);
+            delete.setInt(2, productId);
+            delete.executeUpdate();
         }
     }
 }
