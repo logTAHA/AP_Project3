@@ -15,7 +15,7 @@ public class ProductPage {
         this.scanner = scanner;
     }
 
-    ProductController prodCon = ProductController.getInstance();
+    private ProductController prodCon = ProductController.getInstance();
 
     public void run(ProductDtoUser product) {
         clear();
