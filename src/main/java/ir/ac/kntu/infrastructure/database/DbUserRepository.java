@@ -299,29 +299,6 @@ public class DbUserRepository implements UserRepository {
         return BCrypt.hashpw(password, BCrypt.gensalt(5));
     }
 
-    private int insertShop(Connection conn, UserDtoUser user, String hashedPassword) throws Exception {
-        String query = "INSERT INTO users (username, password, email, number, name, national_code, shop_name, shop_serial, role) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'seller')";
-        try (PreparedStatement stmt = conn.prepareStatement(query, Statement.RETURN_GENERATED_KEYS)) {
-            stmt.setString(1, user.getUsername());
-            stmt.setString(2, hashedPassword);
-            stmt.setString(3, user.getEmail());
-            stmt.setString(4, user.getNumber());
-            stmt.setString(5, user.getName());
-            stmt.setString(6, user.getNationalCode());
-            stmt.setString(7, user.getShopName());
-            stmt.setString(8, user.getShopSerial());
-            stmt.executeUpdate();
-
-            try (ResultSet resultSet = stmt.getGeneratedKeys()) {
-                if (resultSet.next()) {
-                    return resultSet.getInt(1);
-                } else {
-                    throw new Exception("Failed to get generated user ID.");
-                }
-            }
-        }
-    }
-
     private void insertWallet(Connection conn, int userId) throws Exception {
         String query = "INSERT INTO wallets (user_id, type) VALUES (?, 'user')";
         try (PreparedStatement stmt = conn.prepareStatement(query)) {
@@ -359,7 +336,7 @@ public class DbUserRepository implements UserRepository {
                 conn.setAutoCommit(false);
 
                 String hashedPassword = hashPassword(password);
-                int userId = insertShop(conn, user, hashedPassword);
+                int userId = helper.insertShop(conn, user, hashedPassword);
                 insertWallet(conn, userId);
                 insertVerifyRequest(conn, userId, user.getShopName(), optionalMessage);
 
@@ -455,16 +432,6 @@ public class DbUserRepository implements UserRepository {
     }
 
     @Override
-    public Timestamp getAccountLockUntil(String username) throws Exception {
-        return helper.getAccountLockUntil(username);
-    }
-
-    @Override
-    public int getFailedLoginAttemptCountTemp(String username) throws Exception {
-        return helper.getFailedLoginAttemptCountTemp(username);
-    }
-
-    @Override
     public String getShopFields(String field, String username) throws Exception {
         return helper.getShopFields(field, username);
     }
@@ -492,5 +459,15 @@ public class DbUserRepository implements UserRepository {
     @Override
     public void addLogRegisterShop(String username) throws Exception {
         helper.addLog(username, "REGISTER_SHOP_REQUEST");
+    }
+
+    @Override
+    public Timestamp getSubscribedAt(int userId) throws Exception {
+        return helper.getSubscribedAt(userId);
+    }
+
+    @Override
+    public Timestamp getSubscribedUntil(int userId) throws Exception {
+        return helper.getSubscribedUntil(userId);
     }
 }

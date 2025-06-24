@@ -7,6 +7,8 @@ import ir.ac.kntu.infrastructure.database.DbUserRepository;
 import ir.ac.kntu.util.Calendar;
 
 import java.sql.Timestamp;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.Random;
 
 public class UserService {
@@ -129,6 +131,26 @@ public class UserService {
                 userRep.getShopFields("national_code", username)
         );
 
+        Timestamp subscribedAt = userRep.getSubscribedAt(userId);
+        Timestamp subscribedUntil = userRep.getSubscribedUntil(userId);
+        currentUser.installSubscribeInfo(
+                subscribeStatus(subscribedAt, subscribedUntil),
+                subscribedAt,
+                subscribedUntil
+        );
+    }
+
+    private boolean subscribeStatus(Timestamp subscribedAt, Timestamp subscribedUntil) {
+        if (subscribedAt == null || subscribedUntil == null) {
+            System.out.println("We have null subscribedAt or subscribedUntil");
+            return false;
+        }
+
+        LocalDateTime subAt = subscribedAt.toLocalDateTime();
+        LocalDateTime subUntil = subscribedUntil.toLocalDateTime();
+        LocalDateTime now = LocalDateTime.ofInstant(Calendar.now(), ZoneId.systemDefault());
+
+        return !(subAt.isAfter(now) || now.isAfter(subUntil));
     }
 
     private void updateLoginState(String username) throws Exception {

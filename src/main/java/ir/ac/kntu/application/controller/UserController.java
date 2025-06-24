@@ -102,6 +102,11 @@ public class UserController {
             dto.setShopName(currUser.getShopName());
             dto.setNationalCode(currUser.getNationalCode());
         }
+        dto.setSubscribed(currUser.isSubscribed());
+        if (currUser.isSubscribed()) {
+            dto.setSubscribedAt(currUser.getSubscribedAt().toLocalDateTime());
+            dto.setSubscribedUntil(currUser.getSubscribedUntil().toLocalDateTime());
+        }
         return dto;
     }
 

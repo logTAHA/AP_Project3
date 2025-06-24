@@ -67,11 +67,6 @@ public interface UserRepository {
 
     Timestamp getLastLoginTime(String username) throws Exception;
 
-    Timestamp getAccountLockUntil(String username) throws Exception;
-
-    int getFailedLoginAttemptCountTemp(String username) throws Exception;
-    // isUserBlocked defined before and don't need to be defined again for get
-
     // get shop info
     String getShopFields(String field, String username) throws Exception;
 
@@ -87,4 +82,9 @@ public interface UserRepository {
     boolean isShopSerialExists(String shopSerial) throws Exception;
 
     String getUsernameByShopSerial(String shopSerial) throws Exception;
+
+    // subscribe
+    Timestamp getSubscribedAt(int userId) throws Exception;
+
+    Timestamp getSubscribedUntil(int userId) throws Exception;
 }

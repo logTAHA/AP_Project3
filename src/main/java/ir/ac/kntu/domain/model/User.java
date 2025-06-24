@@ -19,6 +19,10 @@ public class User {
     private int failedLoginCount = 0;
     private boolean isUserBlocked = false;
     private boolean isVerified = false;
+    //subscribe
+    private boolean isSubscribed = false;
+    private Timestamp subscribedAt;
+    private Timestamp subscribedUntil;
 
     public String getUsername() {
         return username;
@@ -154,5 +158,29 @@ public class User {
 
     public void setVerified(boolean verified) {
         isVerified = verified;
+    }
+
+    public boolean isSubscribed() {
+        return isSubscribed;
+    }
+
+    public void setSubscribed(boolean subscribed) {
+        isSubscribed = subscribed;
+    }
+
+    public Timestamp getSubscribedAt() {
+        return subscribedAt;
+    }
+
+    public void setSubscribedAt(Timestamp subscribedAt) {
+        this.subscribedAt = subscribedAt;
+    }
+
+    public Timestamp getSubscribedUntil() {
+        return subscribedUntil;
+    }
+
+    public void setSubscribedUntil(Timestamp subscribedUntil) {
+        this.subscribedUntil = subscribedUntil;
     }
 }

@@ -1,9 +1,8 @@
 package ir.ac.kntu.infrastructure.database;
 
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.Timestamp;
+import ir.ac.kntu.domain.model.dto.user.UserDtoUser;
+
+import java.sql.*;
 
 public class UserRepositoryHelper {
     private static final UserRepositoryHelper instance = new UserRepositoryHelper();
@@ -230,25 +229,6 @@ public class UserRepositoryHelper {
         return getTimestampField("lastLoginTime", username);
     }
 
-    public Timestamp getAccountLockUntil(String username) throws Exception {
-        return getTimestampField("accountLockUntil", username);
-    }
-
-    public int getFailedLoginAttemptCountTemp(String username) throws Exception {
-        String query = "SELECT failedLoginAttemptCountTemp FROM users WHERE username = ?";
-        try (Connection conn = DbConnect.getConnection();
-             PreparedStatement sql = conn.prepareStatement(query)) {
-
-            sql.setString(1, username);
-            try (ResultSet resultSet = sql.executeQuery()) {
-                if (resultSet.next()) {
-                    return resultSet.getInt("failedLoginAttemptCountTemp");
-                }
-                throw new Exception("User not found with username: " + username);
-            }
-        }
-    }
-
     private String getStringField(String field, String username) throws Exception {
         String query = "SELECT * FROM users WHERE username = ?";
         try (Connection conn = DbConnect.getConnection();
@@ -337,6 +317,59 @@ public class UserRepositoryHelper {
             try (ResultSet resultSet = sql.executeQuery()) {
                 if (resultSet.next()) {
                     return resultSet.getString("username");
+                }
+                return null;
+            }
+        }
+    }
+
+    public int insertShop(Connection conn, UserDtoUser user, String hashedPassword) throws Exception {
+        String query = "INSERT INTO users (username, password, email, number, name, national_code, shop_name, shop_serial, role) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'seller')";
+        try (PreparedStatement stmt = conn.prepareStatement(query, Statement.RETURN_GENERATED_KEYS)) {
+            stmt.setString(1, user.getUsername());
+            stmt.setString(2, hashedPassword);
+            stmt.setString(3, user.getEmail());
+            stmt.setString(4, user.getNumber());
+            stmt.setString(5, user.getName());
+            stmt.setString(6, user.getNationalCode());
+            stmt.setString(7, user.getShopName());
+            stmt.setString(8, user.getShopSerial());
+            stmt.executeUpdate();
+
+            try (ResultSet resultSet = stmt.getGeneratedKeys()) {
+                if (resultSet.next()) {
+                    return resultSet.getInt(1);
+                } else {
+                    throw new Exception("Failed to get generated user ID.");
+                }
+            }
+        }
+    }
+
+    public Timestamp getSubscribedAt(int userId) throws Exception {
+        String query = "SELECT * FROM subscribe WHERE user_id = ? ORDER BY created_at DESC";
+        try (Connection conn = DbConnect.getConnection();
+             PreparedStatement sql = conn.prepareStatement(query)) {
+
+            sql.setInt(1, userId);
+            try (ResultSet resultSet = sql.executeQuery()) {
+                if (resultSet.next()) {
+                    return resultSet.getTimestamp("created_at");
+                }
+                return null;
+            }
+        }
+    }
+
+    public Timestamp getSubscribedUntil(int userId) throws Exception {
+        String query = "SELECT * FROM subscribe WHERE user_id = ? ORDER BY created_at DESC";
+        try (Connection conn = DbConnect.getConnection();
+             PreparedStatement sql = conn.prepareStatement(query)) {
+
+            sql.setInt(1, userId);
+            try (ResultSet resultSet = sql.executeQuery()) {
+                if (resultSet.next()) {
+                    return resultSet.getTimestamp("expired_at");
                 }
                 return null;
             }

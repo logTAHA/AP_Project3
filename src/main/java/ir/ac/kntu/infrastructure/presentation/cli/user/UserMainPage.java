@@ -38,6 +38,9 @@ public class UserMainPage {
             try {
                 Print.clear();
             } catch (Exception ignored) {}
+
+            System.out.println("Status: " + user.isSubscribed() + " | " + user.getSubscribedAt() + " - " + user.getSubscribedUntil());
+
             printOptions();
             String input = scanner.nextLine().trim().toLowerCase();
             if ("q".equals(input)) {

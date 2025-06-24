@@ -47,6 +47,12 @@ public class CurrentUser extends User {
         setNationalCode(nationalCode);
     }
 
+    public void installSubscribeInfo(boolean subscribed, Timestamp subscribeAt, Timestamp subscribedUntil) {
+        setSubscribed(subscribed);
+        setSubscribedAt(subscribeAt);
+        setSubscribedUntil(subscribedUntil);
+    }
+
 
     @Override
     public String toString() {

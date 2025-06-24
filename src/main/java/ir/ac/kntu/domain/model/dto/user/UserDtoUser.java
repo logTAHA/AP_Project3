@@ -1,5 +1,7 @@
 package ir.ac.kntu.domain.model.dto.user;
 
+import java.time.LocalDateTime;
+
 public class UserDtoUser {
     private String username;
     private String email;
@@ -12,6 +14,9 @@ public class UserDtoUser {
     private String nationalCode;
     private String shopName;
     private String shopSerial;
+    private boolean isSubscribed = false;
+    private LocalDateTime subscribedAt;
+    private LocalDateTime subscribedUntil;
 
     public String getUsername() {
         return username;
@@ -99,6 +104,30 @@ public class UserDtoUser {
 
     public void setShopSerial(String shopSerial) {
         this.shopSerial = shopSerial;
+    }
+
+    public boolean isSubscribed() {
+        return isSubscribed;
+    }
+
+    public void setSubscribed(boolean subscribed) {
+        isSubscribed = subscribed;
+    }
+
+    public LocalDateTime getSubscribedAt() {
+        return subscribedAt;
+    }
+
+    public void setSubscribedAt(LocalDateTime subscribedAt) {
+        this.subscribedAt = subscribedAt;
+    }
+
+    public LocalDateTime getSubscribedUntil() {
+        return subscribedUntil;
+    }
+
+    public void setSubscribedUntil(LocalDateTime subscribedUntil) {
+        this.subscribedUntil = subscribedUntil;
     }
 
     @Override
