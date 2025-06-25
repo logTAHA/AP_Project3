@@ -23,6 +23,7 @@ public class UserService {
 
     // generals
     private final UserRepository userRep = DbUserRepository.getInstance();
+    private CurrentUser currentUser = CurrentUser.getInstance();
 
     // shop login
     public boolean shopLogin(String shopSerial, String password) throws Exception {
@@ -30,7 +31,7 @@ public class UserService {
         handleFailedLoginValidation(username);
         validatePassword(username, password);
         checkUserBlocked(username);
-        installCurrentUser(username);
+        updateCurrentUser(username);
         updateLoginState(username);
         return true;
     }
@@ -41,7 +42,7 @@ public class UserService {
         handleFailedLoginValidation(username);
         validatePassword(username, password);
         checkUserBlocked(username);
-        installCurrentUser(username);
+        updateCurrentUser(username);
         updateLoginState(username);
         return true;
     }
@@ -97,8 +98,7 @@ public class UserService {
         }
     }
 
-    private void installCurrentUser(String username) throws Exception {
-        CurrentUser currentUser = CurrentUser.getInstance();
+    public void updateCurrentUser(String username) throws Exception {
         int userId = userRep.getUserId(username);
         currentUser.installCurrUser(
                 username,
@@ -131,8 +131,8 @@ public class UserService {
                 userRep.getShopFields("national_code", username)
         );
 
-        Timestamp subscribedAt = userRep.getSubscribedAt(userId);
-        Timestamp subscribedUntil = userRep.getSubscribedUntil(userId);
+        Timestamp subscribedAt = userRep.getSubscribedAt(currentUser.getUserId());
+        Timestamp subscribedUntil = userRep.getSubscribedUntil(currentUser.getUserId());
         currentUser.installSubscribeInfo(
                 subscribeStatus(subscribedAt, subscribedUntil),
                 subscribedAt,

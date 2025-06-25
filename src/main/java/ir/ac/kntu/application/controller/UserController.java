@@ -87,6 +87,20 @@ public class UserController {
         return null;
     }
 
+    public UserDtoUser updateUserStatus() throws Exception {
+        if (currUser == null || currUser.getUserId() <= 0) {
+            throw new Exception("You can't update user status");
+        }
+
+        try {
+            userService.updateCurrentUser(currUser.getUsername());
+        } catch (Exception e) {
+            throw new Exception("Can't update user status");
+        }
+
+        return getUserDto();
+    }
+
     private UserDtoUser getUserDto() {
         UserDtoUser dto = new UserDtoUser();
         dto.setUsername(currUser.getUsername());

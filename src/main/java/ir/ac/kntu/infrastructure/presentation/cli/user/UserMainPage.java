@@ -17,7 +17,8 @@ public class UserMainPage {
     private RequestPage request;
     private SettingPage setting;
     private DiscountPage discount;
-    private NotificationPage notificationPage;
+    private NotificationPage notification;
+    private SubscribePage subscribe;
 
     public UserMainPage(Scanner scanner) {
         this.scanner = scanner;
@@ -29,17 +30,16 @@ public class UserMainPage {
         request = new RequestPage(scanner);
         setting = new SettingPage(scanner);
         discount = new DiscountPage(scanner);
-        notificationPage = new NotificationPage(scanner);
+        notification = new NotificationPage(scanner);
+        subscribe = new SubscribePage(scanner);
+
     }
 
     public void run(UserDtoUser user) {
         while (true) {
-            // clear
             try {
                 Print.clear();
             } catch (Exception ignored) {}
-
-            System.out.println("Status: " + user.isSubscribed() + " | " + user.getSubscribedAt() + " - " + user.getSubscribedUntil());
 
             printOptions();
             String input = scanner.nextLine().trim().toLowerCase();
@@ -54,8 +54,9 @@ public class UserMainPage {
                 case "5" -> wallet.run();
                 case "6" -> setting.run();
                 case "7" -> address.run(user);
-                case "8" -> notificationPage.run();
+                case "8" -> notification.run();
                 case "9" -> request.run();
+                case "10" -> subscribe.run();
                 default -> {
                     Print.print("Invalid Input", Print.RED);
                     try {
@@ -77,7 +78,8 @@ public class UserMainPage {
         Print.print("7. Addresses", Print.lightSKY);
         Print.print("8. Notifications", Print.lightSKY);
         Print.print("9. Request And Support", Print.lightSKY);
-        Print.print("q. quit", Print.RED);
+        Print.print("10. Subscribe", Print.lightSKY);
+        Print.print("q. quit\n", Print.RED);
         Print.printNoEnter("Select an option: ", Print.GRAY);
     }
 }

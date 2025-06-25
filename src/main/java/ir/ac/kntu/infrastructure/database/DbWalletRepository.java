@@ -19,6 +19,9 @@ public class DbWalletRepository implements WalletRepository {
         return instance;
     }
 
+    /// ///////////////////////////////////////
+    private final int PLATFORM_WALLET = 1;
+
     @Override
     public int getUserWalletId(int userId) throws Exception {
         String query = "SELECT id FROM wallets WHERE user_id = ?";
@@ -149,6 +152,47 @@ public class DbWalletRepository implements WalletRepository {
             }
         } catch (Exception e) {
             throw new Exception("Error while depositing money: " + e.getMessage());
+        }
+    }
+
+    @Override
+    public void transfer(int walletId, double amount, String note) throws Exception {
+        try (Connection conn = DbConnect.getConnection()) {
+            transferOperation(walletId, amount, note, conn);
+        }
+    }
+
+    public void transferOperation(int walletId, double amount, String note, Connection conn) throws Exception {
+        String updateBalanceSql = "UPDATE wallets SET balance = balance - ? WHERE id = ?";
+        String updatePlatSql = "UPDATE wallets SET balance = balance + ? WHERE id = ?";
+        String insertTransSql = "INSERT INTO transactions (type, amount, sender_wallet_id, receiver_wallet_id, note) VALUES (?, ?, ?, ?, ?)";
+
+        try (
+                PreparedStatement updateStatement = conn.prepareStatement(updateBalanceSql);
+                PreparedStatement platformUpdate = conn.prepareStatement(updatePlatSql);
+                PreparedStatement insertStatement = conn.prepareStatement(insertTransSql)
+        ) {
+            conn.setAutoCommit(false);
+
+            updateStatement.setDouble(1, amount);
+            updateStatement.setInt(2, walletId);
+            updateStatement.executeUpdate();
+
+            platformUpdate.setDouble(1, amount);
+            platformUpdate.setInt(2, PLATFORM_WALLET);
+            platformUpdate.executeUpdate();
+
+            insertStatement.setString(1, "transfer");
+            insertStatement.setDouble(2, amount);
+            insertStatement.setInt(3, walletId);
+            insertStatement.setInt(4, PLATFORM_WALLET);
+            insertStatement.setString(5, note);
+            insertStatement.executeUpdate();
+
+            conn.commit();
+        } catch (Exception e) {
+            conn.rollback();
+            throw new Exception(e);
         }
     }
 }
