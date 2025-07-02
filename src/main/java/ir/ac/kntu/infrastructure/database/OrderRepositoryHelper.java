@@ -197,7 +197,7 @@ public class OrderRepositoryHelper {
                     int addressId = resultSet.getInt("orders.address_id");
                     order.setAddress(loadAddress(conn, addressId));
                     order.setDiscountAmount(resultSet.getDouble("discount_amount"));
-                    order.setDiscount(DbDiscountRepository.getInstance().getDiscountById(conn, resultSet.getInt("discount_id")));
+                    order.setDiscount(DbDiscountRepository.getInstance().getDiscountById(conn, resultSet.getInt("discount_id"), order.getUserId()));
 
                     order.setProducts(loadOrderProducts(conn, order.getId()));
                     order.setHistories(loadOrderHistory(conn, order.getId()));

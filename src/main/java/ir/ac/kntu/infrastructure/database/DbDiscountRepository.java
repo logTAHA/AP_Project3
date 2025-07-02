@@ -21,7 +21,7 @@ public class DbDiscountRepository implements DiscountRepository {
 
     @Override
     public List<Discount> getUserDiscounts(int userId) throws Exception{
-        String query = "SELECT * FROM discount WHERE user_id = ?";
+        String query = "SELECT * FROM discount WHERE user_id IS NULL OR user_id = ?";
         try (
                 Connection conn = DbConnect.getConnection();
                 PreparedStatement stmt = conn.prepareStatement(query);
@@ -30,7 +30,7 @@ public class DbDiscountRepository implements DiscountRepository {
             try (ResultSet result = stmt.executeQuery()) {
                 List<Discount> discounts = new ArrayList<>();
                 while (result.next()) {
-                    discounts.add(getDiscountFromResultSet(result));
+                    discounts.add(getDiscountFromResultSet(conn, result, userId));
                 }
                 return discounts;
             }
@@ -41,7 +41,7 @@ public class DbDiscountRepository implements DiscountRepository {
     }
 
     @Override
-    public Discount getDiscountById(int discountId) throws Exception {
+    public Discount getDiscountById(int userId, int discountId) throws Exception {
         String query = "SELECT * FROM discount WHERE id = ?";
         try (
                 Connection conn = DbConnect.getConnection();
@@ -50,7 +50,7 @@ public class DbDiscountRepository implements DiscountRepository {
             stmt.setInt(1, discountId);
             try (ResultSet result = stmt.executeQuery()) {
                 if (result.next()) {
-                    return getDiscountFromResultSet(result);
+                    return getDiscountFromResultSet(conn, result, userId);
                 } else {
                     throw new Exception("Discount not found");
                 }
@@ -60,7 +60,7 @@ public class DbDiscountRepository implements DiscountRepository {
         }
     }
 
-    public Discount getDiscountById(Connection conn, int discountId) throws Exception {
+    public Discount getDiscountById(Connection conn, int discountId, int userId) throws Exception {
         String query = "SELECT * FROM discount WHERE id = ?";
         try (
                 PreparedStatement stmt = conn.prepareStatement(query);
@@ -68,7 +68,7 @@ public class DbDiscountRepository implements DiscountRepository {
             stmt.setInt(1, discountId);
             try (ResultSet result = stmt.executeQuery()) {
                 if (result.next()) {
-                    return getDiscountFromResultSet(result);
+                    return getDiscountFromResultSet(conn, result, userId);
                 } else if (discountId > 0) {
                     throw new Exception("Discount not found");
                 }
@@ -79,7 +79,7 @@ public class DbDiscountRepository implements DiscountRepository {
         }
     }
 
-    private Discount getDiscountFromResultSet(ResultSet result) throws Exception {
+    private Discount getDiscountFromResultSet(Connection conn, ResultSet result, int userId) throws Exception {
         Discount discount = new Discount();
         discount.setId(result.getInt("id"));
         discount.setCode(result.getString("code"));
@@ -94,9 +94,33 @@ public class DbDiscountRepository implements DiscountRepository {
         discount.setCreatedAt(result.getTimestamp("created_at"));
         discount.setExpiredAt(result.getTimestamp("expired_at"));
 
+        if (discount.getUserId() <= 0) {
+            discount.setUserId(0);
+            discount.setMaxUses(1);
+            discount.setUsedCount(isUserUsedDiscount(conn, userId, discount.getId()) ? 1 : 0);
+        }
+
         LocalDateTime now = LocalDateTime.ofInstant(Calendar.now(), ZoneId.systemDefault());
         discount.setActive(discount.getUsedCount() < discount.getMaxUses() && now.isBefore(discount.getExpiredAt().toLocalDateTime()));
 
         return discount;
+    }
+
+    @Override
+    public boolean isUserUsedDiscount(int userId, int discountId) throws Exception {
+        try (Connection conn = DbConnect.getConnection()){
+            return isUserUsedDiscount(conn, userId, discountId);
+        }
+    }
+
+    private boolean isUserUsedDiscount(Connection conn, int userId, int discountId) throws Exception {
+        String query = "SELECT * FROM orders WHERE user_id = ? AND discount_id = ?";
+        try (PreparedStatement sql = conn.prepareStatement(query)){
+            sql.setInt(1, userId);
+            sql.setInt(2, discountId);
+            try (ResultSet result = sql.executeQuery()) {
+                return result.next();
+            }
+        }
     }
 }

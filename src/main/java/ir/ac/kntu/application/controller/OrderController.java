@@ -266,7 +266,7 @@ public class OrderController {
 
         Discount discount;
         try {
-            discount = discountService.getDiscountById(discountId);
+            discount = discountService.getDiscountById(currentUser.getUserId(), discountId);
         } catch (Exception e) {
             throw new Exception("Discount not found");
         }
@@ -324,7 +324,7 @@ public class OrderController {
     }
 
     private void checkDiscountValidity(Discount discount) throws Exception {
-        if (discount.getUserId() != currentUser.getUserId()) {
+        if (discount.getUserId() > 0 && discount.getUserId() != currentUser.getUserId()) {
             throw new Exception("You are not allowed to use this discount");
         }
         if (!isDiscountActive(discount)) {
@@ -334,7 +334,7 @@ public class OrderController {
 
     private void checkDiscountOrderValidity(Order order) throws Exception {
         if (order.getUserId() != currentUser.getUserId()) {
-            throw new Exception("You are not allowed to use this discount");
+            throw new Exception("You are not allowed to change this order");
         }
         if (!"pending".equals(order.getStatus())) {
             throw new Exception("Order is not pending");

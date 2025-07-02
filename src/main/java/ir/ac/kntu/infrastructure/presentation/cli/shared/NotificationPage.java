@@ -137,6 +137,7 @@ public class NotificationPage {
             case "new_discount" -> Print.BLUE;
             case "product_available" -> Print.MAGENTA;
             case "general_message" -> Print.WHITE;
+            case "info" -> Print.lightSKY;
             default -> Print.GRAY;
         };
     }

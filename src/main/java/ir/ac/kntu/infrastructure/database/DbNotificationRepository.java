@@ -23,7 +23,7 @@ public class DbNotificationRepository implements NotificationRepository {
 
     @Override
     public List<Notification> getUserNotifications(int userId) throws Exception {
-        String sql = "select * from notifications where user_id = ? ORDER BY created_at DESC";
+        String sql = "select * from notifications where user_id IS NULL OR user_id = ? ORDER BY created_at DESC";
         try (
                 Connection conn = DbConnect.getConnection();
                 PreparedStatement notif = conn.prepareStatement(sql);

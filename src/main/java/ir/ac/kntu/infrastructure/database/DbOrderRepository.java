@@ -113,7 +113,7 @@ public class DbOrderRepository implements OrderRepository {
                     order.setCreatedAt(resultSet.getTimestamp("created_at"));
                     order.setUpdatedAt(resultSet.getTimestamp("updated_at"));
                     order.setDiscountAmount(resultSet.getDouble("discount_amount"));
-                    order.setDiscount(DbDiscountRepository.getInstance().getDiscountById(conn, resultSet.getInt("discount_id")));
+                    order.setDiscount(DbDiscountRepository.getInstance().getDiscountById(conn, resultSet.getInt("discount_id"), order.getUserId()));
 
                     int addressId = resultSet.getInt("address_id");
                     order.setAddress(loadAddress(conn, addressId));
