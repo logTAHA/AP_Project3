@@ -138,11 +138,7 @@ public class OrderController {
             sendPrice /= 3;
         }
         if (currentUser.isSubscribed()) {
-            if (sendPrice == 60000) {
-                sendPrice /= 3;
-            } else {
-                sendPrice = 0;
-            }
+            sendPrice = (sendPrice == 60000) ? 20000 : 0;
         }
         return sendPrice;
     }
