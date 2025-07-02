@@ -142,7 +142,6 @@ public class UserService {
 
     private boolean subscribeStatus(Timestamp subscribedAt, Timestamp subscribedUntil) {
         if (subscribedAt == null || subscribedUntil == null) {
-            System.out.println("We have null subscribedAt or subscribedUntil");
             return false;
         }
 

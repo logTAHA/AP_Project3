@@ -88,6 +88,7 @@ public class DbDiscountRepository implements DiscountRepository {
         discount.setDiscountType(result.getString("discount_type"));
         discount.setDiscountValue(result.getDouble("discount_value"));
         discount.setMinOrderAmount(result.getDouble("min_order_amount"));
+        discount.setMaxOrderAmount(result.getDouble("max_order_amount"));
         discount.setMaxUses(result.getInt("max_uses"));
         discount.setUsedCount(result.getInt("used_count"));
         discount.setCreatedAt(result.getTimestamp("created_at"));

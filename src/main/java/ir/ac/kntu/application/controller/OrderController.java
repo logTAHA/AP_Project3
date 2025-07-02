@@ -31,6 +31,8 @@ public class OrderController {
     private DiscountService discountService = DiscountService.getInstance();
     private CurrentUser currentUser = CurrentUser.getInstance();
 
+    private double SUB_DISCOUNT = 5D; // 5%
+
     public void submitOrder(int addressId) throws Exception {
         if (!"user".equals(currentUser.getRole())) {
             throw new Exception("You are not allow to submit an order");
@@ -132,7 +134,17 @@ public class OrderController {
                 break;
             }
         }
-        return isInSameCity ? sendPrice / 3 : sendPrice;
+        if (isInSameCity) {
+            sendPrice /= 3;
+        }
+        if (currentUser.isSubscribed()) {
+            if (sendPrice == 60000) {
+                sendPrice /= 3;
+            } else {
+                sendPrice = 0;
+            }
+        }
+        return sendPrice;
     }
 
     public List<Order> getAllOrders() throws Exception {
@@ -224,7 +236,7 @@ public class OrderController {
         try {
             orderService.settleWithSeller(currentUser.getUserId(), sellerWallet);
         } catch (Exception e) {
-            throw new Exception(e);
+            throw new Exception("We can't settle with you\nyou can send a request or try again later");
         }
     }
 
@@ -239,7 +251,23 @@ public class OrderController {
         }
     }
 
+    private Order getOrderById(int orderId) throws Exception {
+        try {
+            return orderService.getOrderById(orderId);
+        } catch (Exception e) {
+            throw new Exception("Order not found");
+        }
+    }
+
     public void setOrderDiscount(int orderId, int discountId) throws Exception {
+        Order order = getOrderById(orderId);
+        checkDiscountOrderValidity(order);
+
+        if (discountId == 0) {
+            setOrderSubscribedDiscount(order.getId(), order.getTotalPrice());
+            return;
+        }
+
         Discount discount;
         try {
             discount = discountService.getDiscountById(discountId);
@@ -248,30 +276,43 @@ public class OrderController {
         }
         checkDiscountValidity(discount);
 
-        Order order;
-        try {
-            order = orderService.getOrderById(orderId);
-        } catch (Exception e) {
-            throw new Exception("Order not found");
-        }
-        checkDiscountOrderValidity(order);
+        double discountAmount = -1;
+        DecimalFormat decimalFormat = new DecimalFormat("#,###");
 
-        double discountAmount;
+        if (discount.getMinOrderAmount() > 0 && order.getTotalPrice() < discount.getMinOrderAmount()) {
+            throw new Exception("Order price is less than minimum, minimum amount: " + decimalFormat.format(discount.getMinOrderAmount()));
+        }
+        if (discount.getMaxOrderAmount() > 0 && order.getTotalPrice() > discount.getMaxOrderAmount()) {
+            throw new Exception("Order price is larger than maximum, maximum amount: " + decimalFormat.format(discount.getMaxOrderAmount()));
+        }
+
         if ("fixed".equals(discount.getDiscountType())) {
-            if (order.getTotalPrice() < discount.getMinOrderAmount()) {
-                DecimalFormat decimalFormat = new DecimalFormat("#,###");
-                throw new Exception("Order price is less than minimum, minimum amount: " + decimalFormat.format(discount.getMinOrderAmount()));
-            }
             discountAmount = discount.getDiscountValue();
-        } else {
-            if (discount.getDiscountValue() < 0 || discount.getDiscountValue() > 100) {
-                throw new Exception("Discount value must be between 0 and 100");
-            }
+        } else if ("percentage".equals(discount.getDiscountType())) {
             discountAmount = order.getTotalPrice() * (discount.getDiscountValue() / 100.0);
         }
 
+        sendSetDiscountRequest(discountAmount, orderId, discountId);
+    }
+
+    private void sendSetDiscountRequest(double discountAmount, int orderId, int discountId) throws Exception {
         try {
+            if (discountAmount < 0) {
+                throw new Exception("Error while getting discount amount");
+            }
             orderService.setOrderDiscount(orderId, discountId, discountAmount);
+        } catch (Exception e) {
+            throw new Exception("Unable to set order discount");
+        }
+    }
+
+    private void setOrderSubscribedDiscount(int orderId, double orderAmount) throws Exception {
+        if (!currentUser.isSubscribed()) {
+            throw new Exception("You are not subscribed");
+        }
+        double discountAmount = orderAmount * (SUB_DISCOUNT /100.0);
+        try {
+            orderService.setOrderDiscountToSubscribed(orderId, discountAmount);
         } catch (Exception e) {
             throw new Exception("Unable to set order discount");
         }

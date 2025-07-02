@@ -31,5 +31,7 @@ public interface OrderRepository {
 
     void setOrderDiscount(int orderId, int discountId, double discountAmount) throws Exception;
 
+    void setOrderDiscountToSubscribed(int orderId, double discountAmount) throws Exception;
+
     Order getOrderById(int orderId) throws Exception;
 }

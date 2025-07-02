@@ -78,7 +78,7 @@ public class UserMainPage {
         Print.print("7. Addresses", Print.lightSKY);
         Print.print("8. Notifications", Print.lightSKY);
         Print.print("9. Request And Support", Print.lightSKY);
-        Print.print("10. Subscribe", Print.lightSKY);
+        Print.print("10.Subscribe", Print.lightSKY);
         Print.print("q. quit\n", Print.RED);
         Print.printNoEnter("Select an option: ", Print.GRAY);
     }

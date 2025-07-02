@@ -10,6 +10,7 @@ public class Discount {
     private String discountType;
     private double discountValue;
     private double minOrderAmount;
+    private double maxOrderAmount;
     private int maxUses;
     private int usedCount;
     private Timestamp createdAt;
@@ -70,6 +71,14 @@ public class Discount {
 
     public void setMinOrderAmount(double minOrderAmount) {
         this.minOrderAmount = minOrderAmount;
+    }
+
+    public double getMaxOrderAmount() {
+        return maxOrderAmount;
+    }
+
+    public void setMaxOrderAmount(double maxOrderAmount) {
+        this.maxOrderAmount = maxOrderAmount;
     }
 
     public int getMaxUses() {

@@ -55,6 +55,7 @@ public class OrderRepositoryHelper {
     private void settleOrderOperation(Connection conn, ResultSet result, int sellerWallet, double amount) throws Exception {
         int orderId = result.getInt("orders.id");
         int productId = result.getInt("products.id");
+        int count = result.getInt("order_items.count");
 
         String settleQuery = "UPDATE order_items SET is_settled = TRUE WHERE order_id = ? AND product_id = ?";
         String addTransactionQu = "INSERT INTO transactions (type, amount, sender_wallet_id, receiver_wallet_id, note) VALUES (?, ?, ?, ?, ?)";
@@ -74,7 +75,8 @@ public class OrderRepositoryHelper {
             addTransaction.setDouble(2, amount);
             addTransaction.setInt(3, PLATFORM_WALLET);
             addTransaction.setInt(4, sellerWallet);
-            addTransaction.setString(5, "Order settled for order ID: " + orderId + ", product ID: " + productId + " with 10% fee");
+            addTransaction.setString(5, "Order settled for order ID: " + orderId +
+                    ", product ID: " + productId + " count: " + count + " with 10% fee");
             addTransaction.executeUpdate();
 
             transferPlatform.setDouble(1, amount);
@@ -289,6 +291,20 @@ public class OrderRepositoryHelper {
             sql.setInt(1, discountId);
             sql.setDouble(2, discountAmount);
             sql.setInt(3, orderId);
+            sql.executeUpdate();
+        } catch (Exception e) {
+            throw new Exception(e);
+        }
+    }
+
+    public void setOrderDiscountToSubscribed(int orderId, double discountAmount) throws Exception {
+        String query = "UPDATE orders SET discount_id = NULL, discount_amount = ? WHERE id = ?";
+        try (
+                Connection conn = DbConnect.getConnection();
+                PreparedStatement sql = conn.prepareStatement(query);
+        ) {
+            sql.setDouble(1, discountAmount);
+            sql.setInt(2, orderId);
             sql.executeUpdate();
         } catch (Exception e) {
             throw new Exception(e);

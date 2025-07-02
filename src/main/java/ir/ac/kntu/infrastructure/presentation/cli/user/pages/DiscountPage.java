@@ -1,7 +1,9 @@
 package ir.ac.kntu.infrastructure.presentation.cli.user.pages;
 
 import ir.ac.kntu.application.controller.DiscountController;
+import ir.ac.kntu.application.controller.UserController;
 import ir.ac.kntu.domain.model.Discount;
+import ir.ac.kntu.domain.model.dto.user.UserDtoUser;
 import ir.ac.kntu.infrastructure.presentation.cli.Print;
 import ir.ac.kntu.util.Calendar;
 
@@ -101,7 +103,6 @@ public class DiscountPage {
             waitForKey();
             return;
         }
-        LocalDate now = LocalDate.ofInstant(Calendar.now(), ZoneId.systemDefault());
         Print.print("Active: " + (discount.isActive() ? "Yes" : "No") + "\n", discount.isActive() ? Print.GREEN : Print.RED);
         Print.print("Discount ID: " + discount.getId() + "\nCode: " + discount.getCode(), Print.WHITE);
         if (discount.getDescription() != null && !discount.getDescription().isBlank()) {
@@ -110,15 +111,48 @@ public class DiscountPage {
         if ("percentage".equals(discount.getDiscountType())) {
             Print.print("Discount: " + discount.getDiscountValue() + "%", Print.BLUE);
         } else {
-            Print.print("Discount: " + decimalFormat.format(discount.getDiscountValue()) + " Toman" + "\nMin order amount:  " + decimalFormat.format(discount.getMinOrderAmount()), Print.BLUE);
+            Print.print("Discount: " + decimalFormat.format(discount.getDiscountValue()) + " Toman", Print.BLUE);
         }
+        printDiscountMinMax(discount.getMinOrderAmount(), discount.getMaxOrderAmount());
+
         Print.print("Max use: " + discount.getMaxUses() + "\nYou used: " + discount.getUsedCount() + "\n", Print.lightPURPLE);
+
+        printDiscountDates(discount);
+
+        waitForKey();
+    }
+
+    private void printDiscountDates(Discount discount) {
+        LocalDate now = LocalDate.ofInstant(Calendar.now(), ZoneId.systemDefault());
 
         Print.print("Created at: " + discount.getCreatedAt().toLocalDateTime().toLocalDate(), Print.WHITE);
         LocalDate expiredAt = discount.getExpiredAt().toLocalDateTime().toLocalDate();
         Print.printNoEnter("Expired at: " + expiredAt, Print.RED);
         Print.print(" (" + Math.max(ChronoUnit.DAYS.between(now,expiredAt), 0) + " day remaining)", Print.GRAY);
-        waitForKey();
+    }
+
+    private void printDiscountMinMax(double min, double max) {
+        if (min > 0) {
+            Print.print("\nMin order amount:  " + decimalFormat.format(min), Print.lightSKY);
+            if (max <= 0) {
+                System.out.println();
+            }
+        }
+        if (max > 0) {
+            if (min <= 0) {
+                System.out.println();
+            }
+            Print.print("Max order amount:  " + decimalFormat.format(max) + "\n", Print.lightSKY);
+        }
+    }
+
+    private boolean isUserSubscribed() {
+        try {
+            UserDtoUser user = UserController.getInstance().updateUserStatus();
+            return user.isSubscribed();
+        } catch (Exception ignored) {
+            return false;
+        }
     }
 
     public int selectDiscount() {
@@ -130,11 +164,25 @@ public class DiscountPage {
             return -1;
         }
         printDiscounts();
+        boolean isUserSubscribed = isUserSubscribed();
+        if (isUserSubscribed) {
+            Print.printNoEnter("*", Print.GREEN);
+            Print.print(" a. 5% subscriptions discount\n", Print.BLUE);
+        }
+
         Print.printNoEnter("Select a discount ID to apply or 'q' to cancel: ", Print.WHITE);
         String input = scanner.nextLine().trim().toLowerCase();
         if ("q".equals(input)) {
             return -1; // Cancel
         }
+        if ("a".equals(input) && isUserSubscribed) {
+            return 0;
+        }
+
+        return handleSelectDiscountInput(input);
+    }
+
+    private int handleSelectDiscountInput(String input) {
         int discountId = parseInt(input);
         if (discountId < 0) {
             Print.print("Invalid input", Print.RED);

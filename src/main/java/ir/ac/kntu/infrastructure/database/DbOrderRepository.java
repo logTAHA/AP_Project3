@@ -479,6 +479,11 @@ public class DbOrderRepository implements OrderRepository {
     }
 
     @Override
+    public void setOrderDiscountToSubscribed(int orderId, double discountAmount) throws Exception {
+        helper.setOrderDiscountToSubscribed(orderId, discountAmount);
+    }
+
+    @Override
     public Order getOrderById(int orderId) throws Exception {
         return helper.getOrderById(orderId);
     }

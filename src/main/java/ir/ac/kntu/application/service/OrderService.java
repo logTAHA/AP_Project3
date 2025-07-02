@@ -16,6 +16,7 @@ public class OrderService {
         return instance;
     }
 
+    /// //////////////////////////////////////////////////////////////////////
     private final OrderRepository ordRep = DbOrderRepository.getInstance();
 
     public void submitOrder(Order order) throws Exception {
@@ -72,5 +73,9 @@ public class OrderService {
 
     public Order getOrderById(int orderId) throws Exception {
         return ordRep.getOrderById(orderId);
+    }
+
+    public void setOrderDiscountToSubscribed(int orderId, double discountAmount) throws Exception {
+        ordRep.setOrderDiscountToSubscribed(orderId, discountAmount);
     }
 }
