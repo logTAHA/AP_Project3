@@ -1,7 +1,5 @@
 package ir.ac.kntu.infrastructure.presentation.cli.admin;
 
-import ir.ac.kntu.application.controller.UserController;
-import ir.ac.kntu.domain.model.dto.user.UserDto;
 import ir.ac.kntu.infrastructure.presentation.cli.Print;
 import ir.ac.kntu.infrastructure.presentation.cli.admin.pages.OrderPage;
 import ir.ac.kntu.infrastructure.presentation.cli.admin.pages.RequestsPage;

@@ -179,6 +179,11 @@ public class RequestPage {
         String message = scanner.nextLine().trim();
 
         request.setMessage(message);
+
+        sendAddRequest(request);
+    }
+
+    private void sendAddRequest(Request request) {
         try {
             reqCon.addRequest(request);
             Print.print("Request added successfully", Print.GREEN);
