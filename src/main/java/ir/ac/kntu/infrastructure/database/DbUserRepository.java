@@ -1,7 +1,8 @@
 package ir.ac.kntu.infrastructure.database;
 
-import ir.ac.kntu.domain.model.dto.user.UserDtoUser;
+import ir.ac.kntu.domain.model.dto.user.UserDto;
 import ir.ac.kntu.domain.repository.UserRepository;
+import org.json.JSONArray;
 import org.mindrot.jbcrypt.BCrypt;
 
 import java.sql.*;
@@ -258,7 +259,7 @@ public class DbUserRepository implements UserRepository {
     }
 
     @Override
-    public void signup(UserDtoUser user, String password) throws Exception {
+    public void signup(UserDto user, String password) throws Exception {
         String addUserQuery = "INSERT INTO users (username, password, email, number, name) VALUES (?, ?, ?, ?, ?)";
         String addWalletQuery = "INSERT INTO wallets (user_id, type) VALUES (?, 'user')";
 
@@ -330,7 +331,7 @@ public class DbUserRepository implements UserRepository {
     }
 
     @Override
-    public void registerShop(UserDtoUser user, String password, String optionalMessage) throws Exception {
+    public void registerShop(UserDto user, String password, String optionalMessage) throws Exception {
         try (Connection conn = DbConnect.getConnection()) {
             try {
                 conn.setAutoCommit(false);
@@ -469,5 +470,10 @@ public class DbUserRepository implements UserRepository {
     @Override
     public Timestamp getSubscribedUntil(int userId) throws Exception {
         return helper.getSubscribedUntil(userId);
+    }
+
+    @Override
+    public JSONArray getAdminAllowedRequestTypes(String username) throws Exception {
+        return helper.getAdminAllowedRequestTypes(username);
     }
 }

@@ -3,7 +3,7 @@ package ir.ac.kntu.infrastructure.presentation.cli.seller;
 import ir.ac.kntu.application.controller.RequestController;
 import ir.ac.kntu.application.controller.UserController;
 import ir.ac.kntu.domain.model.Request;
-import ir.ac.kntu.domain.model.dto.user.UserDtoUser;
+import ir.ac.kntu.domain.model.dto.user.UserDto;
 import ir.ac.kntu.infrastructure.presentation.cli.Print;
 import ir.ac.kntu.infrastructure.presentation.cli.seller.pages.*;
 
@@ -30,7 +30,7 @@ public class SellerMainPage {
         orderPage = new OrderPage(scanner);
     }
 
-    public void run(UserDtoUser user) {
+    public void run(UserDto user) {
         if (user == null) {
             Print.print("Error to get user", Print.RED);
             return;

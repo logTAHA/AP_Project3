@@ -3,7 +3,7 @@ package ir.ac.kntu.infrastructure.presentation.cli.user.pages;
 import ir.ac.kntu.application.controller.DiscountController;
 import ir.ac.kntu.application.controller.UserController;
 import ir.ac.kntu.domain.model.Discount;
-import ir.ac.kntu.domain.model.dto.user.UserDtoUser;
+import ir.ac.kntu.domain.model.dto.user.UserDto;
 import ir.ac.kntu.infrastructure.presentation.cli.Print;
 import ir.ac.kntu.util.Calendar;
 
@@ -148,7 +148,7 @@ public class DiscountPage {
 
     private boolean isUserSubscribed() {
         try {
-            UserDtoUser user = UserController.getInstance().updateUserStatus();
+            UserDto user = UserController.getInstance().updateUserStatus();
             return user.isSubscribed();
         } catch (Exception ignored) {
             return false;

@@ -3,7 +3,7 @@ package ir.ac.kntu.infrastructure.presentation.cli.user.pages;
 import ir.ac.kntu.application.controller.AddressController;
 import ir.ac.kntu.domain.model.Address;
 import ir.ac.kntu.domain.model.Province;
-import ir.ac.kntu.domain.model.dto.user.UserDtoUser;
+import ir.ac.kntu.domain.model.dto.user.UserDto;
 import ir.ac.kntu.infrastructure.presentation.cli.Print;
 
 import java.util.List;
@@ -19,7 +19,7 @@ public class AddressPage {
         this.scanner = scanner;
     }
 
-    public void run(UserDtoUser user) {
+    public void run(UserDto user) {
         updateProvinces();
         while (true) {
             clear();

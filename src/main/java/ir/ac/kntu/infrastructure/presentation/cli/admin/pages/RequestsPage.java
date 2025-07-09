@@ -3,27 +3,38 @@ package ir.ac.kntu.infrastructure.presentation.cli.admin.pages;
 import ir.ac.kntu.application.controller.RequestController;
 import ir.ac.kntu.application.controller.UserController;
 import ir.ac.kntu.domain.model.Request;
+import ir.ac.kntu.domain.model.RequestType;
+import ir.ac.kntu.domain.model.dto.user.UserDto;
 import ir.ac.kntu.infrastructure.presentation.cli.Print;
+import org.json.JSONArray;
 
 import java.util.Comparator;
 import java.util.List;
 import java.util.Scanner;
-import java.util.stream.Collectors;
 
 public class RequestsPage {
     private Scanner scanner;
     private List<Request> requests;
     private RequestController requestCon = RequestController.getInstance();
-    private UserController userCon = UserController.getInstance();
+    private UserController userCon;
+    private UserDto user;
 
     public RequestsPage(Scanner scanner) {
         this.scanner = scanner;
+        userCon = UserController.getInstance();
+        try {
+            user = userCon.updateUserStatus();
+        } catch (Exception e) {
+            Print.print("Error: " + e.getMessage(), Print.RED);
+        }
     }
+
 
     public void run() {
         while (true) {
             clear();
             updateRequests();
+            printAdminAllowedRequestTypes();
 
             if (requests.isEmpty()) {
                 Print.print("No requests to process.", Print.YELLOW);
@@ -44,13 +55,36 @@ public class RequestsPage {
         }
     }
 
+    private void printAdminAllowedRequestTypes() {
+        JSONArray types = user.getAllowedReqType();
+        if (types == null || types.isEmpty()) {
+            Print.print("You not allowed for any request types", Print.YELLOW);
+            return;
+        }
+        Print.print("You allowed for review this request types:", Print.GREEN);
+        for (int i = 0; i < types.length(); i++) {
+            Print.printNoEnter((i+1) + ". " + types.getString(i), (i%2 == 0) ? Print.lightSKY : Print.lightPURPLE);
+
+            boolean isLast = i == types.length() - 1;
+            boolean endOfRow = (i % 3 == 2);
+
+            if (!isLast && !endOfRow) {
+                Print.printNoEnter(" | ", Print.GRAY);
+            }
+
+            if (endOfRow || isLast) {
+                System.out.println();
+            }
+        }
+        System.out.println();
+    }
+
     private void updateRequests() {
         try {
             requests = requestCon.getAllRequests();
         } catch (Exception e) {
             Print.print("Error: " + e.getMessage(), Print.RED);
         }
-        requests = requests.stream().filter(request -> !"REGISTER_SHOP".equals(request.getType())).collect(Collectors.toList());
         Comparator<Request> comp = Comparator
                 .comparing((Request request) -> "pending".equals(request.getStatus()),Comparator.reverseOrder())
                 .thenComparing(Request::getCreateTime);
@@ -59,9 +93,10 @@ public class RequestsPage {
 
     private void printRequests() {
         for (Request request : requests) {
-            Print.print("\n------------------------------------------------", Print.GRAY);
+            Print.print("------------------------------------------------", Print.GRAY);
             Print.print("Request ID: " + request.getId(), Print.WHITE);
-            Print.print("Request Type: " + request.getType(), Print.WHITE);
+            String typeColor = getTypeColor(request.getType());
+            Print.print("Request Type: " + request.getType().name().toLowerCase().replace("_", " "), typeColor);
             String statusColor = switch (request.getStatus()) {
                 case "pending" -> Print.YELLOW;
                 case "accepted" -> Print.GREEN;
@@ -69,6 +104,17 @@ public class RequestsPage {
             };
             Print.print("Request Status: " + request.getStatus() + "\n", statusColor);
         }
+    }
+
+    private String getTypeColor(RequestType type) {
+        return switch (type) {
+            case REGISTER_SHOP -> Print.MAGENTA;
+            case PRODUCT_QUALITY_REPORT -> Print.RED;
+            case DISCREPANCY_ORDER_PRODUCT -> Print.lightPURPLE;
+            case ORDER_NOT_DELIVERED -> Print.CYAN;
+            case SETTING_PROBLEM -> Print.BLUE;
+            case OTHER -> Print.WHITE;
+        };
     }
 
     private void requestOperator(String input) {
@@ -100,16 +146,18 @@ public class RequestsPage {
             return;
         }
         Print.print("Request ID: " + request.getId(), Print.WHITE);
-        Print.print("Request Type: " + request.getType(), Print.WHITE);
+        Print.print("Request Type: " + request.getType().name().toLowerCase().replace("_", " "), getTypeColor(request.getType()));
         String statusColor = switch (request.getStatus()) {
             case "pending" -> Print.YELLOW;
             case "accepted" -> Print.GREEN;
             default -> Print.RED;
         };
         Print.print("\nRequest Status: " + request.getStatus() + "\n", statusColor);
-        Print.print("Request Message:\n" + request.getMessage(), Print.GRAY);
+        Print.print("Request Message:", Print.GRAY);
+        Print.print(request.getMessage() + "\n", Print.WHITE);
         if (request.getResponse() != null) {
-            Print.print("Request Response:\n" + request.getResponse(), Print.WHITE);
+            Print.print("Request Response:", Print.GRAY);
+            Print.print(request.getResponse() + "\n", Print.WHITE);
         }
         Print.print("Create Time: " + request.getCreateTime(), Print.GRAY);
         if (request.getResponseTime() != null) {
@@ -117,6 +165,7 @@ public class RequestsPage {
         }
         Print.print("\n- - User Info - - - - - - - - - - - - - - - - - - - - - - - - - ",Print.GRAY);
         printUserInfo(request.getUserId());
+        System.out.println();
 
         requestDetailOperator(request);
     }

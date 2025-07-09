@@ -1,7 +1,8 @@
 package ir.ac.kntu.infrastructure.presentation.cli.admin;
 
+import ir.ac.kntu.application.controller.UserController;
+import ir.ac.kntu.domain.model.dto.user.UserDto;
 import ir.ac.kntu.infrastructure.presentation.cli.Print;
-import ir.ac.kntu.infrastructure.presentation.cli.admin.pages.AuthenticationPage;
 import ir.ac.kntu.infrastructure.presentation.cli.admin.pages.OrderPage;
 import ir.ac.kntu.infrastructure.presentation.cli.admin.pages.RequestsPage;
 
@@ -9,24 +10,22 @@ import java.util.Scanner;
 
 public class AdminMainPage {
     private Scanner scanner;
-    private AuthenticationPage authPage;
     private RequestsPage requestPage;
     private OrderPage orderPage;
 
+
     public AdminMainPage(Scanner scanner) {
         this.scanner = scanner;
-        this.authPage = new AuthenticationPage(scanner);
-        this.requestPage = new RequestsPage(scanner);
         this.orderPage = new OrderPage(scanner);
+        this.requestPage = new RequestsPage(scanner);
     }
 
     public void run() {
         while (true) {
             clear();
             Print.print("Admin Main Page", Print.BLUE);
-            Print.print("1. Authentication Requests", Print.lightPURPLE);
-            Print.print("2. Requests", Print.lightPURPLE);
-            Print.print("3. Orders", Print.lightPURPLE);
+            Print.print("1. Requests", Print.lightPURPLE);
+            Print.print("2. Orders", Print.lightPURPLE);
             Print.print("q. quit\n", Print.RED);
             Print.printNoEnter("\nEnter your choice: ", Print.GRAY);
 
@@ -40,9 +39,8 @@ public class AdminMainPage {
 
     private void operator(String input) {
         switch (input) {
-            case "1" -> authPage.run();
-            case "2" -> requestPage.run();
-            case "3" -> orderPage.run();
+            case "1" -> requestPage.run();
+            case "2" -> orderPage.run();
             default -> Print.print("Invalid Input", Print.RED);
         }
     }

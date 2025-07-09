@@ -5,7 +5,7 @@ import java.sql.Timestamp;
 public class Request {
     private int requestId;
     private int userId;
-    private String type;
+    private RequestType type;
     private String status;
     private String message;
     private String response;
@@ -28,11 +28,11 @@ public class Request {
         this.userId = userId;
     }
 
-    public String getType() {
+    public RequestType getType() {
         return type;
     }
 
-    public void setType(String type) {
+    public void setType(RequestType type) {
         this.type = type;
     }
 

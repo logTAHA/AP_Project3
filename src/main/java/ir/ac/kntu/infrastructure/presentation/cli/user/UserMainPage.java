@@ -1,6 +1,6 @@
 package ir.ac.kntu.infrastructure.presentation.cli.user;
 
-import ir.ac.kntu.domain.model.dto.user.UserDtoUser;
+import ir.ac.kntu.domain.model.dto.user.UserDto;
 import ir.ac.kntu.infrastructure.presentation.cli.Print;
 import ir.ac.kntu.infrastructure.presentation.cli.shared.NotificationPage;
 import ir.ac.kntu.infrastructure.presentation.cli.user.pages.*;
@@ -35,7 +35,7 @@ public class UserMainPage {
 
     }
 
-    public void run(UserDtoUser user) {
+    public void run(UserDto user) {
         while (true) {
             try {
                 Print.clear();

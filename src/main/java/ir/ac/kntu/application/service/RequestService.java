@@ -25,8 +25,8 @@ public class RequestService {
         return reqRep.getAllUserRequests(userId);
     }
 
-    public void addRequest(String message, int userId) throws Exception {
-        reqRep.addRequest(message, userId, "USER_GENERAL");
+    public void addRequest(Request request) throws Exception {
+        reqRep.addRequest(request);
     }
 
     public void responseRequest(Request request, boolean isAccepted, String responseMessage) throws Exception {

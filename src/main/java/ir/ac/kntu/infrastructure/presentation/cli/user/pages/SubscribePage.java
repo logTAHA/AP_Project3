@@ -2,7 +2,7 @@ package ir.ac.kntu.infrastructure.presentation.cli.user.pages;
 
 import ir.ac.kntu.application.controller.SubscribeController;
 import ir.ac.kntu.application.controller.UserController;
-import ir.ac.kntu.domain.model.dto.user.UserDtoUser;
+import ir.ac.kntu.domain.model.dto.user.UserDto;
 import ir.ac.kntu.infrastructure.presentation.cli.Print;
 import ir.ac.kntu.util.Calendar;
 
@@ -21,7 +21,7 @@ public class SubscribePage {
 
     private SubscribeController subCon = SubscribeController.getInstance();
     private UserController userCon = UserController.getInstance();
-    private UserDtoUser user;
+    private UserDto user;
 
     public void run() {
         try {

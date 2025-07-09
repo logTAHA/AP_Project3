@@ -1,5 +1,7 @@
 package ir.ac.kntu.domain.model;
 
+import org.json.JSONArray;
+
 import java.sql.Timestamp;
 
 public class User {
@@ -23,6 +25,8 @@ public class User {
     private boolean isSubscribed = false;
     private Timestamp subscribedAt;
     private Timestamp subscribedUntil;
+    // admin limits
+    private JSONArray allowedReqType;
 
     public String getUsername() {
         return username;
@@ -182,5 +186,13 @@ public class User {
 
     public void setSubscribedUntil(Timestamp subscribedUntil) {
         this.subscribedUntil = subscribedUntil;
+    }
+
+    public JSONArray getAllowedReqType() {
+        return allowedReqType;
+    }
+
+    public void setAllowedReqType(JSONArray allowedReqType) {
+        this.allowedReqType = allowedReqType;
     }
 }

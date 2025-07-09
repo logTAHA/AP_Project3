@@ -1,6 +1,8 @@
 package ir.ac.kntu.infrastructure.database;
 
-import ir.ac.kntu.domain.model.dto.user.UserDtoUser;
+import ir.ac.kntu.domain.model.dto.user.UserDto;
+import org.json.JSONArray;
+import org.json.JSONObject;
 
 import java.sql.*;
 
@@ -323,7 +325,7 @@ public class UserRepositoryHelper {
         }
     }
 
-    public int insertShop(Connection conn, UserDtoUser user, String hashedPassword) throws Exception {
+    public int insertShop(Connection conn, UserDto user, String hashedPassword) throws Exception {
         String query = "INSERT INTO users (username, password, email, number, name, national_code, shop_name, shop_serial, role) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'seller')";
         try (PreparedStatement stmt = conn.prepareStatement(query, Statement.RETURN_GENERATED_KEYS)) {
             stmt.setString(1, user.getUsername());
@@ -375,4 +377,28 @@ public class UserRepositoryHelper {
             }
         }
     }
+
+    public JSONArray getAdminAllowedRequestTypes(String username) throws Exception {
+        String query = "SELECT admin_limits FROM users WHERE username = ?";
+        try (
+                Connection conn = DbConnect.getConnection();
+                PreparedStatement sql = conn.prepareStatement(query)
+        ) {
+            sql.setString(1, username);
+            try (ResultSet resultSet = sql.executeQuery()) {
+                if (resultSet.next()) {
+                    String jsonString = resultSet.getString("admin_limits");
+                    if (jsonString != null && !jsonString.isEmpty()) {
+                        JSONObject jsonObject = new JSONObject(jsonString);
+                        return jsonObject.getJSONArray("allowed_request_type");
+                    } else {
+                        return new JSONArray();
+                    }
+                } else {
+                    throw new Exception("User not found");
+                }
+            }
+        }
+    }
+
 }

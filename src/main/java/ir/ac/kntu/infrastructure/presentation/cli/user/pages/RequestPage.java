@@ -2,6 +2,7 @@ package ir.ac.kntu.infrastructure.presentation.cli.user.pages;
 
 import ir.ac.kntu.application.controller.RequestController;
 import ir.ac.kntu.domain.model.Request;
+import ir.ac.kntu.domain.model.RequestType;
 import ir.ac.kntu.infrastructure.presentation.cli.Print;
 
 import java.util.List;
@@ -70,10 +71,16 @@ public class RequestPage {
     }
 
     private void printRequests() {
+        if (requests == null || requests.isEmpty()) {
+            Print.print("You not send any request yet\n", Print.YELLOW);
+            return;
+        }
+
         for (Request request : requests) {
             Print.print("\n------------------------------------------------", Print.GRAY);
             Print.print("Request ID: " + request.getId(), Print.WHITE);
-            Print.print("Request Type: " + request.getType(), Print.WHITE);
+            String typeColor = getTypeColor(request.getType());
+            Print.print("Request Type: " + request.getType().name().toLowerCase().replace("_", " "), typeColor);
             String statusColor = switch (request.getStatus()) {
                 case "pending" -> Print.YELLOW;
                 case "accepted" -> Print.GREEN;
@@ -81,6 +88,17 @@ public class RequestPage {
             };
             Print.print("Request Status: " + request.getStatus() + "\n", statusColor);
         }
+    }
+
+    private String getTypeColor(RequestType type) {
+        return switch (type) {
+            case REGISTER_SHOP -> Print.MAGENTA;
+            case PRODUCT_QUALITY_REPORT -> Print.RED;
+            case DISCREPANCY_ORDER_PRODUCT -> Print.lightPURPLE;
+            case ORDER_NOT_DELIVERED -> Print.CYAN;
+            case SETTING_PROBLEM -> Print.BLUE;
+            case OTHER -> Print.WHITE;
+        };
     }
 
     private void printOptions() {
@@ -105,17 +123,14 @@ public class RequestPage {
         }
 
         Print.print("Request ID: " + request.getId(), Print.WHITE);
-        Print.print("Request Type: " + request.getType(), Print.WHITE);
+        Print.print("Request Type: " + request.getType().name().toLowerCase().replace("_", " "), getTypeColor(request.getType()));
         String statusColor = switch (request.getStatus()) {
             case "pending" -> Print.YELLOW;
             case "accepted" -> Print.GREEN;
             default -> Print.RED;
         };
         Print.print("\nRequest Status: " + request.getStatus() + "\n", statusColor);
-        Print.print("Request Message:\n" + request.getMessage(), Print.GRAY);
-        if (request.getResponse() != null) {
-            Print.print("Request Response:\n" + request.getResponse(), Print.WHITE);
-        }
+        printReqDetailMessageAndResponse(request);
         Print.print("Create Time: " + request.getCreateTime(), Print.GRAY);
         if (request.getResponseTime() != null) {
             Print.print("Response Time: " + request.getResponseTime(), Print.GRAY);
@@ -126,13 +141,46 @@ public class RequestPage {
         }
     }
 
+    private void printReqDetailMessageAndResponse(Request request) {
+        Print.print("Request Message:", Print.GRAY);
+        Print.print(request.getMessage() + "\n", Print.WHITE);
+        if (request.getResponse() != null) {
+            Print.print("Request Response:", Print.GRAY);
+            Print.print(request.getResponse() + "\n", Print.WHITE);
+        }
+    }
+
     private void addRequest() {
         clear();
+        RequestType[] types = RequestType.values();
+        for (int i = 0; i < types.length; i++) {
+            if (types[i] == RequestType.REGISTER_SHOP) {
+                continue;
+            }
+            Print.print(i + ") " + types[i].name().toLowerCase().replace("_", " "), (i%2 == 0) ? Print.lightSKY : Print.lightPURPLE);
+        }
+        Print.printNoEnter("Enter your subject: ", Print.WHITE);
+        String type = scanner.nextLine().trim();
+        int typeId;
+        try {
+            typeId = Integer.parseInt(type);
+        } catch (Exception e) {
+            Print.print("Enter a number", Print.RED);
+            return;
+        }
+        if (typeId > types.length - 1 || types[typeId] == RequestType.REGISTER_SHOP) {
+            Print.print("Invalid input", Print.RED);
+            return;
+        }
+        Request request = new Request();
+        request.setType(types[typeId]);
+
         Print.printNoEnter("Enter your request message: ", Print.WHITE);
         String message = scanner.nextLine().trim();
 
+        request.setMessage(message);
         try {
-            reqCon.addRequest(message);
+            reqCon.addRequest(request);
             Print.print("Request added successfully", Print.GREEN);
         } catch (Exception e) {
             Print.print("Error adding request: " + e.getMessage(), Print.RED);

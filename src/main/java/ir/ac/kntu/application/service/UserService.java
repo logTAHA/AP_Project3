@@ -1,7 +1,7 @@
 package ir.ac.kntu.application.service;
 
 import ir.ac.kntu.application.activeusers.CurrentUser;
-import ir.ac.kntu.domain.model.dto.user.UserDtoUser;
+import ir.ac.kntu.domain.model.dto.user.UserDto;
 import ir.ac.kntu.domain.repository.UserRepository;
 import ir.ac.kntu.infrastructure.database.DbUserRepository;
 import ir.ac.kntu.util.Calendar;
@@ -138,6 +138,12 @@ public class UserService {
                 subscribedAt,
                 subscribedUntil
         );
+
+        updateAdminStatus(username);
+    }
+
+    private void updateAdminStatus(String username) throws Exception {
+        currentUser.installAdminInfo(userRep.getAdminAllowedRequestTypes(username));
     }
 
     private boolean subscribeStatus(Timestamp subscribedAt, Timestamp subscribedUntil) {
@@ -164,7 +170,7 @@ public class UserService {
     }
 
     // User signup
-    public boolean signup(UserDtoUser user, String password) throws Exception {
+    public boolean signup(UserDto user, String password) throws Exception {
         isUniqueFieldValid(user.getUsername(), user.getEmail(), user.getNumber());
 
         userRep.signup(user, password);
@@ -173,7 +179,7 @@ public class UserService {
         return true;
     }
 
-    public boolean registerShop(UserDtoUser user, String password) throws Exception {
+    public boolean registerShop(UserDto user, String password) throws Exception {
         isUniqueFieldValid(user.getUsername(), user.getEmail(), user.getNumber());
 
         boolean shopNameExists;

@@ -1,6 +1,7 @@
 package ir.ac.kntu.application.activeusers;
 
 import ir.ac.kntu.domain.model.User;
+import org.json.JSONArray;
 
 import java.sql.Timestamp;
 
@@ -51,6 +52,10 @@ public class CurrentUser extends User {
         setSubscribed(subscribed);
         setSubscribedAt(subscribeAt);
         setSubscribedUntil(subscribedUntil);
+    }
+
+    public void installAdminInfo(JSONArray allowedReqTypes) {
+        setAllowedReqType(allowedReqTypes);
     }
 
 

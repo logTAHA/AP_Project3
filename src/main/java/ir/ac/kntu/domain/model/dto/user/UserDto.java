@@ -1,8 +1,10 @@
 package ir.ac.kntu.domain.model.dto.user;
 
+import org.json.JSONArray;
+
 import java.time.LocalDateTime;
 
-public class UserDtoUser {
+public class UserDto {
     private String username;
     private String email;
     private String number;
@@ -17,6 +19,7 @@ public class UserDtoUser {
     private boolean isSubscribed = false;
     private LocalDateTime subscribedAt;
     private LocalDateTime subscribedUntil;
+    private JSONArray allowedReqType;
 
     public String getUsername() {
         return username;
@@ -128,6 +131,14 @@ public class UserDtoUser {
 
     public void setSubscribedUntil(LocalDateTime subscribedUntil) {
         this.subscribedUntil = subscribedUntil;
+    }
+
+    public JSONArray getAllowedReqType() {
+        return allowedReqType;
+    }
+
+    public void setAllowedReqType(JSONArray allowedReqType) {
+        this.allowedReqType = allowedReqType;
     }
 
     @Override

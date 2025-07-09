@@ -1,7 +1,7 @@
 package ir.ac.kntu.infrastructure.presentation.cli;
 
 import ir.ac.kntu.application.controller.UserController;
-import ir.ac.kntu.domain.model.dto.user.UserDtoUser;
+import ir.ac.kntu.domain.model.dto.user.UserDto;
 import ir.ac.kntu.infrastructure.presentation.cli.admin.AdminMainPage;
 import ir.ac.kntu.infrastructure.presentation.cli.seller.SellerMainPage;
 import ir.ac.kntu.infrastructure.presentation.cli.user.UserMainPage;
@@ -10,7 +10,7 @@ import java.io.IOException;
 import java.util.Scanner;
 
 public class Cli {
-    private UserDtoUser user = null;
+    private UserDto user = null;
     private UserController userController = UserController.getInstance();
 
     private static final Scanner scanner = new Scanner(System.in);
@@ -101,7 +101,7 @@ public class Cli {
             } catch (IOException | InterruptedException e) {/**/}
             return;
         }
-        UserDtoUser newUser = new UserDtoUser();
+        UserDto newUser = new UserDto();
         newUser.setName(name);
         newUser.setUsername(username);
         newUser.setEmail(email);
@@ -130,25 +130,25 @@ public class Cli {
         Print.print("Shop Details\n", Print.GRAY);
         String shopName = prompt("Shop Name");
         String nationalCode = prompt("National Code");
-        UserDtoUser newUser = new UserDtoUser();
+        UserDto newUser = new UserDto();
         setUserDetailOne(name,username,email,newUser);
         setUserDetailTwo(number, shopName, nationalCode, newUser);
         sendRegisterRequest(newUser, password);
     }
 
-    private void setUserDetailOne(String name, String username, String email, UserDtoUser user) {
+    private void setUserDetailOne(String name, String username, String email, UserDto user) {
         user.setName(name);
         user.setUsername(username);
         user.setEmail(email);
     }
 
-    private void setUserDetailTwo(String number, String shopName, String nationalCode, UserDtoUser user) {
+    private void setUserDetailTwo(String number, String shopName, String nationalCode, UserDto user) {
         user.setNationalCode(nationalCode);
         user.setNumber(number);
         user.setShopName(shopName);
     }
 
-    private void sendRegisterRequest(UserDtoUser user, String password) {
+    private void sendRegisterRequest(UserDto user, String password) {
         boolean success;
         try {
             success = userController.registerShop(user, password);
@@ -167,7 +167,7 @@ public class Cli {
         }
     }
 
-    private void sendSignUpRequest(UserDtoUser user, String password) {
+    private void sendSignUpRequest(UserDto user, String password) {
         boolean success;
         try {
             success = userController.signup(user, password);

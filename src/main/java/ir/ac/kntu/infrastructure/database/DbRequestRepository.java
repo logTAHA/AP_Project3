@@ -1,6 +1,7 @@
 package ir.ac.kntu.infrastructure.database;
 
 import ir.ac.kntu.domain.model.Request;
+import ir.ac.kntu.domain.model.RequestType;
 import ir.ac.kntu.domain.repository.RequestRepository;
 
 import java.sql.Connection;
@@ -31,7 +32,7 @@ public class DbRequestRepository implements RequestRepository {
                     Request request = new Request();
                     request.setId(resultSet.getInt("id"));
                     request.setUserId(resultSet.getInt("user_id"));
-                    request.setType(resultSet.getString("type"));
+                    request.setType(RequestType.typeOf(resultSet.getString("type")));
                     request.setStatus(resultSet.getString("status"));
                     request.setMessage(resultSet.getString("message"));
                     request.setResponse(resultSet.getString("response"));
@@ -59,7 +60,7 @@ public class DbRequestRepository implements RequestRepository {
                     Request request = new Request();
                     request.setId(resultSet.getInt("id"));
                     request.setUserId(resultSet.getInt("user_id"));
-                    request.setType(resultSet.getString("type"));
+                    request.setType(RequestType.typeOf(resultSet.getString("type")));
                     request.setStatus(resultSet.getString("status"));
                     request.setMessage(resultSet.getString("message"));
                     request.setResponse(resultSet.getString("response"));
@@ -76,16 +77,16 @@ public class DbRequestRepository implements RequestRepository {
 
 
     @Override
-    public void addRequest(String message, int userId, String type) throws Exception {
+    public void addRequest(Request request) throws Exception {
         String query = "INSERT INTO user_requests (user_id, type, status, message) VALUES (?, ?, ?, ?)";
         try (
                 Connection conn = DbConnect.getConnection();
                 PreparedStatement addRequest = conn.prepareStatement(query)
         ) {
-            addRequest.setInt(1, userId);
-            addRequest.setString(2, type);
+            addRequest.setInt(1, request.getUserId());
+            addRequest.setString(2, request.getType().name());
             addRequest.setString(3, "pending");
-            addRequest.setString(4, message);
+            addRequest.setString(4, request.getMessage());
             addRequest.executeUpdate();
         } catch (Exception e) {
             throw new Exception("Error while adding request: " + e.getMessage());
@@ -101,14 +102,14 @@ public class DbRequestRepository implements RequestRepository {
                 Connection conn = DbConnect.getConnection();
                 PreparedStatement response = conn.prepareStatement(query);
                 PreparedStatement setVerify = conn.prepareStatement(query2);
-                PreparedStatement addNotification = conn.prepareStatement(query3);
+                PreparedStatement addNotification = conn.prepareStatement(query3)
         ){
             response.setString(1, isAccepted ? "accepted" : "rejected");
             response.setString(2, responseMessage);
             response.setInt(3, request.getId());
             response.executeUpdate();
 
-            if ("REGISTER_SHOP".equals(request.getType())) {
+            if (request.getType() == RequestType.REGISTER_SHOP) {
                 setVerify.setBoolean(1, isAccepted);
                 setVerify.setInt(2, request.getUserId());
                 setVerify.executeUpdate();

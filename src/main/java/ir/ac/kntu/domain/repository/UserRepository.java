@@ -1,6 +1,7 @@
 package ir.ac.kntu.domain.repository;
 
-import ir.ac.kntu.domain.model.dto.user.UserDtoUser;
+import ir.ac.kntu.domain.model.dto.user.UserDto;
+import org.json.JSONArray;
 
 import java.sql.Timestamp;
 
@@ -35,9 +36,9 @@ public interface UserRepository {
 
     void addFailedLoginAttempt(String username) throws Exception;
 
-    void signup(UserDtoUser user, String password) throws Exception;
+    void signup(UserDto user, String password) throws Exception;
 
-    void registerShop(UserDtoUser user, String password, String optionalMessage) throws Exception;
+    void registerShop(UserDto user, String password, String optionalMessage) throws Exception;
 
     void insertVerifyRequest(int userId, String optionalMessage) throws Exception;
 
@@ -69,6 +70,9 @@ public interface UserRepository {
 
     // get shop info
     String getShopFields(String field, String username) throws Exception;
+
+    //get admin info
+    JSONArray getAdminAllowedRequestTypes(String username) throws Exception;
 
     // add log
     void addLogSuccessLogin(String username) throws Exception;

@@ -2,7 +2,7 @@ package ir.ac.kntu.application.controller;
 
 import ir.ac.kntu.application.activeusers.CurrentUser;
 import ir.ac.kntu.application.service.UserService;
-import ir.ac.kntu.domain.model.dto.user.UserDtoUser;
+import ir.ac.kntu.domain.model.dto.user.UserDto;
 
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -39,7 +39,7 @@ public class UserController {
         };
     }
 
-    private UserDtoUser shopLogin(String shopSerial, String password) throws Exception {
+    private UserDto shopLogin(String shopSerial, String password) throws Exception {
         boolean result;
         try {
             result = userService.shopLogin(shopSerial, password);
@@ -57,7 +57,7 @@ public class UserController {
         return null;
     }
 
-    public UserDtoUser login(String identifier, String password) throws Exception {
+    public UserDto login(String identifier, String password) throws Exception {
         try {
             if (userService.isShopSerialExists(identifier)) {
                 return shopLogin(identifier, password);
@@ -87,7 +87,7 @@ public class UserController {
         return null;
     }
 
-    public UserDtoUser updateUserStatus() throws Exception {
+    public UserDto updateUserStatus() throws Exception {
         if (currUser == null || currUser.getUserId() <= 0) {
             throw new Exception("You can't update user status");
         }
@@ -101,8 +101,8 @@ public class UserController {
         return getUserDto();
     }
 
-    private UserDtoUser getUserDto() {
-        UserDtoUser dto = new UserDtoUser();
+    private UserDto getUserDto() {
+        UserDto dto = new UserDto();
         dto.setUsername(currUser.getUsername());
         dto.setEmail(currUser.getEmail());
         dto.setNumber(currUser.getNumber());
@@ -121,6 +121,7 @@ public class UserController {
             dto.setSubscribedAt(currUser.getSubscribedAt().toLocalDateTime());
             dto.setSubscribedUntil(currUser.getSubscribedUntil().toLocalDateTime());
         }
+        dto.setAllowedReqType(currUser.getAllowedReqType());
         return dto;
     }
 
@@ -138,7 +139,7 @@ public class UserController {
         return matcher.matches();
     }
 
-    public boolean signup(UserDtoUser user, String password) throws Exception {
+    public boolean signup(UserDto user, String password) throws Exception {
         user.setName(user.getName().trim().toLowerCase());
         checkDataForSignUp(user, password);
 
@@ -153,7 +154,7 @@ public class UserController {
         }
     }
 
-    public boolean registerShop(UserDtoUser user, String password) throws Exception {
+    public boolean registerShop(UserDto user, String password) throws Exception {
         if (user == null) {
             throw new Exception("User data is null");
         }
@@ -180,7 +181,7 @@ public class UserController {
         }
     }
 
-    private void checkDataForSignUp(UserDtoUser user, String password) throws Exception {
+    private void checkDataForSignUp(UserDto user, String password) throws Exception {
         checkName(user.getName());
 
         if (user.getUsername() == null || user.getUsername().length() > 20 || user.getUsername().length() < 4 || !user.getUsername().matches("[a-zA-Z0-9_]+")) {
