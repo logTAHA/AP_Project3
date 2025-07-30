@@ -1,8 +1,8 @@
 package ir.ac.kntu.infrastructure.presentation.cli;
 
+import ir.ac.kntu.domain.model.User;
 import ir.ac.kntu.domain.model.dto.user.ProductDtoUser;
 
-import java.io.IOException;
 import java.text.DecimalFormat;
 
 public class Print {
@@ -29,17 +29,22 @@ public class Print {
         System.out.print(colorCode + text + RESET);
     }
 
-    public static void clear() throws IOException, InterruptedException {
-        new ProcessBuilder("cmd", "/c", "cls").inheritIO().start().waitFor();
-        Print.print("-----------------------------Taha Shop-----------------------------", Print.BLUE);
-        Print.print("-------------------------------------------------------------------", Print.BLUE);
+    public static void clear() {
+        try {
+            new ProcessBuilder("cmd", "/c", "cls").inheritIO().start().waitFor();
+        } catch (Exception ignored) {}
+
+        Print.print("---------------------------------Taha Shop---------------------------------", Print.BLUE);
+        Print.print("---------------------------------------------------------------------------", Print.BLUE);
     }
 
-    public static void waitForKey() throws IOException, InterruptedException {
-        new ProcessBuilder("cmd", "/c", "pause").inheritIO().start().waitFor();
+    public static void waitForKey() {
+        try {
+            new ProcessBuilder("cmd", "/c", "pause").inheritIO().start().waitFor();
+        } catch (Exception ignored) {}
     }
 
-    public static void printProductCard(int prodId, ProductDtoUser prd) {
+    public static void printProductCart(int prodId, ProductDtoUser prd) {
         if (prd.getName() == null) {
             prd.setName("Name not entered");
         }
@@ -141,5 +146,155 @@ public class Print {
         } else {
             Print.print("  +-------------------------------------------------------------+", Print.WHITE);
         }
+    }
+
+    // print user cart
+    public static void printUserCart(User user1, User user2) {
+        String borderColor1 = getBorderColor(user1.getRole());
+        String borderColor2 = getBorderColor(user2.getRole());
+
+        // print header
+        printBorderUserCart(borderColor1, borderColor2);
+        printUsernameUserCart(user1.getUsername() + " (" + user1.getUserId() + ")",
+                              user2.getUsername() + " (" + user2.getUserId() + ")",
+                              borderColor1, borderColor2);
+        printBorderUserCart(borderColor1, borderColor2);
+
+        printItemUserCart("name: " + user1.getName(), "name: " + user2.getName(), borderColor1, borderColor2);
+        printItemUserCart("email: " + user1.getEmail(), "email: " + user2.getEmail(), borderColor1, borderColor2);
+        printItemUserCart("number: " + user1.getNumber(), "number: " + user2.getNumber(), borderColor1, borderColor2);
+        printRoleUserCart("role: " + user1.getRole(), "role: " + user2.getRole(), borderColor1, borderColor2);
+
+        printBorderUserCart(borderColor1, borderColor2);
+    }
+
+    private static void printRoleUserCart(String role1, String role2, String color1, String color2) {
+        Print.printNoEnter("| ", color1);
+        Print.printNoEnter(role1, color1);
+        for (int i = 0; i < 30 - role1.length(); i++) {
+            System.out.print(" ");
+        }
+        Print.printNoEnter(" |", color1);
+        /// ////////////////////////////////////////
+        Print.printNoEnter("  |  ", Print.GRAY);
+        /// ////////////////////////////////////////
+        Print.printNoEnter("| ", color2);
+        Print.printNoEnter(role2, color2);
+        for (int i = 0; i < 30 - role2.length(); i++) {
+            System.out.print(" ");
+        }
+        Print.print(" |", color2);
+    }
+
+    private static void printItemUserCart(String item1, String item2, String color1, String color2) {
+        Print.printNoEnter("| ", color1);
+        Print.printNoEnter(item1, Print.WHITE);
+        for (int i = 0; i < 30 - item1.length(); i++) {
+            System.out.print(" ");
+        }
+        Print.printNoEnter(" |", color1);
+        /// ////////////////////////////////////////
+        Print.printNoEnter("  |  ", Print.GRAY);
+        /// ////////////////////////////////////////
+        Print.printNoEnter("| ", color2);
+        Print.printNoEnter(item2, Print.WHITE);
+        for (int i = 0; i < 30 - item2.length(); i++) {
+            System.out.print(" ");
+        }
+        Print.print(" |", color2);
+    }
+
+    private static void printBorderUserCart(String borderColor1, String borderColor2) {
+        Print.printNoEnter("+--------------------------------+", borderColor1);
+        Print.printNoEnter("  |  ", Print.GRAY);
+        Print.print("+--------------------------------+", borderColor2);
+    }
+
+    private static void printUsernameUserCart(String username1, String username2, String color1, String color2) {
+        Print.printNoEnter("|", color1);
+        for (int i = 0; i < Math.floor((32 - (username1.length() + 10)) / 2.0); i++) {
+            System.out.print(" ");
+        }
+        Print.printNoEnter("username: ", Print.GRAY);
+        Print.printNoEnter(username1, Print.WHITE);
+        for (int i = 0; i < Math.ceil((32 - (username1.length() + 10)) / 2.0); i++) {
+            System.out.print(" ");
+        }
+        Print.printNoEnter("|", color1);
+        /// ////////////////////////////////////////
+        Print.printNoEnter("  |  ", Print.GRAY);
+        /// ////////////////////////////////////////
+        Print.printNoEnter("|", color2);
+        for (int i = 0; i < Math.floor((32 - (username2.length() + 10)) / 2.0); i++) {
+            System.out.print(" ");
+        }
+        Print.printNoEnter("username: ", Print.GRAY);
+        Print.printNoEnter(username2, Print.WHITE);
+        for (int i = 0; i < Math.ceil((32 - (username2.length() + 10)) / 2.0); i++) {
+            System.out.print(" ");
+        }
+        Print.print("|", color2);
+    }
+
+    // print single
+    public static void printUserCart(User user) {
+        String borderColor = getBorderColor(user.getRole());
+
+        // print header
+        printBorderUserCart(borderColor);
+        printUsernameUserCart(user.getUsername() + " (" + user.getUserId() + ")", borderColor);
+        printBorderUserCart(borderColor);
+
+        printItemUserCart("name: " + user.getName(), borderColor);
+        printItemUserCart("email: " + user.getEmail(), borderColor);
+        printItemUserCart("number: " + user.getNumber(), borderColor);
+        printRoleUserCart("role: " + user.getRole(), borderColor);
+
+        printBorderUserCart(borderColor);
+    }
+
+    private static void printRoleUserCart(String role, String color) {
+        Print.printNoEnter("| ", color);
+        Print.printNoEnter(role, color);
+        for (int i = 0; i < 30 - role.length(); i++) {
+            System.out.print(" ");
+        }
+        Print.print(" |", color);
+    }
+
+    private static void printItemUserCart(String item, String color) {
+        Print.printNoEnter("| ", color);
+        Print.printNoEnter(item, Print.WHITE);
+        for (int i = 0; i < 30 - item.length(); i++) {
+            System.out.print(" ");
+        }
+        Print.print(" |", color);
+    }
+
+    private static void printBorderUserCart(String borderColor) {
+        Print.print("+--------------------------------+", borderColor);
+    }
+
+    private static void printUsernameUserCart(String username, String color) {
+        Print.printNoEnter("|", color);
+        for (int i = 0; i < Math.floor((32 - (username.length() + 10)) / 2.0); i++) {
+            System.out.print(" ");
+        }
+        Print.printNoEnter("username: ", Print.GRAY);
+        Print.printNoEnter(username, Print.WHITE);
+        for (int i = 0; i < Math.ceil((32 - (username.length() + 10)) / 2.0); i++) {
+            System.out.print(" ");
+        }
+        Print.print("|", color);
+    }
+
+    private static String getBorderColor(String role) {
+        return switch (role) {
+            case "user" -> Print.WHITE;
+            case "seller" -> Print.BLUE;
+            case "admin" -> Print.GREEN;
+            case "moderator" -> Print.lightPURPLE;
+            default -> Print.RED;
+        };
     }
 }

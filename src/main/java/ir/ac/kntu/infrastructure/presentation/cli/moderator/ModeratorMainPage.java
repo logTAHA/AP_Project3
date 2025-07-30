@@ -1,0 +1,46 @@
+package ir.ac.kntu.infrastructure.presentation.cli.moderator;
+
+import ir.ac.kntu.infrastructure.presentation.cli.Print;
+import ir.ac.kntu.infrastructure.presentation.cli.moderator.pages.ModeratorCheckUsers;
+
+import java.util.Scanner;
+
+public class ModeratorMainPage {
+    private Scanner scanner;
+
+    private ModeratorCheckUsers moderatorUsers;
+
+    public ModeratorMainPage(Scanner scanner) {
+        this.scanner = scanner;
+        moderatorUsers = new ModeratorCheckUsers(scanner);
+    }
+
+    public void run() {
+        while (true) {
+            Print.clear();
+
+            printOptions();
+            String input = scanner.nextLine().trim().toLowerCase();
+            if ("q".equals(input)) {
+                return;
+            }
+            optionOperator(input);
+        }
+    }
+
+    private void optionOperator(String input) {
+        switch (input) {
+            case "a" -> moderatorUsers.run();
+            default -> {
+                Print.print("Invalid option: ", Print.RED);
+                Print.waitForKey();
+            }
+        }
+    }
+
+    private void printOptions() {
+        Print.print("a. users", Print.lightPURPLE);
+        Print.print("q. quit", Print.RED);
+        Print.printNoEnter("\nEnter your options: ", Print.GRAY);
+    }
+}

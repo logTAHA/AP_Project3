@@ -21,12 +21,15 @@ public class User {
     private int failedLoginCount = 0;
     private boolean isUserBlocked = false;
     private boolean isVerified = false;
-    //subscribe
+    // subscribe
     private boolean isSubscribed = false;
     private Timestamp subscribedAt;
     private Timestamp subscribedUntil;
     // admin limits
     private JSONArray allowedReqType;
+    // moderator
+    private int creatorId;
+    private int moderatorLevel;
 
     public String getUsername() {
         return username;
@@ -194,5 +197,21 @@ public class User {
 
     public void setAllowedReqType(JSONArray allowedReqType) {
         this.allowedReqType = allowedReqType;
+    }
+
+    public int getCreatorId() {
+        return creatorId;
+    }
+
+    public void setCreatorId(int creatorId) {
+        this.creatorId = creatorId;
+    }
+
+    public int getModeratorLevel() {
+        return moderatorLevel;
+    }
+
+    public void setModeratorLevel(int moderatorLevel) {
+        this.moderatorLevel = moderatorLevel;
     }
 }

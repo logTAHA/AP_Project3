@@ -16,7 +16,7 @@ public class CurrentUser extends User {
         return instance;
     }
 
-    public void installCurrUser(String username, String email, String number, String name) {
+    public void setCurrUser(String username, String email, String number, String name) {
         setUsername(username);
         setEmail(email);
         setNumber(number);
@@ -24,40 +24,44 @@ public class CurrentUser extends User {
     }
 
 
-    public void installAccountInfo(int userId, double balance, String role, boolean isVerified) {
+    public void setAccountInfo(int userId, double balance, String role, boolean isVerified) {
         setUserId(userId);
         setBalance(balance);
         setRole(role);
         setVerified(isVerified);
     }
 
-    public void installTimestamps(Timestamp createTime, Timestamp lastLoginTime, Timestamp accountLockUntil) {
+    public void setTimestamps(Timestamp createTime, Timestamp lastLoginTime, Timestamp accountLockUntil) {
         setCreateTime(createTime);
         setLastLoginTime(lastLoginTime);
         setAccountLockUntil(accountLockUntil);
     }
 
-    public void installSecurityStatus(int failedLoginCount, boolean isBlock) {
+    public void setSecurityStatus(int failedLoginCount, boolean isBlock) {
         setFailedLoginAttemptCountTemp(failedLoginCount);
         setUserBlocked(isBlock);
     }
 
-    public void installShopInfo(String shopName, String shopSerial, String nationalCode) {
+    public void setShopInfo(String shopName, String shopSerial, String nationalCode) {
         setShopName(shopName);
         setShopSerial(shopSerial);
         setNationalCode(nationalCode);
     }
 
-    public void installSubscribeInfo(boolean subscribed, Timestamp subscribeAt, Timestamp subscribedUntil) {
+    public void setSubscribeInfo(boolean subscribed, Timestamp subscribeAt, Timestamp subscribedUntil) {
         setSubscribed(subscribed);
         setSubscribedAt(subscribeAt);
         setSubscribedUntil(subscribedUntil);
     }
 
-    public void installAdminInfo(JSONArray allowedReqTypes) {
+    public void setAdminInfo(JSONArray allowedReqTypes) {
         setAllowedReqType(allowedReqTypes);
     }
 
+    public void setModeratorInfo(int creatorId, int moderatorLevel) {
+        setCreatorId(creatorId);
+        setModeratorLevel(moderatorLevel);
+    }
 
     @Override
     public String toString() {

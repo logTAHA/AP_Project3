@@ -89,7 +89,7 @@ public class ShopPage {
     }
 
     private void printProduct(int insteadId, ProductDtoUser product) {
-        Print.printProductCard(insteadId, product);
+        Print.printProductCart(insteadId, product);
     }
 
     private void printOptions() {

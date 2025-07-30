@@ -20,6 +20,9 @@ public class UserDto {
     private LocalDateTime subscribedAt;
     private LocalDateTime subscribedUntil;
     private JSONArray allowedReqType;
+    // moderator
+    private int creatorId;
+    private int moderatorLevel;
 
     public String getUsername() {
         return username;
@@ -139,6 +142,22 @@ public class UserDto {
 
     public void setAllowedReqType(JSONArray allowedReqType) {
         this.allowedReqType = allowedReqType;
+    }
+
+    public int getCreatorId() {
+        return creatorId;
+    }
+
+    public void setCreatorId(int creatorId) {
+        this.creatorId = creatorId;
+    }
+
+    public int getModeratorLevel() {
+        return moderatorLevel;
+    }
+
+    public void setModeratorLevel(int moderatorLevel) {
+        this.moderatorLevel = moderatorLevel;
     }
 
     @Override

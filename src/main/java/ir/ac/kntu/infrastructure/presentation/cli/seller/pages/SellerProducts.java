@@ -12,7 +12,6 @@ import ir.ac.kntu.util.Sort;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
-import java.io.IOException;
 import java.util.*;
 
 public class SellerProducts {
@@ -99,7 +98,7 @@ public class SellerProducts {
     }
 
     private void printProduct(int insteadId, ProductDtoUser product) {
-        Print.printProductCard(insteadId, product);
+        Print.printProductCart(insteadId, product);
     }
 
     private void printOptions() {
@@ -174,18 +173,14 @@ public class SellerProducts {
         if ("<".equals(input)) {
             if (status == 1 || status == 0) {
                 Print.print("Invalid input", Print.YELLOW);
-                try {
-                    Print.waitForKey();
-                } catch (IOException | InterruptedException e) {/**/}
+                Print.waitForKey();
                 return;
             }
             currentPage--;
         } else if (">".equals(input)) {
             if (status == 2 || status == 0) {
                 Print.print("Invalid input", Print.YELLOW);
-                try {
-                    Print.waitForKey();
-                } catch (IOException | InterruptedException e) {/**/}
+                Print.waitForKey();
                 return;
             }
             currentPage++;

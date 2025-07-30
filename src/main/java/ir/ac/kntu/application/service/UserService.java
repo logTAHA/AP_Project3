@@ -100,32 +100,32 @@ public class UserService {
 
     public void updateCurrentUser(String username) throws Exception {
         int userId = userRep.getUserId(username);
-        currentUser.installCurrUser(
+        currentUser.setCurrUser(
                 username,
                 userRep.getEmail(username),
                 userRep.getNumber(username),
                 userRep.getName(username)
         );
 
-        currentUser.installAccountInfo(
+        currentUser.setAccountInfo(
                 userId,
                 userRep.getUserBalance(userId),
                 userRep.getUserRole(username),
                 userRep.isUserVerified(username)
         );
 
-        currentUser.installTimestamps(
+        currentUser.setTimestamps(
                 userRep.getCreateTime(username),
                 userRep.getLastLoginTime(username),
                 null
         );
 
-        currentUser.installSecurityStatus(
+        currentUser.setSecurityStatus(
                 0,
                 false
         );
 
-        currentUser.installShopInfo(
+        currentUser.setShopInfo(
                 userRep.getShopFields("shop_name", username),
                 userRep.getShopFields("shop_serial", username),
                 userRep.getShopFields("national_code", username)
@@ -133,7 +133,7 @@ public class UserService {
 
         Timestamp subscribedAt = userRep.getSubscribedAt(currentUser.getUserId());
         Timestamp subscribedUntil = userRep.getSubscribedUntil(currentUser.getUserId());
-        currentUser.installSubscribeInfo(
+        currentUser.setSubscribeInfo(
                 subscribeStatus(subscribedAt, subscribedUntil),
                 subscribedAt,
                 subscribedUntil
@@ -143,7 +143,7 @@ public class UserService {
     }
 
     private void updateAdminStatus(String username) throws Exception {
-        currentUser.installAdminInfo(userRep.getAdminAllowedRequestTypes(username));
+        currentUser.setAdminInfo(userRep.getAdminAllowedRequestTypes(username));
     }
 
     private boolean subscribeStatus(Timestamp subscribedAt, Timestamp subscribedUntil) {

@@ -1,0 +1,23 @@
+package ir.ac.kntu.application.service;
+
+import ir.ac.kntu.domain.model.User;
+import ir.ac.kntu.domain.repository.ModeratorRepository;
+import ir.ac.kntu.infrastructure.database.DbModeratorRepository;
+
+import java.util.List;
+
+public class ModeratorService {
+    private static final ModeratorService instance = new ModeratorService();
+
+    private ModeratorService() {}
+
+    public static ModeratorService getInstance() {
+        return instance;
+    }
+
+    private ModeratorRepository moderatorRep = DbModeratorRepository.getInstance();
+
+    public List<User> getAllUsers() throws Exception {
+        return moderatorRep.getAllUsers();
+    }
+}

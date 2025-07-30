@@ -6,7 +6,6 @@ import ir.ac.kntu.domain.model.dto.user.ProductDtoUser;
 import ir.ac.kntu.domain.model.dto.user.UserDto;
 import ir.ac.kntu.infrastructure.presentation.cli.Print;
 
-import java.io.IOException;
 import java.text.DecimalFormat;
 import java.util.ArrayList;
 import java.util.List;
@@ -78,9 +77,7 @@ public class CartPage {
             products = productCon.getProductsInUserCart();
         } catch (Exception e) {
             Print.print("Error: " + e, Print.RED);
-            try {
-                Print.waitForKey();
-            } catch (IOException | InterruptedException ex) {/**/}
+            Print.waitForKey();
             return false;
         }
         if (products == null) {
@@ -109,7 +106,7 @@ public class CartPage {
     }
 
     private void printProduct(int insteadId, ProductDtoUser product) {
-        Print.printProductCard(insteadId, product);
+        Print.printProductCart(insteadId, product);
     }
 
     private void printOptions() {
@@ -146,9 +143,7 @@ public class CartPage {
             case "<":
                 if (status == 1 || status == 0) {
                     Print.print("Invalid input", Print.YELLOW);
-                    try {
-                        Print.waitForKey();
-                    } catch (IOException | InterruptedException e) {/**/}
+                    Print.waitForKey();
                     return;
                 }
                 currentPage--;
@@ -156,18 +151,14 @@ public class CartPage {
             case ">":
                 if (status == 2 || status == 0) {
                     Print.print("Invalid input", Print.YELLOW);
-                    try {
-                        Print.waitForKey();
-                    } catch (IOException | InterruptedException e) {/**/}
+                    Print.waitForKey();
                     return;
                 }
                 currentPage++;
                 return;
             default:
                 Print.print("Invalid input", Print.RED);
-                try {
-                    Print.waitForKey();
-                } catch (IOException | InterruptedException e) {/**/}
+                Print.waitForKey();
         }
     }
 
@@ -200,8 +191,6 @@ public class CartPage {
         }
         Print.print("\nOrder submitted", Print.GREEN);
         Print.print("To complete your order, navigate to the orders section", Print.GRAY);
-        try {
-            Print.waitForKey();
-        } catch (Exception ignored) {}
+        Print.waitForKey();
     }
 }

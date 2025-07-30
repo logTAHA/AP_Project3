@@ -3,10 +3,10 @@ package ir.ac.kntu.infrastructure.presentation.cli;
 import ir.ac.kntu.application.controller.UserController;
 import ir.ac.kntu.domain.model.dto.user.UserDto;
 import ir.ac.kntu.infrastructure.presentation.cli.admin.AdminMainPage;
+import ir.ac.kntu.infrastructure.presentation.cli.moderator.ModeratorMainPage;
 import ir.ac.kntu.infrastructure.presentation.cli.seller.SellerMainPage;
 import ir.ac.kntu.infrastructure.presentation.cli.user.UserMainPage;
 
-import java.io.IOException;
 import java.util.Scanner;
 
 public class Cli {
@@ -41,9 +41,7 @@ public class Cli {
                     return false;
                 default:
                     Print.print("Just enter 1 or 2 or 3 or q!", Print.RED);
-                    try {
-                        Print.waitForKey();
-                    } catch (Exception ignored) {}
+                    Print.waitForKey();
             }
         }
     }
@@ -73,9 +71,7 @@ public class Cli {
             user = userController.login(username, password);
         } catch (Exception e) {
             Print.print("Error: " + e.getMessage(), Print.RED);
-            try {
-                Print.waitForKey();
-            } catch (Exception ignored) {}
+            Print.waitForKey();
             return false;
         }
         return user != null;
@@ -96,9 +92,7 @@ public class Cli {
 
         if (!password.equals(confirmPass)) {
             Print.print("Password and confirmation do not match.", Print.YELLOW);
-            try {
-                Print.waitForKey();
-            } catch (IOException | InterruptedException e) {/**/}
+            Print.waitForKey();
             return;
         }
         UserDto newUser = new UserDto();
@@ -122,9 +116,7 @@ public class Cli {
         String confirmPass = prompt("confirm password");
         if (!password.equals(confirmPass)) {
             Print.print("Password and confirmation do not match.", Print.YELLOW);
-            try {
-                Print.waitForKey();
-            } catch (Exception ignored) {}
+            Print.waitForKey();
             return;
         }
         Print.print("Shop Details\n", Print.GRAY);
@@ -154,16 +146,12 @@ public class Cli {
             success = userController.registerShop(user, password);
         } catch (Exception e) {
             Print.print("Error: " + e.getMessage(), Print.YELLOW);
-            try {
-                Print.waitForKey();
-            } catch (Exception ignored) {}
+            Print.waitForKey();
             return;
         }
         if (success) {
             Print.print("signed up successfully " + user.getUsername() + " now you can login", Print.GREEN);
-            try {
-                Print.waitForKey();
-            } catch (Exception ignored) {}
+            Print.waitForKey();
         }
     }
 
@@ -173,16 +161,12 @@ public class Cli {
             success = userController.signup(user, password);
         } catch (Exception e) {
             Print.print("Error: " + e.getMessage(), Print.YELLOW);
-            try {
-                Print.waitForKey();
-            } catch (Exception ignored) {}
+            Print.waitForKey();
             return;
         }
         if (success) {
             Print.print("signed up successfully " + user.getUsername() + " now you can login", Print.GREEN);
-            try {
-                Print.waitForKey();
-            } catch (Exception ignored) {}
+            Print.waitForKey();
         }
     }
 
@@ -211,6 +195,11 @@ public class Cli {
             if ("admin".equals(user.getRole())) {
                 AdminMainPage adminUi = new AdminMainPage(scanner);
                 adminUi.run();
+            }
+
+            if ("moderator".equals(user.getRole())) {
+                ModeratorMainPage moderatorUi = new ModeratorMainPage(scanner);
+                moderatorUi.run();
             }
         }
     }
