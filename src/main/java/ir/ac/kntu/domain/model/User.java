@@ -12,14 +12,15 @@ public class User {
     private String number;
     private String name;
     private String role;
-    private String shopName;
-    private String shopSerial;
-    private String nationalCode;
     private Timestamp createTime;
     private Timestamp lastLoginTime;
     private Timestamp accountLockUntil = null;
     private int failedLoginCount = 0;
     private boolean isUserBlocked = false;
+    // shop
+    private String shopName;
+    private String shopSerial;
+    private String nationalCode;
     private boolean isVerified = false;
     // subscribe
     private boolean isSubscribed = false;
@@ -119,7 +120,7 @@ public class User {
         this.accountLockUntil = accountLockUntil;
     }
 
-    public int getFailedLoginAttemptCountTemp() {
+    public int getFailedLoginAttemptCount() {
         return failedLoginCount;
     }
 
@@ -149,14 +150,6 @@ public class User {
 
     public void setNationalCode(String nationalCode) {
         this.nationalCode = nationalCode;
-    }
-
-    public int getFailedLoginCount() {
-        return failedLoginCount;
-    }
-
-    public void setFailedLoginCount(int failedLoginCount) {
-        this.failedLoginCount = failedLoginCount;
     }
 
     public boolean isVerified() {

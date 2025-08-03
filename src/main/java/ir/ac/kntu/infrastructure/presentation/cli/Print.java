@@ -150,8 +150,8 @@ public class Print {
 
     // print user cart
     public static void printUserCart(User user1, User user2) {
-        String borderColor1 = getBorderColor(user1.getRole());
-        String borderColor2 = getBorderColor(user2.getRole());
+        String borderColor1 = getUserRoleColor(user1.getRole());
+        String borderColor2 = getUserRoleColor(user2.getRole());
 
         // print header
         printBorderUserCart(borderColor1, borderColor2);
@@ -238,7 +238,7 @@ public class Print {
 
     // print single
     public static void printUserCart(User user) {
-        String borderColor = getBorderColor(user.getRole());
+        String borderColor = getUserRoleColor(user.getRole());
 
         // print header
         printBorderUserCart(borderColor);
@@ -288,7 +288,7 @@ public class Print {
         Print.print("|", color);
     }
 
-    private static String getBorderColor(String role) {
+    public static String getUserRoleColor(String role) {
         return switch (role) {
             case "user" -> Print.WHITE;
             case "seller" -> Print.BLUE;

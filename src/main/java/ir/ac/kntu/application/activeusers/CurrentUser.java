@@ -73,7 +73,7 @@ public class CurrentUser extends User {
                 "createTime= " + getCreateTime() + "\n" +
                 "lastLoginTime= " + getLastLoginTime() + "\n" +
                 "accountLockUntil= " + getAccountLockUntil() + "\n" +
-                "failedLoginAttemptCountTemp= " + getFailedLoginAttemptCountTemp() + "\n" +
+                "failedLoginAttemptCountTemp= " + getFailedLoginAttemptCount() + "\n" +
                 "isUserBlocked= " + isUserBlocked() + "\n" +
                 '}';
     }

@@ -65,7 +65,7 @@ public class RequestsPage {
         for (int i = 0; i < types.length(); i++) {
             Print.printNoEnter((i+1) + ". " + types.getString(i), (i%2 == 0) ? Print.lightSKY : Print.lightPURPLE);
 
-            boolean isLast = i == types.length() - 1;
+            boolean isLast = (i == types.length() - 1);
             boolean endOfRow = (i % 3 == 2);
 
             if (!isLast && !endOfRow) {
