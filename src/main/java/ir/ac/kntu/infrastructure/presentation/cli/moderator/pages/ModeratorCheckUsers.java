@@ -129,7 +129,8 @@ public class ModeratorCheckUsers {
         }
         Print.print("", Print.WHITE);
 
-        Print.waitForKey();
+        // operator
+        userFullPageOption(user);
     }
 
     private void printGeneralInfo(User user, String color) {
@@ -186,5 +187,34 @@ public class ModeratorCheckUsers {
     private void printModeratorDependencies(User user) {
         Print.print("creator id: " + user.getCreatorId(), Print.WHITE);
         Print.print("level: " + user.getModeratorLevel(), Print.BLUE);
+    }
+
+    // full user page operators
+    private void userFullPageOption(User user) {
+        System.out.println();
+
+        Print.print("a. " + (user.isUserBlocked() ? "unblock" : "block") + " this user", Print.RED);
+        Print.print("q. back", Print.RED);
+
+        // operate
+        userFullPageOperator(user);
+    }
+
+    private void userFullPageOperator(User user) {
+        String input = scanner.nextLine().trim().toLowerCase();
+
+        switch (input) {
+            case "a" -> changeBlockStatus(user);
+            default -> {}
+        }
+    }
+
+    private void changeBlockStatus(User user) {
+        try {
+            moderatorCon.changeBlockStatus(!user.isUserBlocked(), user.getUserId());
+        } catch (Exception e) {
+            Print.print("Error: " + e.getMessage(), Print.RED);
+            Print.waitForKey();
+        }
     }
 }

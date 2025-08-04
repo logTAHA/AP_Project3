@@ -71,6 +71,11 @@ public interface UserRepository {
     // get shop info
     String getShopFields(String field, String username) throws Exception;
 
+    //get moderator
+    int getUserModeratorLevel(int userId) throws Exception;
+
+    int getUserCreatorId(int userId) throws Exception;
+
     //get admin info
     JSONArray getAdminAllowedRequestTypes(String username) throws Exception;
 

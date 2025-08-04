@@ -401,4 +401,29 @@ public class UserRepositoryHelper {
         }
     }
 
+    public int getUserModeratorLevel(int userId) throws Exception {
+        String query = "SELECT moderator_level FROM users WHERE userId = ?";
+        try (Connection conn = DbConnect.getConnection();
+             PreparedStatement sql = conn.prepareStatement(query)) {
+
+            sql.setInt(1, userId);
+            try (ResultSet resultSet = sql.executeQuery()) {
+                resultSet.next();
+                return resultSet.getInt("moderator_level");
+            }
+        }
+    }
+
+    public int getUserCreatorId(int userId) throws Exception {
+        String query = "SELECT created_by FROM users WHERE userId = ?";
+        try (Connection conn = DbConnect.getConnection();
+             PreparedStatement sql = conn.prepareStatement(query)) {
+
+            sql.setInt(1, userId);
+            try (ResultSet resultSet = sql.executeQuery()) {
+                resultSet.next();
+                return resultSet.getInt("created_by");
+            }
+        }
+    }
 }

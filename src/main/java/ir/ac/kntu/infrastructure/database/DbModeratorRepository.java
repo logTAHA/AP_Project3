@@ -29,7 +29,7 @@ public class DbModeratorRepository implements ModeratorRepository {
 
         try (
                 Connection conn = DbConnect.getConnection();
-                PreparedStatement sql = conn.prepareStatement(query);
+                PreparedStatement sql = conn.prepareStatement(query)
         ){
             List<User> users = new ArrayList<>();
             try (ResultSet resultSet = sql.executeQuery()) {
@@ -40,6 +40,23 @@ public class DbModeratorRepository implements ModeratorRepository {
             return users;
         }
     }
+
+    @Override
+    public User getUserById(int userId) throws Exception {
+        String query = "SELECT * FROM users where userId = ?";
+
+        try (
+                Connection conn = DbConnect.getConnection();
+                PreparedStatement stmt = conn.prepareStatement(query)
+                ){
+            stmt.setInt(1, userId);
+            try (ResultSet resultSet = stmt.executeQuery()) {
+                resultSet.next();
+                return getUserByResultSet(resultSet, conn);
+            }
+        }
+    }
+
 
     private User getUserByResultSet(ResultSet resultSet, Connection conn) throws Exception {
         User user = new User();
@@ -111,5 +128,19 @@ public class DbModeratorRepository implements ModeratorRepository {
         LocalDateTime now = LocalDateTime.ofInstant(Calendar.now(), ZoneId.systemDefault());
 
         return !(subAt.isAfter(now) || now.isAfter(subUntil));
+    }
+
+    /// //////////////////////////////////////////////////////////////////////////////////////////
+    @Override
+    public void changeBlockStatus(boolean setToBlocked, int userId) throws Exception {
+        String query = "UPDATE users SET isBlock = ? WHERE userId = ?";
+        try (
+                Connection conn = DbConnect.getConnection();
+                PreparedStatement stmt = conn.prepareStatement(query);
+                ){
+            stmt.setBoolean(1, setToBlocked);
+            stmt.setInt(2, userId);
+            stmt.executeUpdate();
+        }
     }
 }

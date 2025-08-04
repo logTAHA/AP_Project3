@@ -20,4 +20,12 @@ public class ModeratorService {
     public List<User> getAllUsers() throws Exception {
         return moderatorRep.getAllUsers();
     }
+
+    public User getUserById(int userId) throws Exception {
+        return moderatorRep.getUserById(userId);
+    }
+
+    public void changeBlockStatus(boolean setToBlocked, int userId) throws Exception {
+        moderatorRep.changeBlockStatus(setToBlocked, userId);
+    }
 }

@@ -423,6 +423,16 @@ public class DbUserRepository implements UserRepository {
     }
 
     @Override
+    public int getUserModeratorLevel(int userId) throws Exception {
+        return helper.getUserModeratorLevel(userId);
+    }
+
+    @Override
+    public int getUserCreatorId(int userId) throws Exception {
+        return helper.getUserCreatorId(userId);
+    }
+
+    @Override
     public Timestamp getCreateTime(String username) throws Exception {
         return helper.getCreateTime(username);
     }

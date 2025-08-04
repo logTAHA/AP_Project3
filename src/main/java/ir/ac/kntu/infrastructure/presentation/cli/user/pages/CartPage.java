@@ -3,7 +3,6 @@ package ir.ac.kntu.infrastructure.presentation.cli.user.pages;
 import ir.ac.kntu.application.controller.OrderController;
 import ir.ac.kntu.application.controller.ProductController;
 import ir.ac.kntu.domain.model.dto.user.ProductDtoUser;
-import ir.ac.kntu.domain.model.dto.user.UserDto;
 import ir.ac.kntu.infrastructure.presentation.cli.Print;
 
 import java.text.DecimalFormat;
@@ -26,7 +25,7 @@ public class CartPage {
         this.scanner = scanner;
     }
 
-    public void run(UserDto user) {
+    public void run() {
         ProductPage productPage = new ProductPage(scanner);
 
         while (true) {

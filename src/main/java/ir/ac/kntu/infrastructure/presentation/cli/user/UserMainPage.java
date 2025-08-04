@@ -48,7 +48,7 @@ public class UserMainPage {
             }
             switch (input) {
                 case "1" -> shop.run();
-                case "2" -> cart.run(user);
+                case "2" -> cart.run();
                 case "3" -> order.run();
                 case "4" -> discount.run();
                 case "5" -> wallet.run();
@@ -59,9 +59,7 @@ public class UserMainPage {
                 case "10" -> subscribe.run();
                 default -> {
                     Print.print("Invalid Input", Print.RED);
-                    try {
-                        Print.waitForKey();
-                    } catch (Exception ignored) {}
+                    Print.waitForKey();
                 }
             }
         }

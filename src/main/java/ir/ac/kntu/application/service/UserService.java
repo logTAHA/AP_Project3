@@ -139,6 +139,10 @@ public class UserService {
                 subscribedUntil
         );
 
+        currentUser.setModeratorInfo(userRep.getUserCreatorId(currentUser.getUserId()),
+                userRep.getUserModeratorLevel(currentUser.getUserId())
+        );
+
         updateAdminStatus(username);
     }
 

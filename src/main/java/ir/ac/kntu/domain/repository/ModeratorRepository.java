@@ -6,4 +6,8 @@ import java.util.List;
 
 public interface ModeratorRepository {
     List<User> getAllUsers() throws Exception;
+
+    void changeBlockStatus(boolean setToBlocked, int userId) throws Exception;
+
+    User getUserById(int userId) throws Exception;
 }
