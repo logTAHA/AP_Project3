@@ -266,12 +266,26 @@ public class UserService {
         userRep.changePassword(password, userId);
     }
 
+    public void changeUsername(String username, int userId) throws Exception {
+        boolean usernameExists;
+        try {
+            usernameExists = userRep.isUsernameExist(username);
+        } catch (Exception e) {
+            throw new Exception("error to check uniqueness of username");
+        }
+        if (usernameExists) {
+            throw new Exception("Username is already exists");
+        }
+
+        userRep.changeField("username", username, userId);
+    }
+
     public void changeNumber(String number, int userId) throws Exception {
         boolean phoneNumberExists;
         try {
             phoneNumberExists = userRep.isPhoneNumberExists(number);
         } catch (Exception e) {
-            throw new Exception(e.getMessage());
+            throw new Exception("error to check uniqueness of number");
         }
         if (phoneNumberExists) {
             throw new Exception("Phone-Number is already exists");
@@ -285,7 +299,7 @@ public class UserService {
         try {
             isEmailExists = userRep.isEmailExists(email);
         } catch (Exception e) {
-            throw new Exception(e.getMessage());
+            throw new Exception("error to check uniqueness of email");
         }
         if (isEmailExists) {
             throw new Exception("Email is already exists");

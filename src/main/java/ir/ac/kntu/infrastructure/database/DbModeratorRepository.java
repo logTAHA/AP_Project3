@@ -143,4 +143,17 @@ public class DbModeratorRepository implements ModeratorRepository {
             stmt.executeUpdate();
         }
     }
+
+    @Override
+    public void changeAdminLimits(JSONObject limits, int targetId) throws Exception {
+        String query = "UPDATE users SET admin_limits = ? WHERE userId = ?";
+        try (
+                Connection conn = DbConnect.getConnection();
+                PreparedStatement stmt = conn.prepareStatement(query);
+        ){
+            stmt.setString(1, limits.toString());
+            stmt.setInt(2, targetId);
+            stmt.executeUpdate();
+        }
+    }
 }

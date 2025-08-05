@@ -352,7 +352,10 @@ public class DbUserRepository implements UserRepository {
 
     @Override
     public void changeField(String field, String value, int userId) throws Exception {
-        if (!"name".equals(field) && !"number".equals(field) && !"email".equals(field) && !"shop_name".equals(field) && !"national_code".equals(field)) {
+        if (!"name".equals(field) && !"username".equals(field) &&
+                !"number".equals(field) && !"email".equals(field) &&
+                !"shop_name".equals(field) && !"national_code".equals(field)) {
+
             throw new Exception(field + " is not allow to change");
         }
 

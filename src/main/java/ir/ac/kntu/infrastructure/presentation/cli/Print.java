@@ -155,9 +155,10 @@ public class Print {
 
         // print header
         printBorderUserCart(borderColor1, borderColor2);
-        printUsernameUserCart(user1.getUsername() + " (" + user1.getUserId() + ")",
-                              user2.getUsername() + " (" + user2.getUserId() + ")",
-                              borderColor1, borderColor2);
+        printUsernameUserCart(user1.getUsername() + " (" + user1.getUserId() + (user1.isUserBlocked() ? " blocked" : "") + ")",
+                    user2.getUsername() + " (" + user2.getUserId() + (user2.isUserBlocked() ? " blocked" : "") + ")",
+                              user1.isUserBlocked() ? Print.RED : borderColor1,
+                              user2.isUserBlocked() ? Print.RED : borderColor2);
         printBorderUserCart(borderColor1, borderColor2);
 
         printItemUserCart("name: " + user1.getName(), "name: " + user2.getName(), borderColor1, borderColor2);
@@ -212,12 +213,11 @@ public class Print {
 
     private static void printUsernameUserCart(String username1, String username2, String color1, String color2) {
         Print.printNoEnter("|", color1);
-        for (int i = 0; i < Math.floor((32 - (username1.length() + 10)) / 2.0); i++) {
+        for (int i = 0; i < Math.floor((32 - username1.length()) / 2.0); i++) {
             System.out.print(" ");
         }
-        Print.printNoEnter("username: ", Print.GRAY);
-        Print.printNoEnter(username1, Print.WHITE);
-        for (int i = 0; i < Math.ceil((32 - (username1.length() + 10)) / 2.0); i++) {
+        Print.printNoEnter(username1, color1);
+        for (int i = 0; i < Math.ceil((32 - username1.length()) / 2.0); i++) {
             System.out.print(" ");
         }
         Print.printNoEnter("|", color1);
@@ -225,12 +225,11 @@ public class Print {
         Print.printNoEnter("  |  ", Print.GRAY);
         /// ////////////////////////////////////////
         Print.printNoEnter("|", color2);
-        for (int i = 0; i < Math.floor((32 - (username2.length() + 10)) / 2.0); i++) {
+        for (int i = 0; i < Math.floor((32 - username2.length()) / 2.0); i++) {
             System.out.print(" ");
         }
-        Print.printNoEnter("username: ", Print.GRAY);
-        Print.printNoEnter(username2, Print.WHITE);
-        for (int i = 0; i < Math.ceil((32 - (username2.length() + 10)) / 2.0); i++) {
+        Print.printNoEnter(username2, color2);
+        for (int i = 0; i < Math.ceil((32 - username2.length()) / 2.0); i++) {
             System.out.print(" ");
         }
         Print.print("|", color2);
@@ -242,7 +241,8 @@ public class Print {
 
         // print header
         printBorderUserCart(borderColor);
-        printUsernameUserCart(user.getUsername() + " (" + user.getUserId() + ")", borderColor);
+        printUsernameUserCart(user.getUsername() + " (" + user.getUserId() + (user.isUserBlocked() ? " blocked" : "") + ")"
+                , user.isUserBlocked() ? Print.RED : borderColor);
         printBorderUserCart(borderColor);
 
         printItemUserCart("name: " + user.getName(), borderColor);
@@ -277,12 +277,11 @@ public class Print {
 
     private static void printUsernameUserCart(String username, String color) {
         Print.printNoEnter("|", color);
-        for (int i = 0; i < Math.floor((32 - (username.length() + 10)) / 2.0); i++) {
+        for (int i = 0; i < Math.floor((32 - username.length()) / 2.0); i++) {
             System.out.print(" ");
         }
-        Print.printNoEnter("username: ", Print.GRAY);
-        Print.printNoEnter(username, Print.WHITE);
-        for (int i = 0; i < Math.ceil((32 - (username.length() + 10)) / 2.0); i++) {
+        Print.printNoEnter(username, color);
+        for (int i = 0; i < Math.ceil((32 - username.length()) / 2.0); i++) {
             System.out.print(" ");
         }
         Print.print("|", color);

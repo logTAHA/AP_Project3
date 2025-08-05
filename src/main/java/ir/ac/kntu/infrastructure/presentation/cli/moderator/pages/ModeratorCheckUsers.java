@@ -1,6 +1,7 @@
 package ir.ac.kntu.infrastructure.presentation.cli.moderator.pages;
 
 import ir.ac.kntu.application.controller.ModeratorController;
+import ir.ac.kntu.domain.model.RequestType;
 import ir.ac.kntu.domain.model.User;
 import ir.ac.kntu.infrastructure.presentation.cli.Print;
 import ir.ac.kntu.util.Calendar;
@@ -24,6 +25,9 @@ public class ModeratorCheckUsers {
 
     private ModeratorController moderatorCon = ModeratorController.getInstance();
     private List<User> users = new ArrayList<>();
+
+    // filter vars
+    String roleFilter = null;
 
     public void run() {
         while (true) {
@@ -71,6 +75,10 @@ public class ModeratorCheckUsers {
 
     private void printOptions() {
         Print.print("\nenter user id or username", Print.WHITE);
+        Print.print("a. search user (by id, username, email or number)", Print.WHITE);
+        Print.print("b. search user by name", Print.WHITE);
+        Print.print("c. filter by role" + (roleFilter != null ? " (filtered by " + roleFilter + ")" : ""), Print.WHITE);
+        Print.print("r. reset all changes", Print.WHITE);
         Print.print("q. back", Print.RED);
         Print.printNoEnter("\nEnter your options: ", Print.GRAY);
     }
@@ -194,7 +202,18 @@ public class ModeratorCheckUsers {
         System.out.println();
 
         Print.print("a. " + (user.isUserBlocked() ? "unblock" : "block") + " this user", Print.RED);
+        Print.print("b. change name", Print.WHITE);
+        Print.print("c. change username", Print.WHITE);
+        Print.print("d. change email", Print.WHITE);
+        Print.print("e. change number", Print.WHITE);
+        if ("admin".equals(user.getRole())) {
+            Print.print("g. change admin limits", Print.WHITE);
+        }
+        Print.print("f. change password", Print.YELLOW);
         Print.print("q. back", Print.RED);
+
+
+        Print.printNoEnter("\nEnter your option: ", Print.GRAY);
 
         // operate
         userFullPageOperator(user);
@@ -204,17 +223,117 @@ public class ModeratorCheckUsers {
         String input = scanner.nextLine().trim().toLowerCase();
 
         switch (input) {
+            case "q" -> {}
             case "a" -> changeBlockStatus(user);
-            default -> {}
+            case "b" -> changeBasicInfo(user.getUserId(), "name");
+            case "c" -> changeBasicInfo(user.getUserId(), "username");
+            case "d" -> changeBasicInfo(user.getUserId(), "email");
+            case "e" -> changeBasicInfo(user.getUserId(), "number");
+            case "f" -> changeBasicInfo(user.getUserId(), "password");
+            case "g" -> {
+                if (!"admin".equals(user.getRole())) {
+                    Print.print("Invalid option", Print.RED);
+                    Print.waitForKey();
+                    return;
+                }
+                changeAdminLimits(user);
+            }
+            default -> {
+                Print.print("Invalid option", Print.RED);
+                Print.waitForKey();
+            }
         }
     }
 
     private void changeBlockStatus(User user) {
         try {
             moderatorCon.changeBlockStatus(!user.isUserBlocked(), user.getUserId());
+            Print.print("User '" + user.getUserId() + "' " + (user.isUserBlocked() ? "unblocked" : "blocked") + " successfully", Print.GREEN);
         } catch (Exception e) {
             Print.print("Error: " + e.getMessage(), Print.RED);
-            Print.waitForKey();
         }
+        Print.waitForKey();
+    }
+
+    private void changeBasicInfo(int targetId, String field) {
+        Print.clear();
+        Print.printNoEnter("Enter the new " + field + " for user " + targetId + ": ", Print.WHITE);
+        String newValue = scanner.nextLine().trim();
+
+        if ("password".equals(field)) {
+            Print.printNoEnter("Retype the password: ", Print.WHITE);
+            String confirm = scanner.nextLine().trim();
+            if (!confirm.equals(newValue)) {
+                Print.print("passwords do not match", Print.RED);
+                Print.waitForKey();
+                return;
+            }
+        }
+
+        Print.printNoEnter("Are you sure you wanna change user " + targetId + " " + field + " to '" + newValue + "'? [default n] ", Print.WHITE);
+        String confirm = scanner.nextLine().trim().toLowerCase();
+        if (!"y".equals(confirm)) {
+            Print.print("Operation canceled", Print.RED);
+            Print.waitForKey();
+            return;
+        }
+
+        try {
+            moderatorCon.changeBasicInfo(targetId, field, newValue);
+            Print.print("User '" + targetId + "' " + field + " changed to '" + newValue + "' successfully", Print.GREEN);
+        } catch (Exception e) {
+            Print.print("Error: " + e.getMessage(), Print.RED);
+        }
+        Print.waitForKey();
+    }
+
+    private void changeAdminLimits(User user) {
+        if (!"admin".equals(user.getRole())) {
+            Print.print("This user is not admin", Print.RED);
+            Print.waitForKey();
+            return;
+        }
+
+        Print.clear();
+        printAdminDependencies(user);
+        Print.print("\n--Change admin limits--------------------------------------------", Print.BLUE);
+        Print.print("type 'q' at any step to cancel and go back", Print.GRAY);
+        int i = 0;
+        List<String> selectedTypes = new ArrayList<>();
+
+        for (RequestType type : RequestType.values()) {
+            Print.printNoEnter(i+1 + ": " + type.name() + " | can admin check this request? [default n]: ", i%2 == 0 ? Print.lightSKY : Print.lightPURPLE);
+            String input = scanner.nextLine().trim().toLowerCase();
+            if ("q".equals(input)) {
+                return;
+            } else if ("y".equals(input)) {
+                selectedTypes.add(type.name());
+            }
+            i++;
+        }
+
+        sendNewAdminLimits(selectedTypes, user.getUserId());
+    }
+
+    private void sendNewAdminLimits(List<String> limits, int targetId) {
+        StringBuilder newLimits = new StringBuilder("{\"allowed_request_type\": [");
+        int counter = 0;
+        for (String type : limits) {
+            newLimits.append("\"").append(type).append("\"");
+            if (counter < limits.size() - 1) {
+                newLimits.append(", ");
+            }
+            counter++;
+        }
+        newLimits.append("]}");
+
+        try {
+            moderatorCon.changeAdminLimits(newLimits.toString(), targetId);
+            Print.print("Admin limits changed successfully", Print.GREEN);
+        } catch (Exception e) {
+            Print.print("Error: " + e.getMessage(), Print.RED);
+        }
+
+        Print.waitForKey();
     }
 }
