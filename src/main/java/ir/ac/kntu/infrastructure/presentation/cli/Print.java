@@ -241,8 +241,8 @@ public class Print {
 
         // print header
         printBorderUserCart(borderColor);
-        printUsernameUserCart(user.getUsername() + " (" + user.getUserId() + (user.isUserBlocked() ? " blocked" : "") + ")"
-                , user.isUserBlocked() ? Print.RED : borderColor);
+        printUsernameUserCart(user.getUsername() + " (" + user.getUserId() + (user.isUserBlocked() ? " blocked" : "") + ")",
+                user.isUserBlocked() ? Print.RED : borderColor);
         printBorderUserCart(borderColor);
 
         printItemUserCart("name: " + user.getName(), borderColor);

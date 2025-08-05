@@ -3,7 +3,6 @@ package ir.ac.kntu.application.service;
 import ir.ac.kntu.domain.model.User;
 import ir.ac.kntu.domain.repository.ModeratorRepository;
 import ir.ac.kntu.infrastructure.database.DbModeratorRepository;
-import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.util.List;

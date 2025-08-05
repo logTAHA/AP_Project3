@@ -27,7 +27,7 @@ public class ModeratorCheckUsers {
     private List<User> users = new ArrayList<>();
 
     // filter vars
-    String roleFilter = null;
+    private String roleFilter = null;
 
     public void run() {
         while (true) {
@@ -298,18 +298,18 @@ public class ModeratorCheckUsers {
         printAdminDependencies(user);
         Print.print("\n--Change admin limits--------------------------------------------", Print.BLUE);
         Print.print("type 'q' at any step to cancel and go back", Print.GRAY);
-        int i = 0;
+        int counter = 0;
         List<String> selectedTypes = new ArrayList<>();
 
         for (RequestType type : RequestType.values()) {
-            Print.printNoEnter(i+1 + ": " + type.name() + " | can admin check this request? [default n]: ", i%2 == 0 ? Print.lightSKY : Print.lightPURPLE);
+            Print.printNoEnter(counter +1 + ": " + type.name() + " | can admin check this request? [default n]: ", counter %2 == 0 ? Print.lightSKY : Print.lightPURPLE);
             String input = scanner.nextLine().trim().toLowerCase();
             if ("q".equals(input)) {
                 return;
             } else if ("y".equals(input)) {
                 selectedTypes.add(type.name());
             }
-            i++;
+            counter++;
         }
 
         sendNewAdminLimits(selectedTypes, user.getUserId());
