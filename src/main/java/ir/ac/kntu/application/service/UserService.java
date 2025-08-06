@@ -175,7 +175,7 @@ public class UserService {
 
     // User signup
     public boolean signup(UserDto user, String password) throws Exception {
-        isUniqueFieldValid(user.getUsername(), user.getEmail(), user.getNumber());
+        isBasicFieldsUnique(user.getUsername(), user.getEmail(), user.getNumber());
 
         userRep.signup(user, password);
         userRep.addLogSignup(user.getUsername());
@@ -184,7 +184,7 @@ public class UserService {
     }
 
     public boolean registerShop(UserDto user, String password) throws Exception {
-        isUniqueFieldValid(user.getUsername(), user.getEmail(), user.getNumber());
+        isBasicFieldsUnique(user.getUsername(), user.getEmail(), user.getNumber());
 
         boolean shopNameExists;
         try {
@@ -214,7 +214,7 @@ public class UserService {
         return true;
     }
 
-    private void isUniqueFieldValid(String username, String email, String number) throws Exception {
+    public void isBasicFieldsUnique(String username, String email, String number) throws Exception {
         // Check if the username exists
         boolean isUsernameExists;
         try {

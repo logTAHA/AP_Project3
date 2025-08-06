@@ -13,4 +13,8 @@ public interface ModeratorRepository {
     User getUserById(int userId) throws Exception;
 
     void changeAdminLimits(JSONObject limits, int targetId) throws Exception;
+
+    void createAdmin(User user, String password) throws Exception;
+
+    void createModerator(User user, String password) throws Exception;
 }

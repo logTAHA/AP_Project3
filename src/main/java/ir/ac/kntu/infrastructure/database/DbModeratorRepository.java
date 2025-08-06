@@ -4,6 +4,7 @@ import ir.ac.kntu.domain.model.User;
 import ir.ac.kntu.domain.repository.ModeratorRepository;
 import ir.ac.kntu.util.Calendar;
 import org.json.JSONObject;
+import org.mindrot.jbcrypt.BCrypt;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -70,7 +71,11 @@ public class DbModeratorRepository implements ModeratorRepository {
         user.setRole(resultSet.getString("role"));
         // admin
         if ("admin".equals(user.getRole())) {
-            JSONObject jsonObject = new JSONObject(resultSet.getString("admin_limits"));
+            String jsonStr = resultSet.getString("admin_limits");
+            if (jsonStr == null) {
+                throw new Exception("admin limits for user " + user.getUserId() + " is null");
+            }
+            JSONObject jsonObject = new JSONObject(jsonStr);
             user.setAllowedReqType(jsonObject.getJSONArray("allowed_request_type"));
         }
         // moderator
@@ -79,15 +84,19 @@ public class DbModeratorRepository implements ModeratorRepository {
         // block
         user.setUserBlocked(resultSet.getBoolean("isBlock"));
         // shop
-        user.setNationalCode(resultSet.getString("national_code"));
-        user.setShopName(resultSet.getString("shop_name"));
-        user.setShopSerial(resultSet.getString("shop_serial"));
-        user.setVerified(resultSet.getBoolean("verified"));
+        setShopDetailsForUser(user, resultSet);
         // user
         user.setSubscribedAt(getSubscribedAt(user.getUserId(), conn));
         user.setSubscribedUntil(getSubscribedUntil(user.getUserId(), conn));
         user.setSubscribed(subscribeStatus(user.getSubscribedAt(), user.getSubscribedUntil()));
         return user;
+    }
+
+    private void setShopDetailsForUser(User user, ResultSet resultSet) throws Exception {
+        user.setNationalCode(resultSet.getString("national_code"));
+        user.setShopName(resultSet.getString("shop_name"));
+        user.setShopSerial(resultSet.getString("shop_serial"));
+        user.setVerified(resultSet.getBoolean("verified"));
     }
 
     private Timestamp getSubscribedAt(int userId, Connection conn) throws Exception {
@@ -155,5 +164,50 @@ public class DbModeratorRepository implements ModeratorRepository {
             stmt.setInt(2, targetId);
             stmt.executeUpdate();
         }
+    }
+
+    @Override
+    public void createAdmin(User user, String password) throws Exception {
+        String query = "INSERT INTO users (username, password, email, number, name, role, admin_limits, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
+        try (
+                Connection conn = DbConnect.getConnection();
+                PreparedStatement stmt = conn.prepareStatement(query);
+        ){
+            stmt.setString(1, user.getUsername());
+            stmt.setString(2, hashPassword(password));
+            stmt.setString(3, user.getEmail());
+            stmt.setString(4, user.getNumber());
+            stmt.setString(5, user.getName());
+            stmt.setString(6, user.getRole());
+
+            String limits = "{\"allowed_request_type\": " + user.getAllowedReqType().toString() + "}";
+
+            stmt.setString(7, limits);
+            stmt.setInt(8, user.getCreatorId());
+            stmt.executeUpdate();
+        }
+    }
+
+    @Override
+    public void createModerator(User user, String password) throws Exception {
+        String query = "INSERT INTO users (username, password, email, number, name, role, created_by, moderator_level) VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
+        try (
+                Connection conn = DbConnect.getConnection();
+                PreparedStatement stmt = conn.prepareStatement(query);
+        ){
+            stmt.setString(1, user.getUsername());
+            stmt.setString(2, hashPassword(password));
+            stmt.setString(3, user.getEmail());
+            stmt.setString(4, user.getNumber());
+            stmt.setString(5, user.getName());
+            stmt.setString(6, user.getRole());
+            stmt.setInt(7, user.getCreatorId());
+            stmt.setInt(8, user.getModeratorLevel());
+            stmt.executeUpdate();
+        }
+    }
+
+    private String hashPassword(String password) {
+        return BCrypt.hashpw(password, BCrypt.gensalt(5));
     }
 }

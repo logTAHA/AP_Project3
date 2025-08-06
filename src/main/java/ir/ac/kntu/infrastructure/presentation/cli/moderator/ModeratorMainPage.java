@@ -1,18 +1,18 @@
 package ir.ac.kntu.infrastructure.presentation.cli.moderator;
 
 import ir.ac.kntu.infrastructure.presentation.cli.Print;
-import ir.ac.kntu.infrastructure.presentation.cli.moderator.pages.ModeratorCheckUsers;
+import ir.ac.kntu.infrastructure.presentation.cli.moderator.pages.ModeratorCheckUsersPage;
 
 import java.util.Scanner;
 
 public class ModeratorMainPage {
     private Scanner scanner;
 
-    private ModeratorCheckUsers moderatorUsers;
+    private ModeratorCheckUsersPage moderatorUsers;
 
     public ModeratorMainPage(Scanner scanner) {
         this.scanner = scanner;
-        moderatorUsers = new ModeratorCheckUsers(scanner);
+        moderatorUsers = new ModeratorCheckUsersPage(scanner);
     }
 
     public void run() {

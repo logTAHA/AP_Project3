@@ -163,21 +163,84 @@ public class ModeratorController {
     }
 
     // update admin limits
-    public void changeAdminLimits(String adminLimitsStr, int targetId) throws Exception {
-        // safety check
-        JSONObject limits = new JSONObject(adminLimitsStr);
-        JSONArray limitsArr = limits.getJSONArray("allowed_request_type");
+    private void checkAdminLimits(JSONArray limitsArr) throws Exception {
+        if (limitsArr == null) {
+            throw new Exception("Limits array is null");
+        }
         for (int i = 0; i < limitsArr.length(); i++) {
             RequestType type = RequestType.typeOf(limitsArr.getString(i));
             if (type == null) {
                 throw new Exception("Invalid request type " + limitsArr.getString(i));
             }
         }
+    }
 
+    public void changeAdminLimits(String adminLimitsStr, int targetId) throws Exception {
+        // safety check
+        JSONObject limits = new JSONObject(adminLimitsStr);
+        JSONArray limitsArr = limits.getJSONArray("allowed_request_type");
+        checkAdminLimits(limitsArr);
         try {
             moderatorSer.changeAdminLimits(limits, targetId);
         } catch (Exception e) {
             throw new Exception("Failed to change admin limits");
         }
+    }
+
+    // create users
+    public void createAdmin(User user, String password) throws Exception {
+        if (!"moderator".equals(currUser.getRole())) {
+            throw new Exception("Current user is not moderator");
+        }
+
+        checkBasicInfo(user, password);
+        checkAdminLimits(user.getAllowedReqType());
+
+        user.setCreatorId(currUser.getUserId());
+        user.setRole("admin");
+
+        try {
+            moderatorSer.createAdmin(user, password);
+        } catch (Exception e) {
+            throw new Exception("Failed to create admin");
+        }
+    }
+
+    public void createModerator(User user, String password) throws Exception {
+        if (!"moderator".equals(currUser.getRole())) {
+            throw new Exception("Current user is not moderator");
+        }
+
+        checkBasicInfo(user, password);
+
+        user.setCreatorId(currUser.getUserId());
+        user.setModeratorLevel(currUser.getModeratorLevel() + 1);
+        user.setRole("moderator");
+
+        try {
+            moderatorSer.createModerator(user, password);
+        } catch (Exception e) {
+            throw new Exception("Failed to create moderator");
+        }
+    }
+
+    // checkers for create user
+    private void checkBasicInfo(User user, String password) throws Exception {
+        if (user == null) {
+            throw new Exception("User is null");
+        }
+        if ("admin".equals(user.getRole())) {
+            throw new Exception("User is not admin");
+        }
+        checkUsername(user.getUsername());
+        checkName(user.getName());
+        checkEmail(user.getEmail());
+        if (!isValidNumber(user.getNumber())) {
+            throw new Exception("Invalid number");
+        }
+
+        checkPassword(password);
+
+        userSer.isBasicFieldsUnique(user.getUsername(), user.getEmail(), user.getNumber());
     }
 }

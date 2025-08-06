@@ -33,4 +33,12 @@ public class ModeratorService {
     public void changeAdminLimits(JSONObject limits, int targetId) throws Exception {
         moderatorRep.changeAdminLimits(limits, targetId);
     }
+
+    public void createAdmin(User user, String password) throws Exception {
+        moderatorRep.createAdmin(user, password);
+    }
+
+    public void createModerator(User user, String password) throws Exception {
+        moderatorRep.createModerator(user, password);
+    }
 }

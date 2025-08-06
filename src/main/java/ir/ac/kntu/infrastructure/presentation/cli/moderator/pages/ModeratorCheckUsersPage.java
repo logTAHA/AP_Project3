@@ -15,19 +15,23 @@ import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
+import java.util.stream.Collectors;
 
-public class ModeratorCheckUsers {
+public class ModeratorCheckUsersPage {
     private Scanner scanner;
 
-    public ModeratorCheckUsers(Scanner scanner) {
+    public ModeratorCheckUsersPage(Scanner scanner) {
         this.scanner = scanner;
+        addUserPage = new ModeratorAddUserPage(scanner);
     }
 
     private ModeratorController moderatorCon = ModeratorController.getInstance();
+    private ModeratorAddUserPage addUserPage;
     private List<User> users = new ArrayList<>();
 
     // filter vars
     private String roleFilter = null;
+    private String infoSearch = null; // username, email or number
 
     public void run() {
         while (true) {
@@ -50,13 +54,30 @@ public class ModeratorCheckUsers {
     }
 
     private void optionOperator(String input) {
-
-
-        if (users.stream().anyMatch(u -> input.equals(u.getUsername()))) {
-            users.stream().filter(u -> input.equals(u.getUsername())).findAny().ifPresent(this::userFullPage);
-            return;
+        switch (input) {
+            case "a" -> {
+                searchInfoPage();
+                return;
+            }
+            case "b" -> {
+                roleFilterPage();
+                return;
+            }
+            case "r" -> {
+                resetSearchAndFilter();
+                return;
+            }
+            case "f" -> {
+                addUserPage.run();
+                return;
+            }
+            default -> {}
         }
 
+        openUserFullPage(input);
+    }
+
+    private void openUserFullPage(String input) {
         int choice;
         try {
             choice = Integer.parseInt(input);
@@ -74,11 +95,11 @@ public class ModeratorCheckUsers {
     }
 
     private void printOptions() {
-        Print.print("\nenter user id or username", Print.WHITE);
-        Print.print("a. search user (by id, username, email or number)", Print.WHITE);
-        Print.print("b. search user by name", Print.WHITE);
-        Print.print("c. filter by role" + (roleFilter != null ? " (filtered by " + roleFilter + ")" : ""), Print.WHITE);
+        Print.print("\nenter user id", Print.WHITE);
+        Print.print("a. search user" + (infoSearch == null ? " (by username, email or number)" : " (searched: " + infoSearch + ")"), infoSearch == null ? Print.WHITE : Print.BLUE);
+        Print.print("b. filter by role" + (roleFilter != null ? " (filtered: " + roleFilter + ")" : ""), roleFilter == null ? Print.WHITE : Print.BLUE);
         Print.print("r. reset all changes", Print.WHITE);
+        Print.print("f. add user", Print.lightPURPLE);
         Print.print("q. back", Print.RED);
         Print.printNoEnter("\nEnter your options: ", Print.GRAY);
     }
@@ -86,6 +107,8 @@ public class ModeratorCheckUsers {
     private boolean updateUsers() {
         try {
             users = moderatorCon.getAllUsers();
+            searchInfoEngine();
+            roleFilterEngine();
             return true;
         } catch (Exception e) {
             Print.print("Error: " + e.getMessage(), Print.RED);
@@ -94,7 +117,86 @@ public class ModeratorCheckUsers {
         }
     }
 
+    private void resetSearchAndFilter() {
+        roleFilter = null;
+        infoSearch = null;
+        updateUsers();
+    }
+
+    private void searchInfoPage() {
+        Print.clear();
+
+        Print.printNoEnter("\nEnter username, email or number: ", Print.WHITE);
+        String input = scanner.nextLine().trim();
+        if (input.length() > 30) {
+            Print.print("input is to long", Print.RED);
+            Print.waitForKey();
+            return;
+        }
+        if (input.isBlank() || "q".equals(input)) {
+            return;
+        }
+
+        infoSearch = input;
+    }
+
+    private void searchInfoEngine() {
+        if (infoSearch == null) {
+            return;
+        }
+
+        users = users.stream().filter(u ->
+                infoSearch.equals(u.getUsername()) ||
+                infoSearch.equals(u.getEmail()) ||
+                infoSearch.equals(u.getNumber())
+                ).collect(Collectors.toList());
+    }
+
+    private void roleFilterPage() {
+        Print.clear();
+
+        System.out.println();
+        Print.print(("user".equals(roleFilter) ? " " : "") + "1. User" + ("user".equals(roleFilter) ? " *" : ""), "user".equals(roleFilter) ? Print.BLUE : Print.WHITE);
+        Print.print(("seller".equals(roleFilter) ? " " : "") + "2. Seller" + ("seller".equals(roleFilter) ? " *" : ""), "seller".equals(roleFilter) ? Print.BLUE : Print.WHITE);
+        Print.print(("admin".equals(roleFilter) ? " " : "") + "3. Admin" + ("admin".equals(roleFilter) ? " *" : ""), "admin".equals(roleFilter) ? Print.BLUE : Print.WHITE);
+        Print.print(("moderator".equals(roleFilter) ? " " : "") + "4. Moderator" + ("moderator".equals(roleFilter) ? " *" : ""), "moderator".equals(roleFilter) ? Print.BLUE : Print.WHITE);
+        Print.print("r. remove filter", Print.YELLOW);
+        Print.print("q. back", Print.RED);
+
+        Print.printNoEnter("\nEnter your Option: ", Print.GRAY);
+
+        String input = scanner.nextLine().trim().toLowerCase();
+        if ("q".equals(input)) {
+            return;
+        }
+        roleFilter = switch (input) {
+            case "1" -> "user";
+            case "2" -> "seller";
+            case "3" -> "admin";
+            case "4" -> "moderator";
+            case "r" -> null;
+            default -> {
+                Print.print("invalid input", Print.RED);
+                Print.waitForKey();
+                yield roleFilter;
+            }
+        };
+    }
+
+    private void roleFilterEngine() {
+        if (roleFilter == null) {
+            return;
+        }
+
+        users = users.stream().filter(u -> roleFilter.equals(u.getRole())).collect(Collectors.toList());
+    }
+
     private void printUsers() {
+        if (users.isEmpty()) {
+            Print.print("\nNo user found\n", Print.YELLOW);
+            return;
+        }
+
         for (int i = 0; i < users.size(); i++) {
             if (i < users.size() - 1) {
                 Print.printUserCart(users.get(i), users.get(++i));
@@ -175,21 +277,11 @@ public class ModeratorCheckUsers {
             Print.print("admin not allowed for any request types", Print.YELLOW);
             return;
         }
-        Print.print("admin allowed for review this request types:", Print.GREEN);
+        Print.print("admin allowed for review this request types:", Print.WHITE);
         for (int i = 0; i < types.length(); i++) {
-            Print.printNoEnter((i+1) + ". " + types.getString(i), (i%2 == 0) ? Print.lightSKY : Print.lightPURPLE);
-
-            boolean isLast = (i == types.length() - 1);
-            boolean endOfRow = (i % 3 == 2);
-
-            if (!isLast && !endOfRow) {
-                Print.printNoEnter(" | ", Print.GRAY);
-            }
-
-            if (endOfRow || isLast) {
-                System.out.println();
-            }
+            Print.print("\t" + (i+1) + ": " + types.getString(i), i%2 == 0 ? Print.lightSKY : Print.lightPURPLE);
         }
+        Print.print("created by: " + user.getCreatorId(), Print.WHITE);
     }
 
     private void printModeratorDependencies(User user) {
@@ -296,39 +388,53 @@ public class ModeratorCheckUsers {
 
         Print.clear();
         printAdminDependencies(user);
-        Print.print("\n--Change admin limits--------------------------------------------", Print.BLUE);
-        Print.print("type 'q' at any step to cancel and go back", Print.GRAY);
-        int counter = 0;
-        List<String> selectedTypes = new ArrayList<>();
 
-        for (RequestType type : RequestType.values()) {
-            Print.printNoEnter(counter +1 + ": " + type.name() + " | can admin check this request? [default n]: ", counter %2 == 0 ? Print.lightSKY : Print.lightPURPLE);
-            String input = scanner.nextLine().trim().toLowerCase();
-            if ("q".equals(input)) {
-                return;
-            } else if ("y".equals(input)) {
-                selectedTypes.add(type.name());
-            }
-            counter++;
+        List<String> selectedTypes = getAdminLimitList();
+        if (selectedTypes == null) {
+            return;
         }
 
         sendNewAdminLimits(selectedTypes, user.getUserId());
     }
 
-    private void sendNewAdminLimits(List<String> limits, int targetId) {
-        StringBuilder newLimits = new StringBuilder("{\"allowed_request_type\": [");
+    private List<String> getAdminLimitList() {
         int counter = 0;
-        for (String type : limits) {
-            newLimits.append("\"").append(type).append("\"");
-            if (counter < limits.size() - 1) {
-                newLimits.append(", ");
+        List<String> selectedTypes = new ArrayList<>();
+        Print.print("\n--Admin Limits--------------------------------------------", Print.BLUE);
+        Print.print("type 'q' at any step to cancel and go back", Print.GRAY);
+        for (RequestType type : RequestType.values()) {
+            Print.printNoEnter(counter+1 + ": " + type.name() + " | can admin check this request? [default n]: ", counter %2 == 0 ? Print.lightSKY : Print.lightPURPLE);
+            String input = scanner.nextLine().trim().toLowerCase();
+            if ("q".equals(input)) {
+                return null;
+            } else if ("y".equals(input)) {
+                selectedTypes.add(type.name());
             }
             counter++;
         }
-        newLimits.append("]}");
+        return selectedTypes;
+    }
+
+    private String arrayLimitsString(List<String> limitsList) {
+        StringBuilder limits = new StringBuilder("{\"allowed_request_type\": [");
+        int counter = 0;
+        for (String type : limitsList) {
+            limits.append("\"").append(type).append("\"");
+            if (counter < limitsList.size() - 1) {
+                limits.append(", ");
+            }
+            counter++;
+        }
+
+        limits.append("]}");
+        return limits.toString();
+    }
+
+    private void sendNewAdminLimits(List<String> limits, int targetId) {
+        String newLimits = arrayLimitsString(limits);
 
         try {
-            moderatorCon.changeAdminLimits(newLimits.toString(), targetId);
+            moderatorCon.changeAdminLimits(newLimits, targetId);
             Print.print("Admin limits changed successfully", Print.GREEN);
         } catch (Exception e) {
             Print.print("Error: " + e.getMessage(), Print.RED);
