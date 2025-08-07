@@ -144,7 +144,7 @@ public class OrderController {
     }
 
     public List<Order> getAllOrders() throws Exception {
-        if (!"admin".equals(currentUser.getRole())) {
+        if (!"admin".equals(currentUser.getRole()) && !"moderator".equals(currentUser.getRole())) {
             throw new Exception("You are not allow to view all orders");
         }
         try {

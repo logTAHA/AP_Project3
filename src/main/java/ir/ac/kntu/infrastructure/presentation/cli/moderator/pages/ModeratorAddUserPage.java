@@ -123,6 +123,8 @@ public class ModeratorAddUserPage {
         Print.clear();
         User user = new User();
 
+        Print.print("\ntype q at any step to cancel and go back\n", Print.GRAY);
+
         Print.printNoEnter("name: ", Print.WHITE);
         String input = scanner.nextLine().trim().toLowerCase();
         if ("q".equals(input)) {

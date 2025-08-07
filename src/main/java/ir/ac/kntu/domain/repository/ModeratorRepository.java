@@ -1,9 +1,12 @@
 package ir.ac.kntu.domain.repository;
 
+import ir.ac.kntu.domain.model.Product;
 import ir.ac.kntu.domain.model.User;
 import org.json.JSONObject;
 
+import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 
 public interface ModeratorRepository {
     List<User> getAllUsers() throws Exception;
@@ -17,4 +20,8 @@ public interface ModeratorRepository {
     void createAdmin(User user, String password) throws Exception;
 
     void createModerator(User user, String password) throws Exception;
+
+    List<User> getSellers() throws Exception;
+
+    List<Product> getAllSellerOrderProducts(int userId, LocalDate startAt) throws Exception;
 }

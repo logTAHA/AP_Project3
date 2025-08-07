@@ -1,7 +1,7 @@
 package ir.ac.kntu.infrastructure.presentation.cli.admin;
 
 import ir.ac.kntu.infrastructure.presentation.cli.Print;
-import ir.ac.kntu.infrastructure.presentation.cli.admin.pages.OrderPage;
+import ir.ac.kntu.infrastructure.presentation.cli.admin.pages.AdminOrderPage;
 import ir.ac.kntu.infrastructure.presentation.cli.admin.pages.RequestsPage;
 
 import java.util.Scanner;
@@ -9,12 +9,12 @@ import java.util.Scanner;
 public class AdminMainPage {
     private Scanner scanner;
     private RequestsPage requestPage;
-    private OrderPage orderPage;
+    private AdminOrderPage adminOrderPage;
 
 
     public AdminMainPage(Scanner scanner) {
         this.scanner = scanner;
-        this.orderPage = new OrderPage(scanner);
+        this.adminOrderPage = new AdminOrderPage(scanner);
         this.requestPage = new RequestsPage(scanner);
     }
 
@@ -38,7 +38,7 @@ public class AdminMainPage {
     private void operator(String input) {
         switch (input) {
             case "1" -> requestPage.run();
-            case "2" -> orderPage.run();
+            case "2" -> adminOrderPage.run();
             default -> Print.print("Invalid Input", Print.RED);
         }
     }

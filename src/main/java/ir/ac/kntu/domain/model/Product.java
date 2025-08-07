@@ -7,20 +7,26 @@ public class Product {
     private String shopName;
     private String shopSerial;
     private String sellerUsername;
+    private int sellerId;
     private String name;
     private String description;
     private long price;
     private boolean available;
     private boolean isOutOfStock = true;
-    private boolean isSettled = false;
     private int stock;
     private double weightFactor;
     private int totalPurchased;
     private Category category;
     private Timestamp createDate;
-    private Integer userRate;
     private Float averageRate;
     private int rateCount;
+    // for order items
+    private Integer userRate;
+    private boolean isSettled = false;
+    private int orderId;
+    private int orderedCount;
+    private long settleAmount;
+
 
     public int getId() {
         return productId;
@@ -167,5 +173,45 @@ public class Product {
 
     public void setSettled(boolean settled) {
         isSettled = settled;
+    }
+
+    public long getSettleAmount() {
+        return settleAmount;
+    }
+
+    public void setSettleAmount(long settleAmount) {
+        this.settleAmount = settleAmount;
+    }
+
+    public int getOrderedCount() {
+        return orderedCount;
+    }
+
+    public void setOrderedCount(int orderedCount) {
+        this.orderedCount = orderedCount;
+    }
+
+    public int getOrderId() {
+        return orderId;
+    }
+
+    public void setOrderId(int orderId) {
+        this.orderId = orderId;
+    }
+
+    public int getProductId() {
+        return productId;
+    }
+
+    public void setProductId(int productId) {
+        this.productId = productId;
+    }
+
+    public int getSellerId() {
+        return sellerId;
+    }
+
+    public void setSellerId(int sellerId) {
+        this.sellerId = sellerId;
     }
 }

@@ -25,7 +25,7 @@ public class WalletPage {
     }
 
     public void run() {
-        DecimalFormat formatter = new DecimalFormat("#,###.0");
+        DecimalFormat formatter = new DecimalFormat("#,###.#");
 
         while (true) {
             clear();
@@ -106,7 +106,7 @@ public class WalletPage {
     }
 
     private void printTransactions() {
-        DecimalFormat formatter = new DecimalFormat("#,###.00");
+        DecimalFormat formatter = new DecimalFormat("#,###.##");
         for (Transaction transaction : transactions) {
             Print.print("    --Transaction ID: " + transaction.getId() + "----------------------------", Print.GRAY);
             String type = transaction.getType();
@@ -151,7 +151,7 @@ public class WalletPage {
         }
 
         clear();
-        DecimalFormat formatter = new DecimalFormat("#,###.0000");
+        DecimalFormat formatter = new DecimalFormat("#,###.####");
 
         Print.print("Transaction ID: " + transaction.getId(), Print.WHITE);
         Print.print("Type: " + transaction.getType(), Print.BLUE);

@@ -1,11 +1,18 @@
 package ir.ac.kntu.application.service;
 
+import ir.ac.kntu.domain.model.Product;
 import ir.ac.kntu.domain.model.User;
 import ir.ac.kntu.domain.repository.ModeratorRepository;
 import ir.ac.kntu.infrastructure.database.DbModeratorRepository;
+import ir.ac.kntu.util.Calendar;
 import org.json.JSONObject;
 
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 public class ModeratorService {
     private static final ModeratorService instance = new ModeratorService();
@@ -40,5 +47,21 @@ public class ModeratorService {
 
     public void createModerator(User user, String password) throws Exception {
         moderatorRep.createModerator(user, password);
+    }
+
+    /// activities /////////////////////////////////////////////////////////////////
+    public Map<User, List<Product>> getSellers(int month) throws Exception {
+        LocalDate now = LocalDate.ofInstant(Calendar.now(), ZoneId.systemDefault());
+        LocalDate startFilter = null;
+        if (month > 0) {
+            startFilter = now.withDayOfMonth(1).minusMonths(month-1);
+        }
+
+        Map<User, List<Product>> map = new LinkedHashMap<>();
+        List<User> users = moderatorRep.getSellers();
+        for (User user : users) {
+            map.put(user, moderatorRep.getAllSellerOrderProducts(user.getUserId(), startFilter));
+        }
+        return map;
     }
 }

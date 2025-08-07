@@ -15,12 +15,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.Scanner;
 
-public class OrderPage {
+public class AdminOrderPage {
     private List<Order> orders;
     private OrderController orderCon = OrderController.getInstance();
     private Scanner scanner;
 
-    public OrderPage(Scanner scanner) {
+    public AdminOrderPage(Scanner scanner) {
         this.scanner = scanner;
     }
 

@@ -22,6 +22,7 @@ public class User {
     private String shopSerial;
     private String nationalCode;
     private boolean isVerified = false;
+    private double income = 0;
     // subscribe
     private boolean isSubscribed = false;
     private Timestamp subscribedAt;
@@ -206,5 +207,13 @@ public class User {
 
     public void setModeratorLevel(int moderatorLevel) {
         this.moderatorLevel = moderatorLevel;
+    }
+
+    public double getIncome() {
+        return income;
+    }
+
+    public void setIncome(double income) {
+        this.income = income;
     }
 }

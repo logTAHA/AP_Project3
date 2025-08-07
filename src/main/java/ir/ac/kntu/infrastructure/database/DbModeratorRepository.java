@@ -1,15 +1,14 @@
 package ir.ac.kntu.infrastructure.database;
 
+import ir.ac.kntu.domain.model.Product;
 import ir.ac.kntu.domain.model.User;
 import ir.ac.kntu.domain.repository.ModeratorRepository;
 import ir.ac.kntu.util.Calendar;
 import org.json.JSONObject;
 import org.mindrot.jbcrypt.BCrypt;
 
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.Timestamp;
+import java.sql.*;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.ArrayList;
@@ -209,5 +208,67 @@ public class DbModeratorRepository implements ModeratorRepository {
 
     private String hashPassword(String password) {
         return BCrypt.hashpw(password, BCrypt.gensalt(5));
+    }
+
+    /// activities /////////////////////////////////////////////////////////////////\
+    public List<User> getSellers() throws Exception {
+        String query = "SELECT * FROM users WHERE role = 'seller'";
+        try (
+                Connection conn = DbConnect.getConnection();
+                PreparedStatement stmt = conn.prepareStatement(query);
+                ){
+            try (ResultSet res = stmt.executeQuery()) {
+                List<User> users = new ArrayList<>();
+                while (res.next()) {
+                    users.add(getUserByResultSet(res, conn));
+                }
+                return users;
+            }
+        }
+    }
+
+    public List<Product> getAllSellerOrderProducts(int userId, LocalDate startAt) throws Exception {
+        StringBuilder query = new StringBuilder("""
+                SELECT * FROM order_items  oi
+                INNER JOIN products p ON oi.product_id = p.id
+                INNER JOIN orders o ON oi.order_id = o.id
+                WHERE p.seller_id = ?
+                """);
+        if (startAt != null) {
+            query.append(" AND o.created_at >= ?");
+        }
+        query.append("\nORDER BY o.created_at DESC");
+
+        try (
+                Connection conn = DbConnect.getConnection();
+                PreparedStatement stmt = conn.prepareStatement(query.toString());
+                ){
+            stmt.setInt(1, userId);
+            if (startAt != null) {
+                stmt.setDate(2, Date.valueOf(startAt));
+            }
+
+            List<Product> products = new ArrayList<>();
+            try (ResultSet res = stmt.executeQuery()){
+                while (res.next()) {
+                    if ("pending".equals(res.getString("status"))) {
+                        continue;
+                    }
+                    products.add(getOrderProductByResultSet(res));
+                }
+            }
+            return products;
+        }
+    }
+
+    private Product getOrderProductByResultSet(ResultSet res) throws Exception {
+        Product product = new Product();
+        product.setId(res.getInt("p.id"));
+        product.setSellerUsername("seller_username");
+        product.setSettleAmount(res.getLong("settle_amount"));
+        product.setSettled(res.getBoolean("is_settled"));
+        product.setOrderedCount(res.getInt("count"));
+        product.setOrderId(res.getInt("order_id"));
+        return product;
     }
 }

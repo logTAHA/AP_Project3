@@ -3,12 +3,14 @@ package ir.ac.kntu.application.controller;
 import ir.ac.kntu.application.activeusers.CurrentUser;
 import ir.ac.kntu.application.service.ModeratorService;
 import ir.ac.kntu.application.service.UserService;
+import ir.ac.kntu.domain.model.Product;
 import ir.ac.kntu.domain.model.RequestType;
 import ir.ac.kntu.domain.model.User;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.util.List;
+import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -243,4 +245,30 @@ public class ModeratorController {
 
         userSer.isBasicFieldsUnique(user.getUsername(), user.getEmail(), user.getNumber());
     }
+
+    /// activities ///////////////////////////////////////////////////////////////////////////////////
+    public Map<User, List<Product>> getSellers(int month) throws Exception {
+        if (!"moderator".equals(currUser.getRole())) {
+            throw new Exception("You are not moderator");
+        }
+
+        try {
+            return moderatorSer.getSellers(month);
+        } catch (Exception e) {
+            throw new Exception("Failed to get sellers");
+        }
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
 }
