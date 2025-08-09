@@ -6,6 +6,7 @@ import ir.ac.kntu.domain.model.Request;
 import ir.ac.kntu.domain.model.dto.user.UserDto;
 import ir.ac.kntu.infrastructure.presentation.cli.Print;
 import ir.ac.kntu.infrastructure.presentation.cli.seller.pages.*;
+import ir.ac.kntu.infrastructure.presentation.cli.shared.NotificationPage;
 
 import java.util.Comparator;
 import java.util.List;
@@ -20,6 +21,7 @@ public class SellerMainPage {
     private AddressPage addressPage;
     private WalletPage walletPage;
     private OrderPage orderPage;
+    private NotificationPage notifPage;
 
     public SellerMainPage(Scanner scanner) {
         this.scanner = scanner;
@@ -28,6 +30,7 @@ public class SellerMainPage {
         addressPage = new AddressPage(scanner);
         walletPage = new WalletPage(scanner);
         orderPage = new OrderPage(scanner);
+        notifPage = new NotificationPage(scanner);
     }
 
     public void run(UserDto user) {
@@ -63,6 +66,7 @@ public class SellerMainPage {
         Print.print("3. Address", Print.lightSKY);
         Print.print("4. Wallet", Print.lightSKY);
         Print.print("5. Orders", Print.lightSKY);
+        Print.print("6. Notifications", Print.lightSKY);
         Print.print("q. Sign Out\n", Print.RED);
         Print.printNoEnter("Enter an option: ", Print.GRAY);
     }
@@ -74,6 +78,7 @@ public class SellerMainPage {
             case "3" -> addressPage.run();
             case "4" -> walletPage.run();
             case "5" -> orderPage.run();
+            case "6" -> notifPage.run();
             default -> {
                 Print.print("Invalid Input", Print.RED);
                 try {

@@ -9,6 +9,7 @@ import ir.ac.kntu.domain.model.User;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
+import java.text.DecimalFormat;
 import java.util.List;
 import java.util.Map;
 import java.util.regex.Matcher;
@@ -26,6 +27,7 @@ public class ModeratorController {
     private CurrentUser currUser = CurrentUser.getInstance();
     private ModeratorService moderatorSer = ModeratorService.getInstance();
     private UserService userSer = UserService.getInstance();
+    private DecimalFormat decFormat = new DecimalFormat("#,###");
 
     public List<User> getAllUsers() throws Exception {
         if (currUser == null || !"moderator".equals(currUser.getRole())) {
@@ -259,16 +261,16 @@ public class ModeratorController {
         }
     }
 
+    public void rewardSeller(int userId, long amount, String note) throws Exception {
+        if (!"moderator".equals(currUser.getRole())) {
+            throw new Exception("You are not moderator");
+        }
 
-
-
-
-
-
-
-
-
-
-
-
+        note = "moderator " + currUser.getName() + " (" + currUser.getUserId() + ") send a reward\n" + "amount: " + decFormat.format(amount) + "\n" + note;
+        try {
+            moderatorSer.rewardSeller(userId, amount, note);
+        } catch (Exception e) {
+            throw new Exception("Failed to reward seller");
+        }
+    }
 }

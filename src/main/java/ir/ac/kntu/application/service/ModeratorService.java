@@ -1,5 +1,6 @@
 package ir.ac.kntu.application.service;
 
+import ir.ac.kntu.domain.model.Notification;
 import ir.ac.kntu.domain.model.Product;
 import ir.ac.kntu.domain.model.User;
 import ir.ac.kntu.domain.repository.ModeratorRepository;
@@ -9,7 +10,6 @@ import org.json.JSONObject;
 
 import java.time.LocalDate;
 import java.time.ZoneId;
-import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -24,6 +24,9 @@ public class ModeratorService {
     }
 
     private ModeratorRepository moderatorRep = DbModeratorRepository.getInstance();
+    private WalletService walletService = WalletService.getInstance();
+    private NotificationService notifService = NotificationService.getInstance();
+
 
     public List<User> getAllUsers() throws Exception {
         return moderatorRep.getAllUsers();
@@ -63,5 +66,19 @@ public class ModeratorService {
             map.put(user, moderatorRep.getAllSellerOrderProducts(user.getUserId(), startFilter));
         }
         return map;
+    }
+
+    public void rewardSeller(int userId, long amount, String message) throws Exception {
+        int walletId= walletService.getUserWalletId(userId);
+
+        walletService.transfer("platform_to_wallet", walletId, (double) amount, message);
+
+        Notification notif = new Notification();
+        notif.setUserId(userId);
+        notif.setTitle("You have Received a Reward!");
+        notif.setMessage(message);
+        notif.setType("info");
+
+        notifService.addNotification(notif);
     }
 }

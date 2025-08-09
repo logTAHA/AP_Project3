@@ -72,7 +72,7 @@ public class NotificationPage {
         clear();
         Print.print("Notification ID: " + notification.getId(), Print.WHITE);
         Print.print(notification.getTitle(), Print.BLUE);
-        Print.print("Message: " + notification.getMessage() + "\n", Print.GRAY);
+        Print.print("\nMessage: " + notification.getMessage() + "\n", Print.GRAY);
 
         Print.print("Type: " + notification.getType().replace('_', ' '), getTypeColor(notification.getType()));
         Print.print("Created at: " + notification.getCreatedAt().toLocalDateTime().format(dateTimeFormatter) + "\n", Print.GRAY);

@@ -23,4 +23,8 @@ public class NotificationService {
     public List<Notification> getUserNotifications(int userId) throws Exception {
         return notifRep.getUserNotifications(userId);
     }
+
+    public void addNotification(Notification notification) throws Exception {
+        notifRep.addNotification(notification);
+    }
 }

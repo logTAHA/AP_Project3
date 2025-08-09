@@ -210,7 +210,8 @@ public class DbModeratorRepository implements ModeratorRepository {
         return BCrypt.hashpw(password, BCrypt.gensalt(5));
     }
 
-    /// activities /////////////////////////////////////////////////////////////////\
+    /// activities /////////////////////////////////////////////////////////////////
+    @Override
     public List<User> getSellers() throws Exception {
         String query = "SELECT * FROM users WHERE role = 'seller'";
         try (
@@ -227,6 +228,7 @@ public class DbModeratorRepository implements ModeratorRepository {
         }
     }
 
+    @Override
     public List<Product> getAllSellerOrderProducts(int userId, LocalDate startAt) throws Exception {
         StringBuilder query = new StringBuilder("""
                 SELECT * FROM order_items  oi

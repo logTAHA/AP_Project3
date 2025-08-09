@@ -6,4 +6,6 @@ import java.util.List;
 
 public interface NotificationRepository {
     List<Notification> getUserNotifications(int userId) throws Exception;
+
+    void addNotification(Notification notification) throws Exception;
 }

@@ -156,13 +156,19 @@ public class DbWalletRepository implements WalletRepository {
     }
 
     @Override
-    public void transfer(int walletId, double amount, String note) throws Exception {
+    public void transfer(String type, int walletId, double amount, String note) throws Exception {
         try (Connection conn = DbConnect.getConnection()) {
-            transferOperation(walletId, amount, note, conn);
+            if ("wallet_to_platform".equals(type)) {
+                transferFromWalletToPlatform(walletId, amount, note, conn);
+            } else if ("platform_to_wallet".equals(type)) {
+                transferFromPlatformToWallet(walletId, amount, note, conn);
+            } else {
+                throw new Exception("Unsupported type: " + type);
+            }
         }
     }
 
-    public void transferOperation(int walletId, double amount, String note, Connection conn) throws Exception {
+    public void transferFromWalletToPlatform(int walletId, double amount, String note, Connection conn) throws Exception {
         String updateBalanceSql = "UPDATE wallets SET balance = balance - ? WHERE id = ?";
         String updatePlatSql = "UPDATE wallets SET balance = balance + ? WHERE id = ?";
         String insertTransSql = "INSERT INTO transactions (type, amount, sender_wallet_id, receiver_wallet_id, note) VALUES (?, ?, ?, ?, ?)";
@@ -186,6 +192,40 @@ public class DbWalletRepository implements WalletRepository {
             insertStatement.setDouble(2, amount);
             insertStatement.setInt(3, walletId);
             insertStatement.setInt(4, PLATFORM_WALLET);
+            insertStatement.setString(5, note);
+            insertStatement.executeUpdate();
+
+            conn.commit();
+        } catch (Exception e) {
+            conn.rollback();
+            throw new Exception(e);
+        }
+    }
+
+    public void transferFromPlatformToWallet(int walletId, double amount, String note, Connection conn) throws Exception {
+        String updateBalanceSql = "UPDATE wallets SET balance = balance + ? WHERE id = ?";
+        String updatePlatSql = "UPDATE wallets SET balance = balance - ? WHERE id = ?";
+        String insertTransSql = "INSERT INTO transactions (type, amount, sender_wallet_id, receiver_wallet_id, note) VALUES (?, ?, ?, ?, ?)";
+
+        try (
+                PreparedStatement updateStatement = conn.prepareStatement(updateBalanceSql);
+                PreparedStatement platformUpdate = conn.prepareStatement(updatePlatSql);
+                PreparedStatement insertStatement = conn.prepareStatement(insertTransSql)
+        ) {
+            conn.setAutoCommit(false);
+
+            updateStatement.setDouble(1, amount);
+            updateStatement.setInt(2, walletId);
+            updateStatement.executeUpdate();
+
+            platformUpdate.setDouble(1, amount);
+            platformUpdate.setInt(2, PLATFORM_WALLET);
+            platformUpdate.executeUpdate();
+
+            insertStatement.setString(1, "transfer");
+            insertStatement.setDouble(2, amount);
+            insertStatement.setInt(3, PLATFORM_WALLET);
+            insertStatement.setInt(4, walletId);
             insertStatement.setString(5, note);
             insertStatement.executeUpdate();
 

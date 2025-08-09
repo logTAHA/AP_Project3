@@ -46,4 +46,20 @@ public class DbNotificationRepository implements NotificationRepository {
             }
         }
     }
+
+    @Override
+    public void addNotification(Notification notification) throws Exception {
+        String query = "INSERT INTO notifications (user_id, title, message, type, object_id) VALUES (?, ?, ?, ?, ?)";
+        try (
+                Connection conn = DbConnect.getConnection();
+                PreparedStatement notifStmt = conn.prepareStatement(query)
+                ){
+            notifStmt.setInt(1, notification.getUserId());
+            notifStmt.setString(2, notification.getTitle());
+            notifStmt.setString(3, notification.getMessage());
+            notifStmt.setString(4, notification.getType());
+            notifStmt.setInt(5, notification.getObjectId());
+            notifStmt.executeUpdate();
+        }
+    }
 }

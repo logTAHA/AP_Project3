@@ -45,6 +45,8 @@ public class ModeratorAddUserPage {
     }
 
     private void addAdmin() {
+        Print.clear();
+
         User user = getBasicInfoForNewUser();
         if (user == null) {
             return;
@@ -102,6 +104,8 @@ public class ModeratorAddUserPage {
     }
 
     private void addModerator() {
+        Print.clear();
+
         User user = getBasicInfoForNewUser();
         if (user == null) {
             return;
@@ -120,34 +124,33 @@ public class ModeratorAddUserPage {
     }
 
     private User getBasicInfoForNewUser() {
-        Print.clear();
         User user = new User();
 
         Print.print("\ntype q at any step to cancel and go back\n", Print.GRAY);
 
-        Print.printNoEnter("name: ", Print.WHITE);
-        String input = scanner.nextLine().trim().toLowerCase();
+        Print.printNoEnter("\ntype q at any step to cancel and go back\n  name: ", Print.WHITE);
+        String input = scanner.nextLine().trim();
         if ("q".equals(input)) {
             return null;
         }
         user.setName(input);
 
-        Print.printNoEnter("username: ", Print.WHITE);
-        input = scanner.nextLine().trim().toLowerCase();
+        Print.printNoEnter("  username: ", Print.WHITE);
+        input = scanner.nextLine().trim();
         if ("q".equals(input)) {
             return null;
         }
         user.setUsername(input);
 
-        Print.printNoEnter("email: ", Print.WHITE);
-        input = scanner.nextLine().trim().toLowerCase();
+        Print.printNoEnter("  email: ", Print.WHITE);
+        input = scanner.nextLine().trim();
         if ("q".equals(input)) {
             return null;
         }
         user.setEmail(input);
 
-        Print.printNoEnter("number: ", Print.WHITE);
-        input = scanner.nextLine().trim().toLowerCase();
+        Print.printNoEnter("  number: ", Print.WHITE);
+        input = scanner.nextLine().trim();
         if ("q".equals(input)) {
             return null;
         }

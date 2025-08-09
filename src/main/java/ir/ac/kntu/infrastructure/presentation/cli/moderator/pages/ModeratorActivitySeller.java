@@ -43,8 +43,8 @@ public class ModeratorActivitySeller {
 
 
             printOptions();
-            String input = scanner.nextLine().trim().toLowerCase();
-            if ("q".equals(input)) {
+            String input = scanner.nextLine().trim();
+            if ("q".equalsIgnoreCase(input)) {
                 return;
             }
 
@@ -53,10 +53,10 @@ public class ModeratorActivitySeller {
     }
 
     private void optionOperator(String input) {
-        if ("a".equals(input)) {
+        if ("a".equalsIgnoreCase(input)) {
             changeMonth();
             return;
-        } else if ("s".equals(input)) {
+        } else if ("s".equalsIgnoreCase(input)) {
             sortPage();
             return;
         }
@@ -156,9 +156,23 @@ public class ModeratorActivitySeller {
         Print.printNoEnter("shop name: " + user.getShopName(), Print.lightSKY);
         Print.printNoEnter(" | ", Print.GRAY);
         Print.print("serial: " + user.getShopSerial(), Print.lightSKY);
-        Print.print("\ntotal sales: " + decFormatter.format(calculateTotalSales(products)), Print.BLUE);
+        Print.printNoEnter("\ntotal sales: " + decFormatter.format(calculateTotalSales(products)), Print.BLUE);
+        if (month > 0) {
+            Print.print(" (report is from " + start + " to " + today + ")", Print.lightPURPLE);
+        } else {
+            Print.print(" (report is from all time)", Print.lightPURPLE);
+        }
         Print.print("products sold count: " + calculateProdSoldCount(products), Print.BLUE);
 
+        if (products.isEmpty()) {
+            Print.print("\nno products in order exist", Print.YELLOW);
+        } else {
+            printProductsInOrder(products);
+        }
+        fullPageOptionOperator(user.getUserId());
+    }
+
+    private void printProductsInOrder(List<Product> products) {
         Print.print("\nproducts in orders:", Print.WHITE);
         for (Product product : products) {
             Print.printNoEnter("  id: " + product.getId(), Print.WHITE);
@@ -168,9 +182,52 @@ public class ModeratorActivitySeller {
             Print.printNoEnter(" | ", Print.GRAY);
             Print.printNoEnter("settled: " + (product.isSettled() ? "yes" : "no"), product.isSettled() ? Print.GREEN : Print.RED);
             Print.print(" , amount: " + decFormatter.format(product.getSettleAmount()) + " * " + product.getOrderedCount() +
-                    " = " + decFormatter.format(product.getSettleAmount()*product.getOrderedCount()), Print.lightPURPLE);
+                    " = " + decFormatter.format(product.getSettleAmount() * product.getOrderedCount()), Print.lightPURPLE);
+        }
+    }
+
+    private void fullPageOptionOperator(int userId) {
+        Print.print("\na. reward seller", Print.WHITE);
+        Print.print("q. back", Print.RED);
+
+        Print.printNoEnter("Enter your option: ", Print.GRAY);
+        String input = scanner.nextLine().trim().toLowerCase();
+        if ("a".equals(input)) {
+            rewardSeller(userId);
+        }
+    }
+
+    private void rewardSeller(int userId) {
+        Print.clear();
+        Print.printNoEnter("\nenter amount to reward (exp: 100000 or 100,000): ", Print.WHITE);
+        String input = scanner.nextLine().trim();
+        input = input.replaceAll(",", "");
+
+        long amount;
+        try {
+            amount = Long.parseLong(input);
+        } catch (Exception e) {
+            Print.print("Invalid amount", Print.RED);
+            Print.waitForKey();
+            return;
         }
 
+        Print.printNoEnter("\nare you sure you want to reward " + decFormatter.format(amount) + "? [default n]: ", Print.YELLOW);
+        input = scanner.nextLine().trim().toLowerCase();
+        if (!"y".equals(input)) {
+            Print.print("operation canceled", Print.WHITE);
+            Print.waitForKey();
+            return;
+        }
+        Print.printNoEnter("your message to seller for this reward (type \\n for next line): ", Print.WHITE);
+        String message = scanner.nextLine().trim().replaceAll("\\\\n", "\n");
+
+        try {
+            modCon.rewardSeller(userId, amount, message);
+            Print.print("You rewarded seller successfully", Print.GREEN);
+        } catch (Exception e) {
+            Print.print("Error: " + e.getMessage(), Print.RED);
+        }
         Print.waitForKey();
     }
 }

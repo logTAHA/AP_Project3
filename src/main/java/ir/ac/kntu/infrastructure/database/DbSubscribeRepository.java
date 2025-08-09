@@ -38,7 +38,7 @@ public class DbSubscribeRepository implements SubscribeRepository {
                 }
 
                 String note = "Subscribe for " + month + " month\nSubscribe id: " + subId;
-                walletRep.transferOperation(walletId, amount, note, conn);
+                walletRep.transferFromWalletToPlatform(walletId, amount, note, conn);
                 conn.commit();
             } catch (Exception e) {
                 conn.rollback();
