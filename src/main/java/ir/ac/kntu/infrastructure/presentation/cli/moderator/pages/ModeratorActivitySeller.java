@@ -4,8 +4,11 @@ import ir.ac.kntu.application.controller.ModeratorController;
 import ir.ac.kntu.domain.model.Product;
 import ir.ac.kntu.domain.model.User;
 import ir.ac.kntu.infrastructure.presentation.cli.Print;
+import ir.ac.kntu.util.Calendar;
 
 import java.text.DecimalFormat;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -25,6 +28,8 @@ public class ModeratorActivitySeller {
     private ModeratorController modCon;
     private int month = 1;
     private DecimalFormat decFormatter;
+    private LocalDate start;
+    private LocalDate today;
 
     public void run() {
         while (true) {
@@ -48,7 +53,10 @@ public class ModeratorActivitySeller {
     }
 
     private void optionOperator(String input) {
-        if ("s".equals(input)) {
+        if ("a".equals(input)) {
+            changeMonth();
+            return;
+        } else if ("s".equals(input)) {
             sortPage();
             return;
         }
@@ -65,12 +73,16 @@ public class ModeratorActivitySeller {
         sellerFullPage(user, sellers.get(user));
     }
 
-    private void sellerFullPage(User user, List<Product> products) {
+    private void changeMonth() {
         Print.clear();
-
-        System.out.println(products.size());
-
-        Print.waitForKey();
+        Print.printNoEnter("\nenter new month value (0 is all time): ", Print.GRAY);
+        String input = scanner.nextLine().trim();
+        try {
+            month = Integer.parseInt(input);
+        } catch (Exception e) {
+            Print.print("Invalid month value", Print.RED);
+            Print.waitForKey();
+        }
     }
 
     private void sortPage() {
@@ -78,9 +90,21 @@ public class ModeratorActivitySeller {
     }
 
     private void printOptions() {
-        Print.print("select seller by id, shop name or serial", Print.WHITE);
+        Print.print("\nselect seller by id, shop name or serial", Print.WHITE);
+
+        Print.printNoEnter("a. change month ", Print.WHITE);
+
+        if (month > 0) {
+            today = LocalDate.ofInstant(Calendar.now(), ZoneId.systemDefault());
+            start = today.withDayOfMonth(1).minusMonths(month-1);
+            Print.print("(reports: " + month + " month ago till now, " + start + " till " + today + ")", Print.lightSKY);
+        } else {
+            Print.print("(reports: all time)", Print.BLUE);
+        }
+
+
         Print.print("s. sort by", Print.WHITE);
-        Print.print("q. back", Print.RED);
+        Print.print("q. back\n", Print.RED);
 
         Print.printNoEnter("Enter your option: ", Print.GRAY);
     }
@@ -104,6 +128,10 @@ public class ModeratorActivitySeller {
         return products.stream().mapToLong(Product::getSettleAmount).sum();
     }
 
+    private int calculateProdSoldCount(List<Product> products) {
+        return products.stream().mapToInt(Product::getOrderedCount).sum();
+    }
+
     private boolean updateSellers(int month) {
         try {
             sellers = modCon.getSellers(month);
@@ -114,5 +142,35 @@ public class ModeratorActivitySeller {
             Print.waitForKey();
             return false;
         }
+    }
+
+    /// ///////////////////////////////////////////////////////////////////////////////
+    private void sellerFullPage(User user, List<Product> products) {
+        Print.clear();
+        // seller info
+        today = LocalDate.ofInstant(Calendar.now(), ZoneId.systemDefault());
+        start = today.withDayOfMonth(1).minusMonths(month-1);
+        Print.printNoEnter("user id: " + user.getUserId(), Print.WHITE);
+        Print.printNoEnter(" | ", Print.GRAY);
+        Print.print("national code: " + user.getNationalCode(), Print.WHITE);
+        Print.printNoEnter("shop name: " + user.getShopName(), Print.lightSKY);
+        Print.printNoEnter(" | ", Print.GRAY);
+        Print.print("serial: " + user.getShopSerial(), Print.lightSKY);
+        Print.print("\ntotal sales: " + decFormatter.format(calculateTotalSales(products)), Print.BLUE);
+        Print.print("products sold count: " + calculateProdSoldCount(products), Print.BLUE);
+
+        Print.print("\nproducts in orders:", Print.WHITE);
+        for (Product product : products) {
+            Print.printNoEnter("  id: " + product.getId(), Print.WHITE);
+            Print.printNoEnter(" | ", Print.GRAY);
+            Print.printNoEnter("order id: " + product.getOrderId(), Print.BLUE);
+            Print.printNoEnter(" , count: " + product.getOrderedCount(), Print.BLUE);
+            Print.printNoEnter(" | ", Print.GRAY);
+            Print.printNoEnter("settled: " + (product.isSettled() ? "yes" : "no"), product.isSettled() ? Print.GREEN : Print.RED);
+            Print.print(" , amount: " + decFormatter.format(product.getSettleAmount()) + " * " + product.getOrderedCount() +
+                    " = " + decFormatter.format(product.getSettleAmount()*product.getOrderedCount()), Print.lightPURPLE);
+        }
+
+        Print.waitForKey();
     }
 }
