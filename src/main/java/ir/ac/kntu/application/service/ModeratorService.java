@@ -1,6 +1,7 @@
 package ir.ac.kntu.application.service;
 
 import ir.ac.kntu.domain.model.Notification;
+import ir.ac.kntu.domain.model.Order;
 import ir.ac.kntu.domain.model.Product;
 import ir.ac.kntu.domain.model.User;
 import ir.ac.kntu.domain.repository.ModeratorRepository;
@@ -80,5 +81,20 @@ public class ModeratorService {
         notif.setType("info");
 
         notifService.addNotification(notif);
+    }
+
+    public Map<User, List<Order>> getUsers(int month) throws Exception {
+        LocalDate now = LocalDate.ofInstant(Calendar.now(), ZoneId.systemDefault());
+        LocalDate startFilter = null;
+        if (month > 0) {
+            startFilter = now.withDayOfMonth(1).minusMonths(month-1);
+        }
+
+        Map<User, List<Order>> map = new LinkedHashMap<>();
+        List<User> users = moderatorRep.getUsers();
+        for (User user : users) {
+            map.put(user, moderatorRep.getAllUserOrders(user.getUserId(), startFilter));
+        }
+        return map;
     }
 }

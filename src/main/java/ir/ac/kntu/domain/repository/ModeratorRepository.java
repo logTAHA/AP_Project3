@@ -1,5 +1,6 @@
 package ir.ac.kntu.domain.repository;
 
+import ir.ac.kntu.domain.model.Order;
 import ir.ac.kntu.domain.model.Product;
 import ir.ac.kntu.domain.model.User;
 import org.json.JSONObject;
@@ -23,4 +24,8 @@ public interface ModeratorRepository {
     List<User> getSellers() throws Exception;
 
     List<Product> getAllSellerOrderProducts(int userId, LocalDate startAt) throws Exception;
+
+    List<User> getUsers() throws Exception;
+
+    List<Order> getAllUserOrders(int userId, LocalDate startAt) throws Exception;
 }

@@ -2,6 +2,7 @@ package ir.ac.kntu.infrastructure.presentation.cli.moderator;
 
 import ir.ac.kntu.infrastructure.presentation.cli.Print;
 import ir.ac.kntu.infrastructure.presentation.cli.moderator.pages.ModeratorActivitySeller;
+import ir.ac.kntu.infrastructure.presentation.cli.moderator.pages.ModeratorActivityUser;
 import ir.ac.kntu.infrastructure.presentation.cli.moderator.pages.ModeratorCheckUsersPage;
 import ir.ac.kntu.infrastructure.presentation.cli.moderator.pages.ModeratorOrderPage;
 
@@ -13,12 +14,14 @@ public class ModeratorMainPage {
     private ModeratorCheckUsersPage moderatorUsers;
     private ModeratorOrderPage moderatorOrder;
     private ModeratorActivitySeller modActivitySeller;
+    private ModeratorActivityUser modActivityUser;
 
     public ModeratorMainPage(Scanner scanner) {
         this.scanner = scanner;
         moderatorUsers = new ModeratorCheckUsersPage(scanner);
         moderatorOrder = new ModeratorOrderPage(scanner);
         modActivitySeller = new ModeratorActivitySeller(scanner);
+        modActivityUser = new ModeratorActivityUser(scanner);
     }
 
     public void run() {
@@ -39,6 +42,7 @@ public class ModeratorMainPage {
             case "a" -> moderatorUsers.run();
             case "b" -> moderatorOrder.run();
             case "c" -> modActivitySeller.run();
+            case "d" -> modActivityUser.run();
             default -> {
                 Print.print("Invalid option: ", Print.RED);
                 Print.waitForKey();
@@ -52,6 +56,7 @@ public class ModeratorMainPage {
         Print.print("c. sellers activity", Print.lightPURPLE);
         Print.print("d. users activity", Print.lightPURPLE);
         Print.print("q. quit", Print.RED);
+
         Print.printNoEnter("\nEnter your options: ", Print.GRAY);
     }
 }

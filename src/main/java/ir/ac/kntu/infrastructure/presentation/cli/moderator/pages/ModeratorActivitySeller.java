@@ -32,6 +32,7 @@ public class ModeratorActivitySeller {
     private LocalDate today;
 
     public void run() {
+        month = 1;
         while (true) {
             Print.clear();
 
@@ -40,7 +41,6 @@ public class ModeratorActivitySeller {
             }
 
             printSellers();
-
 
             printOptions();
             String input = scanner.nextLine().trim();
@@ -55,9 +55,6 @@ public class ModeratorActivitySeller {
     private void optionOperator(String input) {
         if ("a".equalsIgnoreCase(input)) {
             changeMonth();
-            return;
-        } else if ("s".equalsIgnoreCase(input)) {
-            sortPage();
             return;
         }
 
@@ -85,12 +82,8 @@ public class ModeratorActivitySeller {
         }
     }
 
-    private void sortPage() {
-
-    }
-
     private void printOptions() {
-        Print.print("\nselect seller by id, shop name or serial", Print.WHITE);
+        Print.print("\nselect seller by any identity info", Print.WHITE);
 
         Print.printNoEnter("a. change month ", Print.WHITE);
 
@@ -101,9 +94,6 @@ public class ModeratorActivitySeller {
         } else {
             Print.print("(reports: all time)", Print.BLUE);
         }
-
-
-        Print.print("s. sort by", Print.WHITE);
         Print.print("q. back\n", Print.RED);
 
         Print.printNoEnter("Enter your option: ", Print.GRAY);
@@ -115,6 +105,7 @@ public class ModeratorActivitySeller {
             return;
         }
 
+        Print.print("Sellers:", Print.CYAN);
         for (User user : sellers.keySet()) {
             Print.printNoEnter("  id: " + user.getUserId(), Print.WHITE);
             Print.printNoEnter(" | ", Print.GRAY);
@@ -125,7 +116,7 @@ public class ModeratorActivitySeller {
     }
 
     private long calculateTotalSales(List<Product> products) {
-        return products.stream().mapToLong(Product::getSettleAmount).sum();
+        return products.stream().mapToLong(p -> p.getSettleAmount()*p.getOrderedCount()).sum();
     }
 
     private int calculateProdSoldCount(List<Product> products) {
@@ -135,7 +126,6 @@ public class ModeratorActivitySeller {
     private boolean updateSellers(int month) {
         try {
             sellers = modCon.getSellers(month);
-            Print.print("Sellers updated", Print.GREEN);
             return true;
         } catch (Exception e) {
             Print.print("Error" + e.getMessage(), Print.RED);
@@ -156,7 +146,7 @@ public class ModeratorActivitySeller {
         Print.printNoEnter("shop name: " + user.getShopName(), Print.lightSKY);
         Print.printNoEnter(" | ", Print.GRAY);
         Print.print("serial: " + user.getShopSerial(), Print.lightSKY);
-        Print.printNoEnter("\ntotal sales: " + decFormatter.format(calculateTotalSales(products)), Print.BLUE);
+        Print.printNoEnter("\ntotal sales (without calculating 10% fee): " + decFormatter.format(calculateTotalSales(products)), Print.BLUE);
         if (month > 0) {
             Print.print(" (report is from " + start + " to " + today + ")", Print.lightPURPLE);
         } else {
@@ -175,7 +165,7 @@ public class ModeratorActivitySeller {
     private void printProductsInOrder(List<Product> products) {
         Print.print("\nproducts in orders:", Print.WHITE);
         for (Product product : products) {
-            Print.printNoEnter("  id: " + product.getId(), Print.WHITE);
+            Print.printNoEnter("  product id: " + product.getId(), Print.WHITE);
             Print.printNoEnter(" | ", Print.GRAY);
             Print.printNoEnter("order id: " + product.getOrderId(), Print.BLUE);
             Print.printNoEnter(" , count: " + product.getOrderedCount(), Print.BLUE);

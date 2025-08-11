@@ -1,5 +1,6 @@
 package ir.ac.kntu.infrastructure.database;
 
+import ir.ac.kntu.domain.model.Order;
 import ir.ac.kntu.domain.model.Product;
 import ir.ac.kntu.domain.model.User;
 import ir.ac.kntu.domain.repository.ModeratorRepository;
@@ -272,5 +273,64 @@ public class DbModeratorRepository implements ModeratorRepository {
         product.setOrderedCount(res.getInt("count"));
         product.setOrderId(res.getInt("order_id"));
         return product;
+    }
+
+    @Override
+    public List<User> getUsers() throws Exception {
+        String query = "SELECT * FROM users WHERE role = 'user'";
+        try (
+                Connection conn = DbConnect.getConnection();
+                PreparedStatement stmt = conn.prepareStatement(query);
+        ){
+            try (ResultSet res = stmt.executeQuery()) {
+                List<User> users = new ArrayList<>();
+                while (res.next()) {
+                    users.add(getUserByResultSet(res, conn));
+                }
+                return users;
+            }
+        }
+    }
+
+    @Override
+    public List<Order> getAllUserOrders(int userId, LocalDate startAt) throws Exception {
+        StringBuilder query = new StringBuilder("SELECT * FROM orders WHERE user_id = ?");
+        if (startAt != null) {
+            query.append(" AND created_at >= ?");
+        }
+        query.append("\nORDER BY created_at DESC");
+
+        try (
+                Connection conn = DbConnect.getConnection();
+                PreparedStatement stmt = conn.prepareStatement(query.toString());
+        ){
+            stmt.setInt(1, userId);
+            if (startAt != null) {
+                stmt.setDate(2, Date.valueOf(startAt));
+            }
+
+            List<Order> products = new ArrayList<>();
+            try (ResultSet res = stmt.executeQuery()){
+                while (res.next()) {
+                    if ("pending".equals(res.getString("status"))) {
+                        continue;
+                    }
+                    products.add(getOrderByResultSet(res));
+                }
+            }
+            return products;
+        }
+    }
+
+    private Order getOrderByResultSet(ResultSet res) throws Exception {
+        Order order = new Order();
+
+        order.setId(res.getInt("id"));
+        order.setUserId(res.getInt("user_id"));
+        order.setTotalPrice(res.getLong("total_price"));
+        order.setSendPrice(res.getLong("send_price"));
+        order.setDiscountAmount(res.getDouble("discount_amount"));
+
+        return order;
     }
 }

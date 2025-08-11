@@ -3,6 +3,7 @@ package ir.ac.kntu.application.controller;
 import ir.ac.kntu.application.activeusers.CurrentUser;
 import ir.ac.kntu.application.service.ModeratorService;
 import ir.ac.kntu.application.service.UserService;
+import ir.ac.kntu.domain.model.Order;
 import ir.ac.kntu.domain.model.Product;
 import ir.ac.kntu.domain.model.RequestType;
 import ir.ac.kntu.domain.model.User;
@@ -271,6 +272,18 @@ public class ModeratorController {
             moderatorSer.rewardSeller(userId, amount, note);
         } catch (Exception e) {
             throw new Exception("Failed to reward seller");
+        }
+    }
+
+    public Map<User, List<Order>> getUsers(int month) throws Exception {
+        if (!"moderator".equals(currUser.getRole())) {
+            throw new Exception("You are not moderator");
+        }
+
+        try {
+            return moderatorSer.getUsers(month);
+        } catch (Exception e) {
+            throw new Exception("Failed to get sellers");
         }
     }
 }
