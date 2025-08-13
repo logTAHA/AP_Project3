@@ -10,4 +10,6 @@ public interface DiscountRepository {
     Discount getDiscountById(int userId, int discountId) throws Exception;
 
     boolean isUserUsedDiscount(int userId, int discountId) throws Exception;
+
+    int addDiscount(Discount discount) throws Exception;
 }

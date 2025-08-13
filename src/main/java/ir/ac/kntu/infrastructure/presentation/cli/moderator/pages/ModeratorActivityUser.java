@@ -1,14 +1,17 @@
 package ir.ac.kntu.infrastructure.presentation.cli.moderator.pages;
 
 import ir.ac.kntu.application.controller.ModeratorController;
+import ir.ac.kntu.domain.model.Discount;
 import ir.ac.kntu.domain.model.Order;
 import ir.ac.kntu.domain.model.User;
 import ir.ac.kntu.infrastructure.presentation.cli.Print;
 import ir.ac.kntu.util.Calendar;
 
+import java.sql.Timestamp;
 import java.text.DecimalFormat;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Map;
 import java.util.Scanner;
@@ -19,6 +22,7 @@ public class ModeratorActivityUser {
     public ModeratorActivityUser(Scanner scanner) {
         this.scanner = scanner;
         decFormatter = new DecimalFormat("#,##0.#");
+        dateFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
         modCon = ModeratorController.getInstance();
     }
 
@@ -26,6 +30,7 @@ public class ModeratorActivityUser {
     private ModeratorController modCon;
     private int month = 1;
     private DecimalFormat decFormatter;
+    private DateTimeFormatter dateFormatter;
     private LocalDate start;
     private LocalDate today;
 
@@ -185,12 +190,161 @@ public class ModeratorActivityUser {
     }
 
     private void giftSubscribe(int userId) {
-        Print.print(String.valueOf(userId), Print.WHITE);
+        Print.clear();
+        Print.printNoEnter("How many months do you want for user's subscription? ", Print.WHITE);
+        String input = scanner.nextLine().trim();
+        int month;
+        try {
+            month = Integer.parseInt(input);
+        } catch (Exception e) {
+            Print.print("Invalid number", Print.RED);
+            return;
+        }
+
+        Print.printNoEnter("\nAre you sure you want to subscribe user " + userId + " for " + month + " months? [default n]: ", Print.YELLOW);
+        input = scanner.nextLine().trim().toLowerCase();
+        if (!"y".equals(input)) {
+            Print.print("operation canceled", Print.WHITE);
+            Print.waitForKey();
+            return;
+        }
+        Print.print("\nyour message to user for this gift subscription", Print.WHITE);
+        Print.printNoEnter("(type \\n for next line | can let it empty by pressing enter): ", Print.WHITE);
+        input = scanner.nextLine().trim().replaceAll("\\\\n", "\n");
+
+        try {
+            modCon.giftSubscribe(userId, month, input);
+            Print.print("\nSubscribed successfully", Print.GREEN);
+        } catch (Exception e) {
+            Print.print("\nError: " + e.getMessage(), Print.RED);
+        }
+        Print.waitForKey();
     }
 
     private void giftDiscount(int userId) {
-        Print.print(String.valueOf(userId), Print.WHITE);
+        Print.clear();
+        Print.printNoEnter("\n",Print.WHITE);
+
+        Discount discount = getDiscount(userId);
+
+        if (discount == null) {
+            return;
+        }
+        Print.printNoEnter("\nYour message (you can let it empty by press enter): ",Print.WHITE);
+        String message = scanner.nextLine().trim();
+
+        Print.printNoEnter("Are you sure you want to send gift for user " + userId + "? [default n]: ", Print.YELLOW);
+        if (!"y".equals(scanner.nextLine().trim())) {
+            Print.print("operation canceled", Print.RED);
+            Print.waitForKey();
+            return;
+        }
+
+        try {
+            modCon.giftDiscount(discount, message);
+            Print.print("\ndiscount send successfully",Print.GREEN);
+        } catch (Exception e) {
+            Print.print("\nError: " + e.getMessage(), Print.RED);
+        }
+        Print.waitForKey();
     }
 
+    private Discount getDiscount(int userId) {
+        Discount discount = new Discount();
 
+        discount.setUserId(userId);
+
+        Print.printNoEnter("\n1. fixed | 2. percentage\nSelect discount type: ", Print.BLUE);
+        String input = scanner.nextLine().trim();
+        if ("1".equals(input)) {
+            discount.setDiscountType("fixed");
+        } else if ("2".equals(input)) {
+            discount.setDiscountType("percentage");
+        } else {
+            Print.print("Invalid option", Print.RED);
+            return null;
+        }
+
+        if (!getDiscountValue(discount)) {
+            return null;
+        }
+
+        if (!getOrderAmountLimits(discount)) {
+            return null;
+        }
+
+        if (!getExtraDiscountInfo(discount)) {
+            return null;
+        }
+
+        return discount;
+    }
+
+    private boolean getDiscountValue(Discount discount) {
+        Print.printNoEnter("discount value (',' allowed as decimal separator): ", Print.lightSKY);
+        double amount;
+        try {
+            amount = Double.parseDouble(scanner.nextLine().trim().replaceAll(",", ""));
+        } catch (Exception e) {
+            Print.print("Invalid number", Print.RED);
+            return false;
+        }
+        if (amount < 0 || ("percentage".equals(discount.getDiscountType()) && amount > 100D)) {
+            Print.print("percentage is between 0 and 100", Print.RED);
+            return false;
+        }
+        discount.setDiscountValue(amount);
+        return true;
+    }
+
+    private boolean getOrderAmountLimits(Discount discount) {
+        Print.printNoEnter("\nmin order amount (0 for no limit | ',' allowed): ", Print.WHITE);
+        String input = scanner.nextLine().trim().replaceAll(",", "");
+        try {
+            discount.setMinOrderAmount(Double.parseDouble(input));
+        } catch (Exception e) {
+            Print.print("Invalid number", Print.RED);
+            Print.waitForKey();
+            return false;
+        }
+
+        Print.printNoEnter("\nmax order amount (0 for no limit | ',' allowed): ", Print.WHITE);
+        input = scanner.nextLine().trim().replaceAll(",", "");
+        try {
+            discount.setMaxOrderAmount(Double.parseDouble(input));
+        } catch (Exception e) {
+            Print.print("Invalid number", Print.RED);
+            Print.waitForKey();
+            return false;
+        }
+        return true;
+    }
+
+    private boolean getExtraDiscountInfo(Discount discount) {
+        Print.printNoEnter("\nHow many time user can use it? ",Print.lightSKY);
+        String input = scanner.nextLine().trim();
+        try {
+            discount.setMaxUses(Integer.parseInt(input));
+        } catch (Exception e) {
+            Print.print("Invalid number", Print.RED);
+            Print.waitForKey();
+            return false;
+        }
+
+        Print.printNoEnter("Expire time (format is 'yyyy-mm-dd'. ex: '2000-01-01')? ",Print.WHITE);
+        input = scanner.nextLine().trim();
+        try {
+            discount.setExpiredAt(Timestamp.valueOf(LocalDate.parse(input, dateFormatter).atStartOfDay()));
+        } catch (Exception e) {
+            Print.print("Invalid number", Print.RED);
+            Print.waitForKey();
+            return false;
+        }
+
+        Print.printNoEnter("\ndescription: ",Print.WHITE);
+        input = scanner.nextLine().trim();
+        discount.setDescription(input);
+
+        return true;
+    }
 }

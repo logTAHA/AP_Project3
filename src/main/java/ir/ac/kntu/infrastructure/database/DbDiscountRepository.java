@@ -4,9 +4,7 @@ import ir.ac.kntu.domain.model.Discount;
 import ir.ac.kntu.domain.repository.DiscountRepository;
 import ir.ac.kntu.util.Calendar;
 
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
+import java.sql.*;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.ArrayList;
@@ -122,5 +120,56 @@ public class DbDiscountRepository implements DiscountRepository {
                 return result.next();
             }
         }
+    }
+
+    @Override
+    public int addDiscount(Discount discount) throws Exception {
+        String query = "INSERT INTO discount " +
+                "(code, user_id, description, discount_type, discount_value, " +
+                "min_order_amount, max_order_amount, max_uses, expired_at) " +
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        try (
+                Connection conn = DbConnect.getConnection();
+                PreparedStatement stmt = conn.prepareStatement(query, Statement.RETURN_GENERATED_KEYS);
+                ){
+            setDiscountToSTMT(stmt, discount);
+            stmt.executeUpdate();
+
+            try (ResultSet resultSet = stmt.getGeneratedKeys()) {
+                if (resultSet.next()) {
+                    return resultSet.getInt(1);
+                } else {
+                    throw new Exception("Failed to get generated user ID.");
+                }
+            }
+        }
+    }
+
+    private void setDiscountToSTMT(PreparedStatement stmt, Discount discount) throws Exception {
+        stmt.setString(1, discount.getCode());
+        if (discount.getUserId() <= 0) {
+            stmt.setNull(2, Types.INTEGER);
+        } else {
+            stmt.setInt(2, discount.getUserId());
+        }
+        stmt.setString(3, discount.getDescription());
+        stmt.setString(4, discount.getDiscountType());
+        stmt.setDouble(5, discount.getDiscountValue());
+        if (discount.getMinOrderAmount() <= 0) {
+            stmt.setNull(6, Types.DOUBLE);
+        } else {
+            stmt.setDouble(6, discount.getMinOrderAmount());
+        }
+        if (discount.getMaxOrderAmount() <= 0) {
+            stmt.setNull(7, Types.DOUBLE);
+        } else {
+            stmt.setDouble(7, discount.getMaxOrderAmount());
+        }
+        if (discount.getMaxUses() <= 0) {
+            stmt.setNull(8, Types.INTEGER);
+        } else {
+            stmt.setInt(8, discount.getMaxUses());
+        }
+        stmt.setDate(9, new Date(discount.getExpiredAt().getTime()));
     }
 }

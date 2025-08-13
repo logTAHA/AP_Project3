@@ -22,4 +22,8 @@ public class DiscountService {
     public Discount getDiscountById(int userId, int discountId) throws Exception {
         return discRep.getDiscountById(userId, discountId);
     }
+
+    public int addDiscount(Discount discount) throws Exception {
+        return discRep.addDiscount(discount);
+    }
 }

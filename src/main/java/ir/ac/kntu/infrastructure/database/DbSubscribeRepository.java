@@ -46,4 +46,17 @@ public class DbSubscribeRepository implements SubscribeRepository {
             }
         }
     }
+
+    @Override
+    public void moderatorSubscribeUser(int userId, int month) throws Exception {
+        String addSubQuery = "INSERT INTO subscribe (user_id, expired_at) values (?, NOW() + INTERVAL ? DAY)";
+        try (
+                Connection conn = DbConnect.getConnection();
+                PreparedStatement addSub = conn.prepareStatement(addSubQuery)
+        ){
+            addSub.setInt(1, userId);
+            addSub.setInt(2, month*30);
+            addSub.executeUpdate();
+        }
+    }
 }

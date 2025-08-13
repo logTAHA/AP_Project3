@@ -3,18 +3,21 @@ package ir.ac.kntu.application.controller;
 import ir.ac.kntu.application.activeusers.CurrentUser;
 import ir.ac.kntu.application.service.ModeratorService;
 import ir.ac.kntu.application.service.UserService;
-import ir.ac.kntu.domain.model.Order;
-import ir.ac.kntu.domain.model.Product;
-import ir.ac.kntu.domain.model.RequestType;
-import ir.ac.kntu.domain.model.User;
+import ir.ac.kntu.domain.model.*;
+import ir.ac.kntu.util.Calendar;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.text.DecimalFormat;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Map;
+import java.util.Random;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+
 
 public class ModeratorController {
     private static final ModeratorController instance = new ModeratorController();
@@ -29,6 +32,9 @@ public class ModeratorController {
     private ModeratorService moderatorSer = ModeratorService.getInstance();
     private UserService userSer = UserService.getInstance();
     private DecimalFormat decFormat = new DecimalFormat("#,###");
+    private DateTimeFormatter dateFormat = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
+    private Random random = new Random();
+    private static final String CHARACTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
 
     public List<User> getAllUsers() throws Exception {
         if (currUser == null || !"moderator".equals(currUser.getRole())) {
@@ -285,5 +291,110 @@ public class ModeratorController {
         } catch (Exception e) {
             throw new Exception("Failed to get sellers");
         }
+    }
+
+    public void giftSubscribe(int userId, int month, String moderatorMessage) throws Exception {
+        if (!"moderator".equals(currUser.getRole())) {
+            throw new Exception("You are not moderator");
+        }
+
+        if (month < 1 || month > 24) {
+            throw new Exception("Invalid month, must be between 1 and 24");
+        }
+
+        checkUserSubscribe(userId);
+
+        Notification notif = new Notification();
+        notif.setUserId(userId);
+        notif.setTitle("Received a Gift Subscription!");
+        String message = "Moderator " + currUser.getName() + " (" + currUser.getUserId() + ") have subscribed you to plus for " + month + " months";
+        if (moderatorMessage != null && !moderatorMessage.isBlank()) {
+            message += "\nModerator message: " + moderatorMessage;
+        }
+        notif.setMessage(message);
+        notif.setType("info");
+        moderatorSer.giftSubscribe(userId, month, notif);
+    }
+
+    private void checkUserSubscribe(int userId) throws Exception {
+        User user;
+        try {
+            user = moderatorSer.getUserById(userId);
+        } catch (Exception e) {
+            throw new Exception("Failed to check user");
+        }
+
+        if (user == null) {
+            throw new Exception("User is null");
+        }
+
+        if (user.isUserBlocked()) {
+            throw new Exception("User is blocked");
+        }
+
+        if (user.isSubscribed()) {
+            throw new Exception("User is already subscribed until " + dateFormat.format(user.getSubscribedUntil().toLocalDateTime()));
+        }
+    }
+
+    public void giftDiscount(Discount discount, String moderatorMessage) throws Exception {
+        if (!"moderator".equals(currUser.getRole())) {
+            throw new Exception("You are not moderator");
+        }
+
+        checkDiscount(discount);
+
+        String code = generateCode();
+        discount.setCode(code);
+        discount.setDescription(discount.getDescription() + "\n\ncreated by Moderator: " + currUser.getName() + " ("+ currUser.getUserId() + ")");
+
+        Notification notif = new Notification();
+        notif.setUserId(discount.getUserId());
+        notif.setTitle("You have Received a Discount");
+        String message = "Moderator " + currUser.getName() + " (" + currUser.getUserId() + ") have gave you a discount with code '" + code + "'";
+        if (moderatorMessage != null && !moderatorMessage.isBlank()) {
+            message += "\nModerator message: " + moderatorMessage;
+        }
+        notif.setMessage(message);
+        notif.setType("new_discount");
+
+        try {
+            moderatorSer.giftDiscount(discount, notif);
+        } catch (Exception e) {
+            throw new Exception("Failed to gift discount");
+        }
+    }
+
+    private void checkDiscount(Discount discount) throws Exception {
+        if (discount == null) {
+            throw new Exception("Discount is null");
+        }
+
+        if (moderatorSer.getUserById(discount.getUserId()).isUserBlocked()) {
+            throw new Exception("User is blocked");
+        }
+
+        if (discount.getDiscountValue() < 0) {
+            throw new Exception("Discount value is negative");
+        }
+
+        if ("percentage".equals(discount.getDiscountType()) && discount.getDiscountValue() > 100) {
+            throw new Exception("Discount type is percentage and value is not between 0 and 100");
+        }
+
+        LocalDateTime now = LocalDateTime.ofInstant(Calendar.now(), ZoneId.systemDefault());
+
+        if (discount.getExpiredAt().toLocalDateTime().isBefore(now)) {
+            throw new Exception("Discount already expired");
+        }
+    }
+
+    public String generateCode() {
+        int length = random.nextInt(5) + 6;
+        StringBuilder code = new StringBuilder(length);
+        for (int i = 0; i < length; i++) {
+            code.append(CHARACTERS.charAt(random.nextInt(CHARACTERS.length())));
+        }
+        return code.toString();
     }
 }

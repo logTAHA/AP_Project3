@@ -1,9 +1,6 @@
 package ir.ac.kntu.application.service;
 
-import ir.ac.kntu.domain.model.Notification;
-import ir.ac.kntu.domain.model.Order;
-import ir.ac.kntu.domain.model.Product;
-import ir.ac.kntu.domain.model.User;
+import ir.ac.kntu.domain.model.*;
 import ir.ac.kntu.domain.repository.ModeratorRepository;
 import ir.ac.kntu.infrastructure.database.DbModeratorRepository;
 import ir.ac.kntu.util.Calendar;
@@ -27,7 +24,8 @@ public class ModeratorService {
     private ModeratorRepository moderatorRep = DbModeratorRepository.getInstance();
     private WalletService walletService = WalletService.getInstance();
     private NotificationService notifService = NotificationService.getInstance();
-
+    private SubscribeService subscribeService = SubscribeService.getInstance();
+    private DiscountService discountService = DiscountService.getInstance();
 
     public List<User> getAllUsers() throws Exception {
         return moderatorRep.getAllUsers();
@@ -96,5 +94,22 @@ public class ModeratorService {
             map.put(user, moderatorRep.getAllUserOrders(user.getUserId(), startFilter));
         }
         return map;
+    }
+
+    public void giftSubscribe(int userId, int month, Notification notif) throws Exception {
+        subscribeService.moderatorSubscribeUser(userId, month);
+
+        if (notif != null) {
+            notifService.addNotification(notif);
+        }
+    }
+
+    public void giftDiscount(Discount discount, Notification notification) throws Exception {
+        int discountId = discountService.addDiscount(discount);
+
+        if (notification != null) {
+            notification.setObjectId(discountId);
+            notifService.addNotification(notification);
+        }
     }
 }
