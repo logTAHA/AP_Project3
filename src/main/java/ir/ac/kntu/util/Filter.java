@@ -34,6 +34,14 @@ public class Filter {
         if (productFilter.getCategoryNames() != null && !productFilter.getCategoryNames().contains(product.getCategory().getName())) {
             return false;
         }
+
+        if (productFilter.getMinRate() != null && productFilter.getMinRate() > product.getAverageRate()) {
+            return false;
+        }
+        if (productFilter.getMaxRate() != null && productFilter.getMaxRate() < product.getAverageRate()) {
+            return false;
+        }
+
         return !productFilter.isJustExistsProduct() || !product.isOutOfStock();
     }
 

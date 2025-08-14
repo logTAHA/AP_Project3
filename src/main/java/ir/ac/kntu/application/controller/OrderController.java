@@ -315,6 +315,10 @@ public class OrderController {
     }
 
     public boolean isDiscountActive(Discount discount) {
+        if (discount == null) {
+            return false;
+        }
+
         LocalDate now = LocalDate.ofInstant(Calendar.now(), ZoneId.systemDefault());
         LocalDate expiryDate = discount.getExpiredAt().toLocalDateTime().toLocalDate();
         if (now.isAfter(expiryDate)) {
@@ -341,7 +345,3 @@ public class OrderController {
         }
     }
 }
-
-
-
-

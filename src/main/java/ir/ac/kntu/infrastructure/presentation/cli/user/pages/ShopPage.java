@@ -75,7 +75,7 @@ public class ShopPage {
             allProducts = productCon.getAllProductsUser();
         } catch (Exception e) {
             Print.print("Error: " + e.getMessage(), Print.RED);
-            waitForKey();
+            Print.waitForKey();
         }
     }
 
@@ -84,7 +84,7 @@ public class ShopPage {
             categories = categoryCon.getAllCategories();
         } catch (Exception e) {
             Print.print("Error: " + e.getMessage(), Print.RED);
-            waitForKey();
+            Print.waitForKey();
         }
     }
 
@@ -164,14 +164,14 @@ public class ShopPage {
         if ("<".equals(input)) {
             if (status == 1 || status == 0) {
                 Print.print("Invalid input", Print.YELLOW);
-                waitForKey();
+                Print.waitForKey();
                 return;
             }
             currentPage--;
         } else if (">".equals(input)) {
             if (status == 2 || status == 0) {
                 Print.print("Invalid input", Print.YELLOW);
-                waitForKey();
+                Print.waitForKey();
                 return;
             }
             currentPage++;
@@ -200,7 +200,7 @@ public class ShopPage {
                 return;
             default:
                 Print.print("Invalid input", Print.RED);
-                waitForKey();
+                Print.waitForKey();;
         }
     }
 
@@ -250,9 +250,7 @@ public class ShopPage {
     }
 
     private void sortPage() {
-        try {
-            Print.clear();
-        } catch (Exception ignored) {}
+        Print.clear();
         printSortOptionOne();
         printSortOptionTwo();
         Print.printNoEnter("Select an option: ", Print.GRAY);
@@ -274,9 +272,7 @@ public class ShopPage {
     }
 
     private void search() {
-        try {
-            Print.clear();
-        } catch (Exception ignored) {}
+        Print.clear();
         updateProducts();
         Print.printNoEnter("\nSearch: ", Print.lightSKY);
         String search = scanner.nextLine().trim();
@@ -289,17 +285,14 @@ public class ShopPage {
     }
 
     private void filterPage() {
-        try {
-            Print.clear();
-        } catch (Exception ignored) {}
+        Print.clear();
         Print.print("\nFilter(in any steps type value or enter to continue)\n", Print.lightSKY);
         ProductFilter filter = new ProductFilter();
-
         Integer minPriceInt = readIntegerInput("\nMinimum price: ");
         Integer maxPriceInt = readIntegerInput("\nMaximum price: ");
+        applyRateFilter(filter);
         String shopName = readStringInput("\nShop name: ");
         boolean existProduct = readBooleanInput("\nJust exist products(y/n)? ");
-
         Category category = filterPageGetCategory();
         String categoryName = (category == null) ? null : category.getName();
         List<String> child = categoryName == null ? null : new ArrayList<>();
@@ -307,16 +300,22 @@ public class ShopPage {
             child.add(categoryName);
         }
         JSONObject detail = (category == null) ? null : filterPageGetDetail(category.getDetail(), categoryName);
-
         filter.setMinPrice(minPriceInt);
         filter.setMaxPrice(maxPriceInt);
         filter.setShop(shopName);
         filter.setCategoryNames(child == null ? null : getCategoryChild(category, child));
         filter.setCategoryDetail(detail);
         filter.setJustExistsProduct(existProduct);
-
         productFilter = filter;
         currentPage = 0;
+    }
+
+    private void applyRateFilter(ProductFilter filter) {
+        Double minRate = readDoubleInput("\nMinimum rate: ");
+        Double maxRate = readDoubleInput("\nMaximum rate: ");
+
+        filter.setMinRate(minRate);
+        filter.setMaxRate(maxRate);
     }
 
     private List<String> getCategoryChild(Category parentCategory, List<String> child) {
@@ -337,6 +336,20 @@ public class ShopPage {
         }
         try {
             return Integer.parseInt(input);
+        } catch (NumberFormatException e) {
+            Print.print("Invalid input, this step will be ignored", Print.YELLOW);
+            return null;
+        }
+    }
+
+    private Double readDoubleInput(String prompt) {
+        Print.printNoEnter(prompt, Print.WHITE);
+        String input = scanner.nextLine().trim();
+        if (input.isBlank()) {
+            return null;
+        }
+        try {
+            return Double.parseDouble(input);
         } catch (NumberFormatException e) {
             Print.print("Invalid input, this step will be ignored", Print.YELLOW);
             return null;
@@ -369,7 +382,6 @@ public class ShopPage {
         Set<Integer> visited = new HashSet<>();
         System.out.print("\n");
         printCategories(null, 0, visited);
-
         Print.printNoEnter("\nSelect Category(or enter to skip): ", Print.WHITE);
         String input = scanner.nextLine().trim();
         if (input.isBlank()) {
@@ -386,7 +398,6 @@ public class ShopPage {
             Print.print("Category does not exist, this will be ignored", Print.YELLOW);
             return null;
         }
-
         return categories.stream().filter(c -> c.getId() == categoryId).findFirst().orElse(null);
     }
 
@@ -397,15 +408,12 @@ public class ShopPage {
                 if (visited.contains(c.getId())) {
                     continue;
                 }
-
                 for (int i = 0; i < level; i++) {
                     System.out.print("\t");
                 }
                 Print.print(c.getId() + ") " + c.getName(), Print.CYAN);
-
                 visited.add(c.getId());
-                printCategories(c.getId(), level + 1, visited);
-                // don't need to "visited.remove(...)" : any category print once
+                printCategories(c.getId(), level + 1, visited); // don't need to "visited.remove(...)" : any category print once
             }
         }
     }
@@ -415,9 +423,7 @@ public class ShopPage {
             return null;
         }
         JSONObject filter = new JSONObject();
-
         Print.print("Category " + name + "(enter to skip each one):", Print.WHITE);
-
         for (String key : detail.keySet()) {
             Object value = detail.get(key);
             if (value instanceof JSONArray arr) {
@@ -439,7 +445,6 @@ public class ShopPage {
                 System.out.print("\n");
             }
         }
-
         return filter;
     }
 
@@ -481,16 +486,10 @@ public class ShopPage {
         ProductDtoUser product = allProducts.stream().filter(p -> p.getId() == productId).findFirst().orElse(null);
         if (product == null) {
             Print.print("Product with ID " + productId + " not found", Print.RED);
-            waitForKey();
+            Print.waitForKey();
             return;
         }
         ProductPage productPage = new ProductPage(scanner);
         productPage.run(product);
-    }
-
-    private void waitForKey() {
-        try {
-            Print.waitForKey();
-        } catch (Exception ignored) {}
     }
 }

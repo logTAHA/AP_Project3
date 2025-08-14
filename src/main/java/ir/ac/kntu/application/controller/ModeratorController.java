@@ -187,7 +187,13 @@ public class ModeratorController {
     }
 
     public void changeAdminLimits(String adminLimitsStr, int targetId) throws Exception {
+        if (!"moderator".equals(currUser.getRole())) {
+            throw new Exception("You are not moderator");
+        }
         // safety check
+        if (adminLimitsStr == null) {
+            throw new Exception("Admin limits is null");
+        }
         JSONObject limits = new JSONObject(adminLimitsStr);
         JSONArray limitsArr = limits.getJSONArray("allowed_request_type");
         checkAdminLimits(limitsArr);

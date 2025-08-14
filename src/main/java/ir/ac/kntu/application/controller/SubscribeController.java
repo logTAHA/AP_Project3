@@ -37,7 +37,6 @@ public class SubscribeController {
             subSer.subscribe(currentUser.getUserId(), amount, walletId, month);
             userSer.updateCurrentUser(currentUser.getUsername());
         } catch (Exception e) {
-            e.printStackTrace();
             throw new Exception("Unable to subscribe");
         }
     }
