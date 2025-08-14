@@ -123,9 +123,10 @@ public class SellerMainPage {
             Print.print("Request ID: " + request.getId(), Print.WHITE);
             Print.print("Request Type: " + request.getType(), Print.WHITE);
             String statusColor = switch (request.getStatus()) {
-                case "pending" -> Print.YELLOW;
+                case "pending", "pre_response_sent" -> Print.YELLOW;
                 case "accepted" -> Print.GREEN;
-                default -> Print.RED;
+                case "rejected" -> Print.RED;
+                default -> Print.MAGENTA;
             };
             Print.print("\nRequest Status: " + request.getStatus() + "\n", statusColor);
             Print.print("Request Message:\n" + request.getMessage(), Print.GRAY);

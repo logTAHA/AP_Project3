@@ -94,6 +94,18 @@ public class DbRequestRepository implements RequestRepository {
     }
 
     @Override
+    public void updateToPreResponseSent(int requestId) throws Exception {
+        String query = "UPDATE user_requests SET status = 'pre_response_sent' WHERE id = ?";
+        try (
+                Connection conn = DbConnect.getConnection();
+                PreparedStatement stmt = conn.prepareStatement(query)
+                ){
+            stmt.setInt(1, requestId);
+            stmt.executeUpdate();
+        }
+    }
+
+    @Override
     public void responseRequest(Request request, boolean isAccepted, String responseMessage) throws Exception {
         String query = "UPDATE user_requests SET status = ?, response = ?, responded_at = NOW() WHERE id = ?";
         String query2 = "UPDATE users SET verified = ? WHERE userId = ?";

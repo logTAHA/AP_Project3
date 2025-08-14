@@ -98,9 +98,10 @@ public class RequestsPage {
             String typeColor = getTypeColor(request.getType());
             Print.print("Request Type: " + request.getType().name().toLowerCase().replace("_", " "), typeColor);
             String statusColor = switch (request.getStatus()) {
-                case "pending" -> Print.YELLOW;
+                case "pending", "pre_response_sent" -> Print.YELLOW;
                 case "accepted" -> Print.GREEN;
-                default -> Print.RED;
+                case "rejected" -> Print.RED;
+                default -> Print.MAGENTA;
             };
             Print.print("Request Status: " + request.getStatus() + "\n", statusColor);
         }
@@ -148,9 +149,10 @@ public class RequestsPage {
         Print.print("Request ID: " + request.getId(), Print.WHITE);
         Print.print("Request Type: " + request.getType().name().toLowerCase().replace("_", " "), getTypeColor(request.getType()));
         String statusColor = switch (request.getStatus()) {
-            case "pending" -> Print.YELLOW;
+            case "pending", "pre_response_sent" -> Print.YELLOW;
             case "accepted" -> Print.GREEN;
-            default -> Print.RED;
+            case "rejected" -> Print.RED;
+            default -> Print.MAGENTA;
         };
         Print.print("\nRequest Status: " + request.getStatus() + "\n", statusColor);
         Print.print("Request Message:", Print.GRAY);

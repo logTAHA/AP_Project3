@@ -29,6 +29,10 @@ public class RequestService {
         reqRep.addRequest(request);
     }
 
+    public void updateToPreResponseSent(int requestID) throws Exception {
+        reqRep.updateToPreResponseSent(requestID);
+    }
+
     public void responseRequest(Request request, boolean isAccepted, String responseMessage) throws Exception {
         reqRep.responseRequest(request, isAccepted, responseMessage);
     }

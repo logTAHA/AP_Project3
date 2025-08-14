@@ -11,5 +11,7 @@ public interface RequestRepository {
 
     void addRequest(Request request) throws Exception;
 
+    void updateToPreResponseSent(int requestId) throws Exception;
+
     void responseRequest(Request request, boolean isAccepted, String responseMessage) throws Exception;
 }
