@@ -337,6 +337,35 @@ public class ModeratorController {
         }
     }
 
+    public void addGeneralDiscount(Discount discount, String moderatorMessage) throws Exception {
+        if (!"moderator".equals(currUser.getRole())) {
+            throw new Exception("You are not moderator");
+        }
+
+        checkDiscount(discount);
+
+        String code = generateCode();
+        discount.setCode(code);
+        discount.setDescription(discount.getDescription() + "\ncreated by Moderator: " + currUser.getName() + " ("+ currUser.getUserId() + ")");
+
+        Notification notif = new Notification();
+        notif.setUserId(0);
+        notif.setTitle("New General Discount");
+        String message = "a general discount with code '" + code + "' added";
+        if (moderatorMessage != null && !moderatorMessage.isBlank()) {
+            message += "\nModerator message: " + moderatorMessage;
+        }
+        notif.setMessage(message);
+        notif.setType("new_discount");
+
+        try {
+            moderatorSer.addGeneralDiscount(discount, notif);
+        } catch (Exception e) {
+            e.printStackTrace();
+            throw new Exception("Failed to gift discount");
+        }
+    }
+
     public void giftDiscount(Discount discount, String moderatorMessage) throws Exception {
         if (!"moderator".equals(currUser.getRole())) {
             throw new Exception("You are not moderator");
@@ -346,7 +375,7 @@ public class ModeratorController {
 
         String code = generateCode();
         discount.setCode(code);
-        discount.setDescription(discount.getDescription() + "\n\ncreated by Moderator: " + currUser.getName() + " ("+ currUser.getUserId() + ")");
+        discount.setDescription(discount.getDescription() + "\ncreated by Moderator: " + currUser.getName() + " ("+ currUser.getUserId() + ")");
 
         Notification notif = new Notification();
         notif.setUserId(discount.getUserId());
@@ -370,7 +399,7 @@ public class ModeratorController {
             throw new Exception("Discount is null");
         }
 
-        if (moderatorSer.getUserById(discount.getUserId()).isUserBlocked()) {
+        if (discount.getUserId() != null && moderatorSer.getUserById(discount.getUserId()).isUserBlocked()) {
             throw new Exception("User is blocked");
         }
 

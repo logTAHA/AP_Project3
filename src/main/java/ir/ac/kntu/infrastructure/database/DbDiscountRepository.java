@@ -112,7 +112,7 @@ public class DbDiscountRepository implements DiscountRepository {
     }
 
     private boolean isUserUsedDiscount(Connection conn, int userId, int discountId) throws Exception {
-        String query = "SELECT * FROM orders WHERE user_id = ? AND discount_id = ?";
+        String query = "SELECT 1 FROM orders WHERE user_id = ? AND discount_id = ? AND status != 'pending' LIMIT 1";
         try (PreparedStatement sql = conn.prepareStatement(query)){
             sql.setInt(1, userId);
             sql.setInt(2, discountId);
@@ -147,7 +147,7 @@ public class DbDiscountRepository implements DiscountRepository {
 
     private void setDiscountToSTMT(PreparedStatement stmt, Discount discount) throws Exception {
         stmt.setString(1, discount.getCode());
-        if (discount.getUserId() <= 0) {
+        if (discount.getUserId() == null || discount.getUserId() <= 0) {
             stmt.setNull(2, Types.INTEGER);
         } else {
             stmt.setInt(2, discount.getUserId());

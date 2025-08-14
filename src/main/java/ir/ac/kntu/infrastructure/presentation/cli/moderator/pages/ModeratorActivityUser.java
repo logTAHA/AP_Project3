@@ -254,14 +254,17 @@ public class ModeratorActivityUser {
 
         discount.setUserId(userId);
 
-        Print.printNoEnter("\n1. fixed | 2. percentage\nSelect discount type: ", Print.BLUE);
+        Print.printNoEnter("\n1. fixed | 2. percentage | q. back\nSelect discount type: ", Print.BLUE);
         String input = scanner.nextLine().trim();
         if ("1".equals(input)) {
             discount.setDiscountType("fixed");
         } else if ("2".equals(input)) {
             discount.setDiscountType("percentage");
+        } else if ("q".equals(input)) {
+            return null;
         } else {
             Print.print("Invalid option", Print.RED);
+            Print.waitForKey();
             return null;
         }
 
@@ -336,7 +339,7 @@ public class ModeratorActivityUser {
         try {
             discount.setExpiredAt(Timestamp.valueOf(LocalDate.parse(input, dateFormatter).atStartOfDay()));
         } catch (Exception e) {
-            Print.print("Invalid number", Print.RED);
+            Print.print("Invalid date", Print.RED);
             Print.waitForKey();
             return false;
         }

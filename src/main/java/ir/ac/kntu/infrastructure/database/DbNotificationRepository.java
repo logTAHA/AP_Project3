@@ -6,6 +6,7 @@ import ir.ac.kntu.domain.repository.NotificationRepository;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import java.sql.Types;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -54,7 +55,11 @@ public class DbNotificationRepository implements NotificationRepository {
                 Connection conn = DbConnect.getConnection();
                 PreparedStatement notifStmt = conn.prepareStatement(query)
                 ){
-            notifStmt.setInt(1, notification.getUserId());
+            if (notification.getUserId() <= 0) {
+                notifStmt.setNull(1, Types.INTEGER);
+            } else {
+                notifStmt.setInt(1, notification.getUserId());
+            }
             notifStmt.setString(2, notification.getTitle());
             notifStmt.setString(3, notification.getMessage());
             notifStmt.setString(4, notification.getType());

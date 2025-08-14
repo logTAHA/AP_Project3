@@ -112,4 +112,16 @@ public class ModeratorService {
             notifService.addNotification(notification);
         }
     }
+
+    public void addGeneralDiscount(Discount discount, Notification notification) throws Exception {
+        discount.setUserId(0);
+        discount.setMaxUses(0);
+        int discountId = discountService.addDiscount(discount);
+
+
+        if (notification != null) {
+            notification.setObjectId(discountId);
+            notifService.addNotification(notification);
+        }
+    }
 }

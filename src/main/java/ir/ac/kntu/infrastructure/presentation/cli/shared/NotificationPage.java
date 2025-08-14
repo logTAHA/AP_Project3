@@ -31,7 +31,7 @@ public class NotificationPage {
 
     public void run() {
         while (true) {
-            clear();
+            Print.clear();
 
             if (!updateNotifications()) {
                 return;
@@ -55,21 +55,21 @@ public class NotificationPage {
             notificationId = Integer.parseInt(input);
         } catch (NumberFormatException e) {
             Print.print("Just enter a number", Print.RED);
-            waitForKey();
+            Print.waitForKey();
             return;
         }
 
         Notification notification = notifications.stream().filter(n -> n.getId() == notificationId).findFirst().orElse(null);
         if (notification == null) {
             Print.print("Notification with ID " + notificationId + " not found", Print.RED);
-            waitForKey();
+            Print.waitForKey();
             return;
         }
         notificationDetails(notification);
     }
 
     private void notificationDetails(Notification notification) {
-        clear();
+        Print.clear();
         Print.print("Notification ID: " + notification.getId(), Print.WHITE);
         Print.print(notification.getTitle(), Print.BLUE);
         Print.print("\nMessage: " + notification.getMessage() + "\n", Print.GRAY);
@@ -90,7 +90,7 @@ public class NotificationPage {
             handleAction(notification);
         } else {
             Print.print("Invalid option", Print.RED);
-            waitForKey();
+            Print.waitForKey();
         }
     }
 
@@ -113,7 +113,7 @@ public class NotificationPage {
             requestPage.requestDetail(notification.getObjectId(), true);
         } else {
             Print.print("Invalid option", Print.RED);
-            waitForKey();
+            Print.waitForKey();
         }
     }
 
@@ -148,20 +148,8 @@ public class NotificationPage {
             return true;
         } catch (Exception e) {
             Print.print("Error: " + e.getMessage(), Print.RED);
-            waitForKey();
+            Print.waitForKey();
             return false;
         }
-    }
-
-    private void clear() {
-        try {
-            Print.clear();
-        } catch (Exception ignored) {}
-    }
-
-    private void waitForKey() {
-        try {
-            Print.waitForKey();
-        } catch (Exception ignored) {}
     }
 }
