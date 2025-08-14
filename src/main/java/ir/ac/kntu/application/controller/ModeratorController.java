@@ -361,7 +361,6 @@ public class ModeratorController {
         try {
             moderatorSer.addGeneralDiscount(discount, notif);
         } catch (Exception e) {
-            e.printStackTrace();
             throw new Exception("Failed to gift discount");
         }
     }
@@ -425,5 +424,22 @@ public class ModeratorController {
             code.append(CHARACTERS.charAt(random.nextInt(CHARACTERS.length())));
         }
         return code.toString();
+    }
+
+    public void addGeneralMessage(Notification notif) throws Exception{
+        if (!"moderator".equals(currUser.getRole())) {
+            throw new Exception("you are not moderator");
+        }
+
+        notif.setUserId(0);
+        notif.setType("general_message");
+        notif.setObjectId(0);
+        notif.setMessage(notif.getMessage() + "\ncreated by Moderator: " + currUser.getName() + " ("+ currUser.getUserId() + ")");
+
+        try {
+            moderatorSer.addGeneralMessage(notif);
+        } catch (Exception e) {
+            throw new Exception("Failed to add message");
+        }
     }
 }

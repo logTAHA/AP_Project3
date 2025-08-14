@@ -2,6 +2,7 @@ package ir.ac.kntu.infrastructure.presentation.cli.moderator;
 
 import ir.ac.kntu.application.controller.ModeratorController;
 import ir.ac.kntu.domain.model.Discount;
+import ir.ac.kntu.domain.model.Notification;
 import ir.ac.kntu.infrastructure.presentation.cli.Print;
 import ir.ac.kntu.infrastructure.presentation.cli.moderator.pages.ModeratorActivitySeller;
 import ir.ac.kntu.infrastructure.presentation.cli.moderator.pages.ModeratorActivityUser;
@@ -53,6 +54,7 @@ public class ModeratorMainPage {
             case "c" -> modActivitySeller.run();
             case "d" -> modActivityUser.run();
             case "e" -> addGeneralDiscount();
+            case "f" -> addGeneralMessage();
             default -> {
                 Print.print("Invalid option: ", Print.RED);
                 Print.waitForKey();
@@ -188,5 +190,28 @@ public class ModeratorMainPage {
         discount.setDescription(input);
 
         return true;
+    }
+
+    // add a general message
+    private void addGeneralMessage() {
+        Print.clear();
+
+        Notification notif = new Notification();
+        Print.print("\nGeneral Message: ", Print.lightSKY);
+        Print.printNoEnter("Title: ", Print.WHITE);
+        String input = scanner.nextLine().trim();
+        notif.setTitle(input);
+
+        Print.printNoEnter("Message: ", Print.WHITE);
+        input = scanner.nextLine().trim();
+        notif.setMessage(input);
+
+        try {
+            modCon.addGeneralMessage(notif);
+            Print.print("Message added successfully", Print.GREEN);
+        } catch (Exception e) {
+            Print.print("Error: " + e.getMessage(), Print.RED);
+        }
+        Print.waitForKey();
     }
 }

@@ -63,7 +63,11 @@ public class DbNotificationRepository implements NotificationRepository {
             notifStmt.setString(2, notification.getTitle());
             notifStmt.setString(3, notification.getMessage());
             notifStmt.setString(4, notification.getType());
-            notifStmt.setInt(5, notification.getObjectId());
+            if (notification.getObjectId() <= 0) {
+                notifStmt.setNull(5, Types.INTEGER);
+            } else {
+                notifStmt.setInt(5, notification.getObjectId());
+            }
             notifStmt.executeUpdate();
         }
     }

@@ -124,4 +124,8 @@ public class ModeratorService {
             notifService.addNotification(notification);
         }
     }
+
+    public void addGeneralMessage(Notification notification) throws Exception {
+        notifService.addNotification(notification);
+    }
 }
