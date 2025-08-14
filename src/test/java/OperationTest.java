@@ -30,6 +30,6 @@ public class OperationTest {
     @Test
     public void moderatorTest() {
         currentUser.setRole("moderator");
-        assertThrows(Exception.class, () -> moderatorCon.createModerator(null, ""), "User is null, Exception excepted");
+        assertThrows(Exception.class, () -> moderatorCon.createModerator(null, ""), "User is null, exception excepted");
     }
 }
