@@ -1,6 +1,7 @@
 package ir.ac.kntu.domain.model;
 
 import java.sql.Timestamp;
+import java.util.List;
 
 public class Product {
     private int productId;
@@ -26,6 +27,7 @@ public class Product {
     private int orderId;
     private int orderedCount;
     private long settleAmount;
+    private List<String> comments;
 
 
     public int getId() {
@@ -213,5 +215,13 @@ public class Product {
 
     public void setSellerId(int sellerId) {
         this.sellerId = sellerId;
+    }
+
+    public List<String> getComments() {
+        return comments;
+    }
+
+    public void setComments(List<String> comments) {
+        this.comments = comments;
     }
 }

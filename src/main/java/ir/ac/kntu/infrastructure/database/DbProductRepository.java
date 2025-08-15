@@ -59,7 +59,7 @@ public class DbProductRepository implements ProductRepository {
             try (ResultSet resultSet = selectSql.executeQuery()) {
                 List<Product> products = new ArrayList<>();
                 while (resultSet.next()) {
-                    products.add(getProductByResult(resultSet));
+                    products.add(getProductByResult(resultSet, conn));
                 }
                 return products;
             }
@@ -83,7 +83,7 @@ public class DbProductRepository implements ProductRepository {
             try (ResultSet resultSet = selectSql.executeQuery()) {
                 List<Product> products = new ArrayList<>();
                 while (resultSet.next()) {
-                    products.add(getProductByResult(resultSet));
+                    products.add(getProductByResult(resultSet, conn));
                 }
                 return products;
             }
@@ -149,7 +149,7 @@ public class DbProductRepository implements ProductRepository {
                 if (!resultSet.next()) {
                     return null;
                 }
-                return getProductByResult(resultSet);
+                return getProductByResult(resultSet, conn);
             }
         } catch (Exception e) {
             throw new Exception(e.getMessage());
@@ -173,7 +173,7 @@ public class DbProductRepository implements ProductRepository {
 
                 List<Product> products = new ArrayList<>();
                 while (resultSet.next()) {
-                    Product product = getProductByResult(resultSet);
+                    Product product = getProductByResult(resultSet, conn);
 
                     products.add(product);
                 }
@@ -201,7 +201,7 @@ public class DbProductRepository implements ProductRepository {
             try (ResultSet resultSet = select.executeQuery()) {
                 Map<Product, Integer> products = new HashMap<>();
                 while (resultSet.next()) {
-                    Product product = getProductByResult(resultSet);
+                    Product product = getProductByResult(resultSet, conn);
                     int count = resultSet.getInt("cart.count");
 
                     products.put(product, count);
@@ -213,13 +213,19 @@ public class DbProductRepository implements ProductRepository {
         }
     }
 
-    private Product getProductByResult(ResultSet resultSet) throws Exception {
-        Product product = new Product();
-        product.setId(resultSet.getInt("products.id"));
+    private void setBasicInfoProductByResultSet(Product product, ResultSet resultSet) throws Exception {
         product.setShopName(resultSet.getString("shop_name"));
         product.setSellerUsername(resultSet.getString("products.seller_username"));
         product.setName(resultSet.getString("products.name"));
         product.setDescription(resultSet.getString("products.description"));
+    }
+
+    private Product getProductByResult(ResultSet resultSet, Connection conn) throws Exception {
+        Product product = new Product();
+        product.setId(resultSet.getInt("products.id"));
+
+        setBasicInfoProductByResultSet(product, resultSet);
+
         product.setPrice(resultSet.getLong("products.price"));
         product.setAvailable(resultSet.getBoolean("products.available"));
         product.setStock(resultSet.getInt("products.stock"));
@@ -239,7 +245,25 @@ public class DbProductRepository implements ProductRepository {
 
         product.setCategory(category);
 
+        product.setComments(getProductComments(product.getId(), conn));
+
         return product;
+    }
+
+    private List<String> getProductComments(int productId, Connection conn) throws Exception {
+        String query = "SELECT user_comment FROM order_items WHERE product_id = ? AND user_comment IS NOT NULL";
+        try (
+                PreparedStatement select = conn.prepareStatement(query)
+                ){
+            select.setInt(1, productId);
+            try (ResultSet resultSet = select.executeQuery()) {
+                List<String> comments = new ArrayList<>();
+                while (resultSet.next()) {
+                    comments.add(resultSet.getString("user_comment"));
+                }
+                return comments;
+            }
+        }
     }
 
     @Override

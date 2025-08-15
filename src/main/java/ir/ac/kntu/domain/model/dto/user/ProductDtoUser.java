@@ -4,6 +4,7 @@ import ir.ac.kntu.domain.model.Category;
 
 import java.sql.Timestamp;
 import java.time.LocalDate;
+import java.util.List;
 
 public class ProductDtoUser {
     private String sellerUsername = "null";
@@ -24,6 +25,7 @@ public class ProductDtoUser {
     private Integer userRate = null;
     private Float averageRate = null;
     private int rateCount = 0;
+    private List<String> comments;
 
     public void setSellerUsername(String sellerUsername) {
         this.sellerUsername = sellerUsername;
@@ -169,6 +171,14 @@ public class ProductDtoUser {
         return userRate;
     }
 
+    public List<String> getComments() {
+        return comments;
+    }
+
+    public void setComments(List<String> comments) {
+        this.comments = comments;
+    }
+
     public void setProductPartOne(int productId, String shopName, String sellerUsername, String name) {
         this.productId = productId;
         this.shopName = shopName;
@@ -193,9 +203,10 @@ public class ProductDtoUser {
         this.description = description;
     }
 
-    public void setProductPartFour(Integer userRate, Float averageRate, int rateCount) {
+    public void setProductPartFour(Integer userRate, Float averageRate, int rateCount, List<String> comments) {
         this.userRate = userRate;
         this.averageRate = averageRate;
         this.rateCount = rateCount;
+        this.comments = comments;
     }
 }

@@ -196,7 +196,7 @@ public class OrderController {
         }
     }
 
-    public void rateProducts(int orderId, int productId, int rate) throws Exception {
+    public void rateProducts(int orderId, int productId, int rate, String comment) throws Exception {
         if (!"user".equals(currentUser.getRole())) {
             throw new Exception("You are not allow to rate");
         }
@@ -211,8 +211,16 @@ public class OrderController {
             throw new Exception("Rate must be between 1 and 5");
         }
 
+        if (comment != null && !comment.isEmpty()) {
+            comment = currentUser.getName() + " (" + currentUser.getUserId() + "):\n    " + comment;
+        }
+
+        if (comment == null || comment.length() > 250) {
+            throw new Exception("Comment is too long or null");
+        }
+
         try {
-            orderService.rateProduct(orderId, productId, rate);
+            orderService.rateProduct(orderId, productId, rate, comment);
         } catch (Exception e) {
             throw new Exception(e);
         }

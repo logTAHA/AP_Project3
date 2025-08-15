@@ -3,10 +3,7 @@ package ir.ac.kntu.infrastructure.database;
 import ir.ac.kntu.domain.model.*;
 import org.json.JSONObject;
 
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
+import java.sql.*;
 import java.util.*;
 
 public class OrderRepositoryHelper {
@@ -153,8 +150,8 @@ public class OrderRepositoryHelper {
         return DbAddressRepository.getInstance().getAddressById(conn,addressId);
     }
 
-    public void rateProduct(int orderId, int productId, int rate) throws Exception {
-        String query = "UPDATE order_items SET user_rate = ? WHERE order_id = ? AND product_id = ?";
+    public void rateProduct(int orderId, int productId, int rate, String comment) throws Exception {
+        String query = "UPDATE order_items SET user_rate = ?, user_comment = ? WHERE order_id = ? AND product_id = ?";
         String query2 = "UPDATE products SET " +
                 "average_rate = COALESCE(average_rate, 0) + ( ? - COALESCE(average_rate, 0) ) / ( COALESCE(rate_count, 0) + 1 ), " +
                 "rate_count = COALESCE(rate_count,0) + 1 " +
@@ -165,8 +162,13 @@ public class OrderRepositoryHelper {
                 PreparedStatement sql2 = conn.prepareStatement(query2)
         ) {
             sql.setInt(1, rate);
-            sql.setInt(2, orderId);
-            sql.setInt(3, productId);
+            if (comment == null || comment.isBlank()) {
+                sql.setNull(2, Types.VARCHAR);
+            } else {
+                sql.setString(2, comment);
+            }
+            sql.setInt(3, orderId);
+            sql.setInt(4, productId);
             sql.executeUpdate();
 
             sql2.setInt(1, rate);

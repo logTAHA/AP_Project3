@@ -26,9 +26,7 @@ public class OrderPage {
 
     public void run() {
         while (true) {
-            try {
-                Print.clear();
-            } catch (Exception ignored) {}
+            Print.clear();
 
             if (!updateOrders()) {
                 break;
@@ -117,9 +115,7 @@ public class OrderPage {
             return;
         }
 
-        try {
-            Print.clear();
-        } catch (Exception ignored) {}
+        Print.clear();
         printOrderEverything(order);
 
         String input = scanner.nextLine().trim().toLowerCase();
@@ -337,14 +333,12 @@ public class OrderPage {
     }
 
     private void rateProducts(Map<Product, Integer> products, int orderId) {
-        try {
-            Print.clear();
-        } catch (Exception ignored) {}
+        Print.clear();
         if (products == null || products.isEmpty()) {
             Print.print("No products found", Print.YELLOW);
             return;
         }
-        Print.print("Rate Products", Print.WHITE);
+        Print.print("Rate Products (type q to go back)", Print.WHITE);
         for (Map.Entry<Product, Integer> entry : products.entrySet()) {
             Product product = entry.getKey();
             Print.print(product.getName(), Print.BLUE);
@@ -354,21 +348,40 @@ public class OrderPage {
             }
             Print.printNoEnter("Enter digit for rate this product (1-5): ", Print.GRAY);
             String input = scanner.nextLine().trim();
+            if ("q".equals(input)) {
+                return;
+            }
+
+            String comment = getComment();
+
             Integer rate = parsInt(input);
-            if (rate == null) {
+            if (!checkRate(rate)) {
                 continue;
             }
-            if (rate < 1 || rate > 5) {
-                Print.print("Invalid input, just enter a number between 1 and 5", Print.RED);
-                continue;
-            }
-            rateProduct(orderId,product.getId(),rate);
+            rateProduct(orderId,product.getId(),rate, comment);
         }
     }
 
-    private void rateProduct(int orderId, int productId, int rate) {
+    private boolean checkRate(Integer rate) {
+        if (rate == null) {
+            return false;
+        }
+        if (rate < 1 || rate > 5) {
+            Print.print("Invalid input, just enter a number between 1 and 5", Print.RED);
+            return false;
+        }
+        return true;
+    }
+
+    private String getComment() {
+        Print.printNoEnter("Comment (you can let it empty): ", Print.GRAY);
+
+        return scanner.nextLine().trim();
+    }
+
+    private void rateProduct(int orderId, int productId, int rate, String comment) {
         try {
-            orderCon.rateProducts(orderId, productId, rate);
+            orderCon.rateProducts(orderId, productId, rate, comment);
             Print.print("Rated successfully", Print.GREEN);
         } catch (Exception e) {
             Print.print("Error: " + e.getMessage(), Print.RED);

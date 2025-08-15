@@ -6,6 +6,7 @@ import ir.ac.kntu.infrastructure.presentation.cli.Print;
 import org.json.JSONObject;
 
 import java.text.DecimalFormat;
+import java.util.List;
 import java.util.Scanner;
 
 public class ProductPage {
@@ -42,7 +43,7 @@ public class ProductPage {
             printProductDetailTable(product.getCategory().getDetail());
         }
 
-        printRate(product.getAverageRate(), product.getRateCount());
+        printRateAndComment(product.getAverageRate(), product.getRateCount(), product.getComments());
 
         int count = product.getCountInUserCart();
         printOptions(count, product.isOutOfStock(), notifSet);
@@ -171,29 +172,49 @@ public class ProductPage {
         Print.print("+", Print.WHITE);
     }
 
-    private void printRate(Float averageRate, int rateCount) {
+    private String getRateColor(Float averageRate) {
+        if (averageRate < 0) {
+            return null;
+        } else if (averageRate < 2) {
+            return Print.RED;
+        } else if (averageRate < 3.5) {
+            return Print.YELLOW;
+        } else if (averageRate < 4.5) {
+            return Print.GREEN;
+        } else {
+            return Print.BLUE;
+        }
+    }
+
+    private void printRateAndComment(Float averageRate, int rateCount, List<String> comments) {
         System.out.print("\n");
         if (averageRate == null || rateCount == 0) {
             Print.print("No rate yet", Print.YELLOW);
         } else {
             String avgRate = String.format("%.1f", averageRate);
-            String rateColor;
-            if (averageRate < 0) {
+            String rateColor = getRateColor(averageRate);
+            if (rateColor == null) {
                 return;
-            } else if (averageRate < 2) {
-                rateColor = Print.RED;
-            } else if (averageRate < 3.5) {
-                rateColor = Print.YELLOW;
-            } else if (averageRate < 4.5) {
-                rateColor = Print.GREEN;
-            } else {
-                rateColor = Print.BLUE;
             }
 
             Print.printNoEnter("Rate: ", Print.GRAY);
             Print.printNoEnter(avgRate, rateColor);
             Print.printNoEnter(" / 5 ", Print.WHITE);
             Print.print("(" + rateCount + " people rated)", Print.GRAY);
+        }
+
+        printComments(comments);
+    }
+
+    private void printComments(List<String> comments) {
+        if (comments.isEmpty()) {
+            Print.print("No comments yet", Print.YELLOW);
+        } else {
+            Print.print("\nComments:", Print.lightPURPLE);
+            for (String comment : comments) {
+                Print.print("  " + comment, Print.WHITE);
+                Print.print("  ------------------------------", Print.GRAY);
+            }
         }
     }
 

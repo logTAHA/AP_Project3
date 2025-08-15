@@ -55,8 +55,8 @@ public class OrderService {
         return ordRep.isOrderForUser(orderId, userId);
     }
 
-    public void rateProduct(int orderId, int productId, int rate) throws Exception {
-        ordRep.rateProduct(orderId, productId, rate);
+    public void rateProduct(int orderId, int productId, int rate, String comment) throws Exception {
+        ordRep.rateProduct(orderId, productId, rate, comment);
     }
 
     public void settleWithSeller(int sellerId, int sellerWallet) throws Exception {

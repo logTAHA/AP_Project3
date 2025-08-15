@@ -459,8 +459,8 @@ public class DbOrderRepository implements OrderRepository {
     }
 
     @Override
-    public void rateProduct(int orderId, int productId, int rate) throws Exception {
-        helper.rateProduct(orderId, productId, rate);
+    public void rateProduct(int orderId, int productId, int rate, String comment) throws Exception {
+        helper.rateProduct(orderId, productId, rate, comment);
     }
 
     @Override

@@ -49,7 +49,7 @@ public class ProductController {
             dtoProduct.setProductPartOne(p.getId(), p.getShopName(), p.getSellerUsername(), p.getName());
             dtoProduct.setProductPartTwo(p.getPrice(), Math.min(25, p.getStock()), p.getWeightFactor(), p.getCreateDate());
             dtoProduct.setProductPartThree(p.getTotalPurchased(), p.getCategory(), countInUserCart, p.getDescription());
-            dtoProduct.setProductPartFour(p.getUserRate(), p.getAverageRate(), p.getRateCount());
+            dtoProduct.setProductPartFour(p.getUserRate(), p.getAverageRate(), p.getRateCount(), p.getComments());
 
             dtoProducts.add(dtoProduct);
         }
@@ -103,7 +103,7 @@ public class ProductController {
             dtoProduct.setProductPartOne(p.getId(), p.getShopName(), p.getSellerUsername(), p.getName());
             dtoProduct.setProductPartTwo(p.getPrice(), Math.min(25, p.getStock()), p.getWeightFactor(), p.getCreateDate());
             dtoProduct.setProductPartThree(p.getTotalPurchased(), p.getCategory(), countInUserCart, p.getDescription());
-            dtoProduct.setProductPartFour(p.getUserRate(), p.getAverageRate(), p.getRateCount());
+            dtoProduct.setProductPartFour(p.getUserRate(), p.getAverageRate(), p.getRateCount(), p.getComments());
 
             dtoProducts.add(dtoProduct);
         }
@@ -201,7 +201,7 @@ public class ProductController {
             dtoProduct.setProductPartOne(p.getId(), p.getShopName(), p.getSellerUsername(), p.getName());
             dtoProduct.setProductPartTwo(p.getPrice(), p.getStock(), p.getWeightFactor(), p.getCreateDate());
             dtoProduct.setProductPartThree(p.getTotalPurchased(), p.getCategory(), 0, p.getDescription());
-            dtoProduct.setProductPartFour(p.getUserRate(), p.getAverageRate(), p.getRateCount());
+            dtoProduct.setProductPartFour(p.getUserRate(), p.getAverageRate(), p.getRateCount(), p.getComments());
 
             dtoProducts.add(dtoProduct);
         }
